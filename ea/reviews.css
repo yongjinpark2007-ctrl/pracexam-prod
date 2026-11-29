@@ -267,3 +267,49 @@ a.rv-card:focus-visible{outline:2px solid var(--navy); outline-offset:2px;}
 #reviews.rv-spot .rv-head h2{font-size:clamp(26px,4vw,38px); line-height:1.2; margin-bottom:0;}
 #reviews.rv-spot .rvi{box-shadow:0 10px 30px rgba(53,70,73,.12);}
 @media (max-width:720px){ #reviews.reviews.rv-spot{padding:48px 0 44px;} }
+
+/* 2026-11-29: two featured interviews side by side (until the carousel's 3 reviews). Compact cards: the person row on top. */
+.rvi-pair{display:grid; grid-template-columns:1fr 1fr; gap:22px; max-width:1120px; margin:6px auto 0; align-items:start;}
+.rvi-pair .rvi{grid-template-columns:1fr; gap:16px; max-width:none; margin:0; padding:24px 24px 20px;}
+.rvi-pair .rvi-side{flex-direction:row; flex-wrap:wrap; justify-content:flex-start; text-align:left; gap:6px 10px; padding:0 0 14px; border-right:0; border-bottom:1px solid var(--border-clr);}
+.rvi-pair .rvi-av{width:44px; height:44px; font-size:19px;}
+.rvi-pair .rvi-ver,.rvi-pair .rvi-pass,.rvi-pair .rvi-date{margin:0;}
+.rvi-pair .rvi-head{font-size:clamp(19px,2.2vw,22px);}
+.rvi-pair .rvi-a{font-size:15.5px;}
+.lang-ko .rvi-pair .rvi[data-lang="ko"]{order:-1;}
+.lang-en .rvi-pair .rvi[data-tr="0"]{display:none;}
+.lang-en .rvi-pair{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));}
+@media (max-width:900px){ .rvi-pair{grid-template-columns:1fr;} }
+/* customer words under a feature card (2026-11-29) */
+.feat-quote{margin:14px 0 0; padding:10px 0 0 12px; border-top:1px dashed rgba(53,70,73,.18); font-size:13.5px; line-height:1.6; color:#3d4c4f; font-style:normal;}
+.feat-quote p{margin:0; padding-left:10px; border-left:3px solid var(--accent,#6FA39E);}
+.feat-quote p::before{content:"\201C";} .feat-quote p::after{content:"\201D";}
+.feat-quote cite{display:block; margin-top:6px; padding-left:13px; font-style:normal; font-size:12.5px; font-weight:700; color:var(--text-muted);}
+.feat-quote cite small{font-weight:500;}
+/* translated answers: the quote marks go around the visible language, not on their own lines */
+.rvi-a.rvi-a-tr::before,.rvi-a.rvi-a-tr::after{content:none;}
+.rvi-a-tr > div::before{content:"\201C";} .rvi-a-tr > div::after{content:"\201D";}
+.lang-en .rvi-pair .rvi[data-lang="en"]{order:-1;}
+/* 2026-11-29 boss «날짜가 얼라인이 필요합니다»: in the pair, line 1 = avatar · name · state · verified,
+   line 2 = (pass ·) date, starting under the name on both cards so the two cards line up */
+.rvi-pair .rvi-side{align-items:center;}
+.rvi-pair .rvi-side::after{content:""; flex-basis:100%; height:0; order:4;}
+.rvi-pair .rvi-pass{order:5; margin-left:54px;}
+.rvi-pair .rvi-date{order:6;}
+.rvi-pair .rvi-ver + .rvi-date{margin-left:54px;}
+.rvi-pair .rvi-side{margin-top:-6px;}
+/* 2026-11-29 boss: 3 lines per answer, «더 보기» opens the rest; both cards the same height */
+.rvi-pair{align-items:stretch;}
+.rvi-pair .rvi-a:not(.rvi-a-tr):not(.open),
+.rvi-pair .rvi-a-tr:not(.open) > div{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden;}
+.lang-ko .rvi-pair .rvi-a-tr:not(.open) > div.en,.lang-en .rvi-pair .rvi-a-tr:not(.open) > div.ko{display:none;}
+.rvi-more{margin:6px 0 0 19px; padding:0; border:0; background:none; cursor:pointer; font:inherit; font-size:13.5px; font-weight:700; color:var(--accent-hover,#4E8A84);}
+.rvi-more:hover{text-decoration:underline;}
+.rvi-more::after{content:" \25BE";} 
+/* 2026-11-29: fixed two rows on both cards (line 1 = person, line 2 = pass · date) */
+.rvi-pair .rvi-side{display:block;}
+.rvi-pair .rvi-side::after{content:none;}
+.rvi-pair .rvi-l1{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px;}
+.rvi-pair .rvi-l2{display:flex; align-items:center; gap:10px; min-height:20px; margin-top:2px; padding-left:54px;}
+.rvi-pair .rvi-l2 > *{margin:0 !important; line-height:20px;}
+.rvi-pair .rvi{align-content:start;}

@@ -86,6 +86,10 @@
       rows = Array.isArray(rows) ? rows : [];
       if (!IS_TEST) return rows;   // pracexam.com never requests the sample file
       if (/[?&]rv=live\b/.test(location.search)) return rows;   // test site: see exactly what pracexam.com shows (spotlight check)
+      if (/[?&]rv=two\b/.test(location.search)) return new Promise(function(res){   // 2026-11-29 preview: live + the pending Korean review
+        var s = document.createElement('script'); s.src = '/ea/reviews-preview.js?v=1';
+        s.onload = function(){ res(rows.concat(window.PX_REVIEWS_PREVIEW || [])); }; s.onerror = function(){ res(rows); };
+        document.head.appendChild(s); });
       // boss 2026-11-14: on the test site add 3 English SAMPLE reviews so the section can be seen (needs 3 English)
       return loadSample().then(function(sm){
         var en3 = (sm || []).filter(function(r){ return r.lang === 'en'; }).slice(0, 3);
@@ -164,29 +168,33 @@
     NV:'Nevada', NH:'New Hampshire', NJ:'New Jersey', NM:'New Mexico', NY:'New York', NC:'North Carolina', ND:'North Dakota', OH:'Ohio',
     OK:'Oklahoma', OR:'Oregon', PA:'Pennsylvania', RI:'Rhode Island', SC:'South Carolina', SD:'South Dakota', TN:'Tennessee', TX:'Texas',
     UT:'Utah', VT:'Vermont', VA:'Virginia', WA:'Washington', WV:'West Virginia', WI:'Wisconsin', WY:'Wyoming', DC:'Washington, D.C.' };
-  function spotlight(r){
+  function spotlight(r, pair){
     var p = (r.passed || []).filter(function(n){ return n >= 1 && n <= 3; }).sort();
     var first = esc(String(r.name || '').split(/\s+/)[0] || r.name || '');
     var st = r.state ? esc(STATE_NAMES[String(r.state).toUpperCase()] || r.state) : '';
     var init = esc(String(r.name || '?').trim().charAt(0).toUpperCase());
-    var head = p.length
+    // boss 2026-11-29: side by side, «Part 1 합격» in only one title reads as a comparison → same plain title for both;
+    // the pass stays as the small badge under the name
+    var head = (p.length && !pair)
       ? bi('Part ' + p.join('·') + ' 합격, ' + first + ' 님의 이야기', first + '\u2019s story: passed Part ' + p.join(' & '))
       : bi(first + ' 님의 이야기', first + '\u2019s story');
     var tr = r.lang === 'ko' && r.helped_en;
     function ans(ko, en){ return tr ? '<div class="ko" lang="ko">' + esc(ko) + '</div><div class="en" lang="en">' + esc(en) + '</div>' : esc(ko); }
+    var acls = tr ? 'rvi-a rvi-a-tr' : 'rvi-a';
     var qa = '<div class="rvi-qa"><p class="rvi-q">' + bi('PracExam에서 가장 도움이 된 것은 무엇이었나요?', 'What helped you most in PracExam?') + '</p>'
-      + '<blockquote class="rvi-a" lang="' + (r.lang === 'ko' ? 'ko' : 'en') + '">' + ans(r.helped, r.helped_en) + '</blockquote></div>';
+      + '<blockquote class="' + acls + '" lang="' + (r.lang === 'ko' ? 'ko' : 'en') + '">' + ans(r.helped, r.helped_en) + '</blockquote>' + (pair ? '<button type="button" class="rvi-more" data-rvi-more hidden>' + bi('더 보기', 'Show more') + '</button>' : '') + '</div>';
     if (r.advice) qa += '<div class="rvi-qa"><p class="rvi-q">' + bi('앞으로 EA를 준비하는 분들께 한마디 해 주세요.', 'Any advice for future EAs?') + '</p>'
-      + '<blockquote class="rvi-a" lang="' + (r.lang === 'ko' ? 'ko' : 'en') + '">' + ans(r.advice, r.advice_en) + '</blockquote></div>';
-    return '<article class="rvi" id="' + key(r) + '">'
-      + '<div class="rvi-side">'
+      + '<blockquote class="' + acls + '" lang="' + (r.lang === 'ko' ? 'ko' : 'en') + '">' + ans(r.advice, r.advice_en) + '</blockquote>' + (pair ? '<button type="button" class="rvi-more" data-rvi-more hidden>' + bi('더 보기', 'Show more') + '</button>' : '') + '</div>';
+    return '<article class="rvi" id="' + key(r) + '" data-lang="' + (r.lang === 'ko' ? 'ko' : 'en') + '" data-tr="' + (r.lang !== 'ko' || r.helped_en ? 1 : 0) + '">'
+      + '<div class="rvi-side">' + (pair ? '<div class="rvi-l1">' : '')
       +   '<span class="rvi-av" aria-hidden="true">' + init + '</span>'
       +   '<p class="rvi-name">' + esc(r.name) + '</p>'
       +   (st ? '<p class="rvi-where">' + st + '</p>' : '')
       +   '<p class="rvi-ver">' + CHECK + (r.subscriber ? bi('인증된 구독 회원', 'Verified Subscriber') : bi('인증된 회원', 'Verified User')) + '</p>'
+      +   (pair ? '</div><div class="rvi-l2">' : '')
       +   (p.length ? '<p class="rvi-pass"><img src="/check-mark.png" alt="" width="14" height="14">' + bi('Part ' + p.join('·') + ' 합격', 'Passed Part ' + p.join(' & ')) + '</p>' : '')
       +   '<p class="rvi-date">' + dateText(r.date) + '</p>'
-      + '</div>'
+      + (pair ? '</div>' : '') + '</div>'
       + '<div class="rvi-main">'
       +   '<p class="rvi-eyebrow"><span class="rvi-star" aria-hidden="true">\u2605</span> FEATURED REVIEW <span class="rvi-sub">' + bi('· 고객 인터뷰', '· CUSTOMER INTERVIEW') + '</span></p>'   // boss 2026-11-27: «Featured Review»
       +   '<h3 class="rvi-head">' + head + '</h3>'
@@ -198,12 +206,40 @@
                  'Written by a PracExam member. Answers are in the customer\u2019s own words; the pass is self-reported.')) + '</p>'
       + '</div></article>';
   }
+  // 2026-11-29 boss: each answer shows its first 3 lines; «더 보기 / Show more» opens the rest (only when it overflows)
+  function pairMore(box){
+    function check(){
+      box.querySelectorAll('.rvi-pair .rvi-a').forEach(function(a){
+        var btn = a.parentNode.querySelector('[data-rvi-more]'); if (!btn || a.classList.contains('open')) return;
+        var el = a.classList.contains('rvi-a-tr') ? Array.prototype.filter.call(a.children, function(d){ return d.offsetParent !== null; })[0] : a;
+        btn.hidden = !(el && el.scrollHeight > el.clientHeight + 2);
+      });
+    }
+    box.addEventListener('click', function(e){
+      var btn = e.target.closest('[data-rvi-more]'); if (!btn) return;
+      var a = btn.parentNode.querySelector('.rvi-a'), open = !a.classList.contains('open');
+      a.classList.toggle('open', open);
+      btn.innerHTML = open ? bi('접기', 'Show less') : bi('더 보기', 'Show more');
+    });
+    check(); setTimeout(check, 300);
+    window.addEventListener('resize', check);
+    new MutationObserver(check).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
   function renderSpotlight(sec, all){
-    var r = all.filter(function(x){ return x.featured; })[0];
-    if (!r) return;
+    // 2026-11-29: up to TWO featured interviews side by side (Korean view: Korean review first, by CSS order;
+    // English view: a Korean review shows only with its English translation)
+    var feats = all.filter(function(x){ return x.featured; }).slice(0, 2);
+    if (!feats.length) return;
+    var r = feats[0];
     var box = document.getElementById('rv-carousels');
     if (!box) return;
-    box.innerHTML = spotlight(r);
+    box.innerHTML = feats.length > 1 ? '<div class="rvi-pair">' + feats.map(function(x){ return spotlight(x, true); }).join('') + '</div>' : spotlight(r);
+    if (feats.length > 1) pairMore(box);
+    var enOk = feats.some(function(x){ return x.lang !== 'ko' || x.helped_en; });
+    if (enOk) sec.classList.remove('rv-few-en'); else sec.classList.add('rv-few-en');
+    sec.hidden = false; sec.classList.add('rv-spot');
+    var more0 = sec.querySelector('.rv-more'); if (more0) more0.hidden = true;
+    return;
     var more = sec.querySelector('.rv-more'); if (more) more.hidden = true;   // the /ea/reviews/ page still waits for 3
     if (r.lang !== 'ko' || r.helped_en) sec.classList.remove('rv-few-en'); else sec.classList.add('rv-few-en');
     sec.hidden = false;
