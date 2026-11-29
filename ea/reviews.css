@@ -313,3 +313,24 @@ a.rv-card:focus-visible{outline:2px solid var(--navy); outline-offset:2px;}
 .rvi-pair .rvi-l2{display:flex; align-items:center; gap:10px; min-height:20px; margin-top:2px; padding-left:54px;}
 .rvi-pair .rvi-l2 > *{margin:0 !important; line-height:20px;}
 .rvi-pair .rvi{align-content:start;}
+/* 2026-11-29: 3+ reviews = the same interview cards. 3 reviews: three equal columns. 4+: a sliding row (3 visible). */
+#reviews .rvi-carousel{max-width:1120px; margin:6px auto 0;}
+#reviews .rv-carousel[data-loop="0"] .rvi-row{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:22px; max-width:none; margin:0; overflow:visible; padding:4px 2px 6px;}
+#reviews .rv-carousel[data-loop="1"] .rvi-row{display:flex; gap:22px; max-width:none; margin:0; overflow-x:auto; align-items:stretch; padding:4px 2px 14px;}
+#reviews .rv-carousel[data-loop="1"] .rvi-row > .rvi{flex:0 0 calc((100% - 22px) / 2);}
+#reviews .rvi-row > .rvi{order:0 !important; margin:0;}
+@media (max-width:900px){ #reviews .rvi-row > .rvi{flex:0 0 88% !important;} }
+#reviews .rvi-row .rvi-l2{flex-wrap:wrap; row-gap:4px;}
+#reviews.rv-many .rv-nav{margin-top:8px;}
+#reviews.rv-many .rv-more{text-align:center; margin-top:18px;}
+.rvi-eyebrow-plain{color:var(--accent-hover,#4E8A84); letter-spacing:.08em;}
+/* single-div answers: the quote marks sit on the text, like the translated ones */
+.rvi-a.rvi-a-tr > div:not(.ko):not(.en)::before{content:"\201C";}
+/* arrows on the light interview background */
+#reviews.rv-spot .rv-nav button{width:40px; height:40px; background:#fff; border:1px solid rgba(53,70,73,.18); color:var(--navy,#354649); box-shadow:0 2px 8px rgba(53,70,73,.10);}
+#reviews.rv-spot .rv-nav button:hover{background:var(--navy-light,#EEF3F2);}
+/* 2026-11-29 boss: the «written by a member…» line once under the section, small and grey (not in every card) */
+.rvi-foot-note{max-width:1120px; margin:34px auto 0; text-align:center; font-size:12px; line-height:1.6; color:var(--text-muted,#7a8789);}
+/* 2026-11-29 boss «후기 전체 보기 버튼 밑에 패딩이 너무 많아서 언밸런스 · 고객후기 쪽의 패딩과 동일하게»: equal top and bottom */
+#reviews.reviews.rv-spot{padding-top:56px; padding-bottom:56px;}
+@media (max-width:720px){ #reviews.reviews.rv-spot{padding-top:44px; padding-bottom:44px;} }

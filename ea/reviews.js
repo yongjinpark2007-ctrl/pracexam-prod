@@ -86,6 +86,10 @@
       rows = Array.isArray(rows) ? rows : [];
       if (!IS_TEST) return rows;   // pracexam.com never requests the sample file
       if (/[?&]rv=live\b/.test(location.search)) return rows;   // test site: see exactly what pracexam.com shows (spotlight check)
+      if (/[?&]rv=(three|four)\b/.test(location.search)) return new Promise(function(res){   // 2026-11-29 preview: live + one SAMPLE review = 3
+        var s = document.createElement('script'); s.src = '/ea/reviews-preview.js?v=2';
+        s.onload = function(){ res(rows.concat(window.PX_REVIEWS_THIRD || [], /rv=four/.test(location.search) ? (window.PX_REVIEWS_FOURTH || []) : [])); }; s.onerror = function(){ res(rows); };
+        document.head.appendChild(s); });
       if (/[?&]rv=two\b/.test(location.search)) return new Promise(function(res){   // 2026-11-29 preview: live + the pending Korean review
         var s = document.createElement('script'); s.src = '/ea/reviews-preview.js?v=1';
         s.onload = function(){ res(rows.concat(window.PX_REVIEWS_PREVIEW || [])); }; s.onerror = function(){ res(rows); };
@@ -113,7 +117,7 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var paused = false, moving = false;
     function half(){ return track.scrollWidth / 2; }
-    function cardW(){ var c = track.querySelector('.rv-card'); return c ? c.getBoundingClientRect().width + 16 : 0; }
+    function cardW(){ var c = track.querySelector('.rv-card, .rvi'); return c ? c.getBoundingClientRect().width + (c.classList.contains('rvi') ? 22 : 16) : 0; }
     function ease(t){ return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
     function glide(dir, ms){
       if (moving) return; var w = cardW(); if (!w) return;
@@ -179,8 +183,8 @@
       ? bi('Part ' + p.join('·') + ' 합격, ' + first + ' 님의 이야기', first + '\u2019s story: passed Part ' + p.join(' & '))
       : bi(first + ' 님의 이야기', first + '\u2019s story');
     var tr = r.lang === 'ko' && r.helped_en;
-    function ans(ko, en){ return tr ? '<div class="ko" lang="ko">' + esc(ko) + '</div><div class="en" lang="en">' + esc(en) + '</div>' : esc(ko); }
-    var acls = tr ? 'rvi-a rvi-a-tr' : 'rvi-a';
+    function ans(ko, en){ return tr ? '<div class="ko" lang="ko">' + esc(ko) + '</div><div class="en" lang="en">' + esc(en) + '</div>' : (pair ? '<div>' + esc(ko) + '</div>' : esc(ko)); }
+    var acls = (tr || pair) ? 'rvi-a rvi-a-tr' : 'rvi-a';
     var qa = '<div class="rvi-qa"><p class="rvi-q">' + bi('PracExam에서 가장 도움이 된 것은 무엇이었나요?', 'What helped you most in PracExam?') + '</p>'
       + '<blockquote class="' + acls + '" lang="' + (r.lang === 'ko' ? 'ko' : 'en') + '">' + ans(r.helped, r.helped_en) + '</blockquote>' + (pair ? '<button type="button" class="rvi-more" data-rvi-more hidden>' + bi('더 보기', 'Show more') + '</button>' : '') + '</div>';
     if (r.advice) qa += '<div class="rvi-qa"><p class="rvi-q">' + bi('앞으로 EA를 준비하는 분들께 한마디 해 주세요.', 'Any advice for future EAs?') + '</p>'
@@ -190,20 +194,22 @@
       +   '<span class="rvi-av" aria-hidden="true">' + init + '</span>'
       +   '<p class="rvi-name">' + esc(r.name) + '</p>'
       +   (st ? '<p class="rvi-where">' + st + '</p>' : '')
+      +   (pair === 'row' ? '</div><div class="rvi-l2">' : '')
       +   '<p class="rvi-ver">' + CHECK + (r.subscriber ? bi('인증된 구독 회원', 'Verified Subscriber') : bi('인증된 회원', 'Verified User')) + '</p>'
-      +   (pair ? '</div><div class="rvi-l2">' : '')
+      +   (pair && pair !== 'row' ? '</div><div class="rvi-l2">' : '')
       +   (p.length ? '<p class="rvi-pass"><img src="/check-mark.png" alt="" width="14" height="14">' + bi('Part ' + p.join('·') + ' 합격', 'Passed Part ' + p.join(' & ')) + '</p>' : '')
       +   '<p class="rvi-date">' + dateText(r.date) + '</p>'
       + (pair ? '</div>' : '') + '</div>'
       + '<div class="rvi-main">'
-      +   '<p class="rvi-eyebrow"><span class="rvi-star" aria-hidden="true">\u2605</span> FEATURED REVIEW <span class="rvi-sub">' + bi('· 고객 인터뷰', '· CUSTOMER INTERVIEW') + '</span></p>'   // boss 2026-11-27: «Featured Review»
+      +   (r.featured ? '<p class="rvi-eyebrow"><span class="rvi-star" aria-hidden="true">\u2605</span> FEATURED REVIEW <span class="rvi-sub">' + bi('· 고객 인터뷰', '· CUSTOMER INTERVIEW') + '</span></p>'
+            : '<p class="rvi-eyebrow rvi-eyebrow-plain">' + bi('고객 인터뷰', 'CUSTOMER INTERVIEW') + '</p>')   // boss 2026-11-27: «Featured Review»
       +   '<h3 class="rvi-head">' + head + '</h3>'
       +   qa
-      +   '<p class="rvi-note">' + (r.subscriber
+      +   (pair ? '' : '<p class="rvi-note">' + (r.subscriber
             ? bi('PracExam 구독 결제가 확인된 회원이 직접 작성한 후기입니다. 답변은 고객이 쓴 그대로이며, 합격 여부는 본인 응답입니다.',
                  'Written by a PracExam member with a confirmed paid subscription. Answers are in the customer\u2019s own words; the pass is self-reported.')
             : bi('PracExam 회원이 직접 작성한 후기입니다. 답변은 고객이 쓴 그대로이며, 합격 여부는 본인 응답입니다.',
-                 'Written by a PracExam member. Answers are in the customer\u2019s own words; the pass is self-reported.')) + '</p>'
+                 'Written by a PracExam member. Answers are in the customer\u2019s own words; the pass is self-reported.')) + '</p>')
       + '</div></article>';
   }
   // 2026-11-29 boss: each answer shows its first 3 lines; «더 보기 / Show more» opens the rest (only when it overflows)
@@ -233,7 +239,7 @@
     var r = feats[0];
     var box = document.getElementById('rv-carousels');
     if (!box) return;
-    box.innerHTML = feats.length > 1 ? '<div class="rvi-pair">' + feats.map(function(x){ return spotlight(x, true); }).join('') + '</div>' : spotlight(r);
+    box.innerHTML = feats.length > 1 ? '<div class="rvi-pair">' + feats.map(function(x){ return spotlight(x, true); }).join('') + '</div>' + '<p class="rvi-foot-note">' + bi('PracExam 회원이 직접 작성한 후기입니다. 답변은 고객이 쓴 그대로이며, 합격 여부는 본인 응답입니다.', 'Written by PracExam members. Answers are in the customer\u2019s own words; the pass is self-reported.') + '</p>' : spotlight(r);
     if (feats.length > 1) pairMore(box);
     var enOk = feats.some(function(x){ return x.lang !== 'ko' || x.helped_en; });
     if (enOk) sec.classList.remove('rv-few-en'); else sec.classList.add('rv-few-en');
@@ -253,12 +259,26 @@
     if (all.length < MIN_EN) { renderSpotlight(sec, all); return; }   // boss 2026-11-14: carousel only from 3 reviews; until then one interview (2026-11-27)
     var box = document.getElementById('rv-carousels'), ban = document.getElementById('rv-banner');
     if (ban) ban.innerHTML = sampleBanner(all);
+    // 2026-11-29 boss «리뷰 3개 될때의 디자인도 … 지금 현재 디자인과 같이 연결되는 디자인 컨셉»: from 3 reviews the SAME
+    // interview cards as the 2-card view, three in a row; from 4 they slide (slow glide). KO view: Korean reviews first;
+    // EN view: English reviews first (Korean ones only with a translation).
+    function langFirst(list, lang){ return list.filter(function(r){ return (r.lang === 'ko') === (lang === 'ko'); }).concat(list.filter(function(r){ return (r.lang === 'ko') !== (lang === 'ko'); })); }
+    function row(cls, list){
+      // boss 2026-11-29 «2개를 기본으로 하고 3개부터는 로테이션»: two wide cards in view (same as the 2-review layout),
+      // from 3 reviews they rotate one card at a time (slow glide, pauses on hover; arrows)
+      var loop = list.length >= 3, cards = list.map(function(r){ return spotlight(r, true).replace(/ id="[^"]*"/, ''); }).join('');
+      return '<div class="rv-carousel rvi-carousel ' + cls + '" data-loop="' + (loop ? 1 : 0) + '" aria-roledescription="carousel">'
+        + '<div class="rv-track rvi-pair rvi-row" tabindex="0">' + cards + (loop ? cards.replace(/<article /g, '<article aria-hidden="true" ') : '') + '</div>'
+        + (loop ? '<div class="rv-nav"><button type="button" data-rv-prev aria-label="Previous">' + ARROW_L + '</button><button type="button" data-rv-next aria-label="Next">' + ARROW_R + '</button></div>' : '')
+        + '</div>';
+    }
     if (box){
-      box.innerHTML = carouselHtml('ko', all.slice(0, LANDING_MAX)) + carouselHtml('en', en.slice(0, LANDING_MAX));
+      box.innerHTML = row('ko', langFirst(all, 'ko').slice(0, LANDING_MAX)) + row('en', langFirst(en, 'en').slice(0, LANDING_MAX)) + '<p class="rvi-foot-note">' + bi('PracExam 회원이 직접 작성한 후기입니다. 답변은 고객이 쓴 그대로이며, 합격 여부는 본인 응답입니다.', 'Written by PracExam members. Answers are in the customer\u2019s own words; the pass is self-reported.') + '</p>';
       box.querySelectorAll('.rv-carousel[data-loop="1"]').forEach(carousel);
+      pairMore(box);
     }
     sec.hidden = false;
-    sec.classList.add('rv-bg-6');   // War Room style background (boss 2026-11-13)
+    sec.classList.add('rv-spot', 'rv-many');   // same background as the 1–2 interview view
   }
 
   // ── /ea/reviews/ page ──
