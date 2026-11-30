@@ -132,3 +132,8 @@
 .vx-lock small{font-size:12.5px; font-weight:600; opacity:.9; line-height:1.4; max-width:180px;}
 .vx-locked:hover .vx-lock-ico, .vx-locked:focus-visible .vx-lock-ico{transform:scale(1.08);}
 .vx-lock-ico{transition:transform .15s;}
+
+/* 2026-11-29 boss: Korean video titles must not break inside a word (app screens set word-break:break-word globally).
+   Keep whole words on every page that uses these blocks, and balance title lines so one word is not left alone. */
+.fs-text h2, .fs-text .fs-desc, .vp-card h3, .vx-pill{word-break:keep-all; overflow-wrap:break-word;}
+.fs-text h2, .vp-card h3{text-wrap:balance;}

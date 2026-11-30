@@ -2342,6 +2342,9 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
 .nwd-mail button:disabled{opacity:.6; cursor:default;}
 .nwd-mail.done{border-style:solid; border-color:var(--teal);}
 .nwd-mail.done p{color:var(--teal); font-weight:600;}
+/* 2026-11-29 boss «글자가 중간에 끊어집니다»: .screen sets word-break:break-word, which splits Korean words — keep whole words here */
+#dash-videos, #screen-videos{word-break:keep-all; overflow-wrap:break-word;}
+#dash-videos h2, #screen-videos h3{text-wrap:balance;}
 #dash-videos .vx-pill, #screen-videos .vx-pill{background:var(--navy-light); border-color:var(--border-clr); color:var(--navy);}
 .dv-card .fs-grid{gap:clamp(20px,4vw,44px);}
 .dv-card .fs-media{width:200px;}
@@ -6491,7 +6494,7 @@ function ensureVideoLib(){
   if(_VID.ready) return _VID.ready;
   _VID.ready = new Promise(function(res, rej){
     try{
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/videos.css?v=20261017'; document.head.appendChild(l);
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/videos.css?v=20261129a'; document.head.appendChild(l);
       var s = document.createElement('script'); s.src = '/videos.js?v=20261104t';
       s.onload = function(){ _vidInit(); res(); };
       s.onerror = function(){ _VID.ready = null; rej(new Error('videos.js load failed')); };
