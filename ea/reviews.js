@@ -182,8 +182,8 @@
     // the pass stays as the small badge under the name
     var head = (p.length && !pair)
       ? (first ? bi('Part ' + p.join('·') + ' 합격, ' + first + ' 님의 이야기', first + '\u2019s story: passed Part ' + p.join(' & '))
-               : bi('Part ' + p.join('·') + ' 합격, 어느 회원님의 이야기', 'A member\u2019s story: passed Part ' + p.join(' & ')))
-      : (first ? bi(first + ' 님의 이야기', first + '\u2019s story') : bi('어느 회원님의 이야기', 'A member\u2019s story'));
+               : bi('Part ' + p.join('·') + ' 합격, PracExam 회원님의 이야기', 'A PracExam member\u2019s story: passed Part ' + p.join(' & ')))
+      : (first ? bi(first + ' 님의 이야기', first + '\u2019s story') : bi('PracExam 회원님의 이야기', 'A PracExam member\u2019s story'));
     var tr = r.lang === 'ko' && r.helped_en;
     function ans(ko, en){ return tr ? '<div class="ko" lang="ko">' + esc(ko) + '</div><div class="en" lang="en">' + esc(en) + '</div>' : (pair ? '<div>' + esc(ko) + '</div>' : esc(ko)); }
     var acls = (tr || pair) ? 'rvi-a rvi-a-tr' : 'rvi-a';
