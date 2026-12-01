@@ -117,18 +117,20 @@
     var track = wrap.querySelector('.rv-track');
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var paused = false, moving = false;
-    function half(){ return track.scrollWidth / 2; }
-    function cardW(){ var c = track.querySelector('.rv-card, .rvi'); return c ? c.getBoundingClientRect().width + (c.classList.contains('rvi') ? 22 : 16) : 0; }
+    // boss 2026-11-30 «좌측을 스크롤 되어 가면서 박스와 가장자리 공간이 틀어 집니다»: scrollWidth/2 is not the loop length
+    // (track padding + one gap), so every wrap shifted the row a few px. Measure from the cards instead, and always stop on a card edge.
+    function half(){ var k = track.children, n = k.length / 2; return n >= 1 && k[n] ? k[n].offsetLeft - k[0].offsetLeft : track.scrollWidth / 2; }
+    function cardW(){ var k = track.children; return k.length > 1 ? k[1].offsetLeft - k[0].offsetLeft : 0; }
     function ease(t){ return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
     function glide(dir, ms){
       if (moving) return; var w = cardW(); if (!w) return;
-      var from = track.scrollLeft;
-      if (dir < 0 && from < w) { from += half(); track.scrollLeft = from; }
-      var to = from + dir * w, t0 = 0; moving = true;
+      var p = half(), from = track.scrollLeft;
+      if (dir < 0 && from < w / 2) { from += p; track.scrollLeft = from; }
+      var to = (Math.round(from / w) + dir) * w, t0 = 0; moving = true;
       function f(t){ if (!t0) t0 = t; var k = Math.min(1, (t - t0) / ms);
         track.scrollLeft = from + (to - from) * ease(k);
         if (k < 1) requestAnimationFrame(f);
-        else { if (track.scrollLeft >= half()) track.scrollLeft -= half(); moving = false; } }
+        else { track.scrollLeft = to; if (track.scrollLeft >= p - 1) track.scrollLeft = to - p; moving = false; } }
       requestAnimationFrame(f);
     }
     function tick(){ if (!paused && !document.hidden && track.offsetParent !== null) glide(1, GLIDE_MS); }
@@ -208,10 +210,10 @@
       +   '<h3 class="rvi-head">' + head + '</h3>'
       +   qa
       +   (pair ? '' : '<p class="rvi-note">' + (r.subscriber
-            ? bi('PracExam 구독 결제가 확인된 회원이 직접 작성한 후기입니다. 답변은 고객이 쓴 그대로이며, 합격 여부는 본인 응답입니다.',
-                 'Written by a PracExam member with a confirmed paid subscription. Answers are in the customer\u2019s own words; the pass is self-reported.')
-            : bi('PracExam 회원이 직접 작성한 후기입니다. 답변은 고객이 쓴 그대로이며, 합격 여부는 본인 응답입니다.',
-                 'Written by a PracExam member. Answers are in the customer\u2019s own words; the pass is self-reported.')) + '</p>')
+            ? bi('PracExam 구독 결제가 확인된 회원이 직접 작성한 후기입니다. 합격 여부는 본인 응답입니다.',
+                 'Written by a PracExam member with a confirmed paid subscription. Pass results are self-reported.')
+            : bi('PracExam 회원이 직접 작성한 후기입니다. 합격 여부는 본인 응답입니다.',
+                 'Written by a PracExam member. Pass results are self-reported.')) + '</p>')
       + '</div></article>';
   }
   // 2026-11-29 boss: each answer shows its first 3 lines; «더 보기 / Show more» opens the rest (only when it overflows)
@@ -241,7 +243,7 @@
     var r = feats[0];
     var box = document.getElementById('rv-carousels');
     if (!box) return;
-    box.innerHTML = feats.length > 1 ? '<div class="rvi-pair">' + feats.map(function(x){ return spotlight(x, true); }).join('') + '</div>' + '<p class="rvi-foot-note">' + bi('PracExam 회원이 직접 작성한 후기입니다. 답변은 고객이 쓴 그대로이며, 합격 여부는 본인 응답입니다.', 'Written by PracExam members. Answers are in the customer\u2019s own words; the pass is self-reported.') + '</p>' : spotlight(r);
+    box.innerHTML = feats.length > 1 ? '<div class="rvi-pair">' + feats.map(function(x){ return spotlight(x, true); }).join('') + '</div>' + '<p class="rvi-foot-note">' + bi('PracExam 회원이 직접 작성한 후기입니다. 합격 여부는 본인 응답입니다.', 'Written by PracExam members. Pass results are self-reported.') + '</p>' : spotlight(r);
     if (feats.length > 1) pairMore(box);
     var enOk = feats.some(function(x){ return x.lang !== 'ko' || x.helped_en; });
     if (enOk) sec.classList.remove('rv-few-en'); else sec.classList.add('rv-few-en');
@@ -275,7 +277,7 @@
         + '</div>';
     }
     if (box){
-      box.innerHTML = row('ko', langFirst(all, 'ko').slice(0, LANDING_MAX)) + row('en', langFirst(en, 'en').slice(0, LANDING_MAX)) + '<p class="rvi-foot-note">' + bi('PracExam 회원이 직접 작성한 후기입니다. 답변은 고객이 쓴 그대로이며, 합격 여부는 본인 응답입니다.', 'Written by PracExam members. Answers are in the customer\u2019s own words; the pass is self-reported.') + '</p>';
+      box.innerHTML = row('ko', langFirst(all, 'ko').slice(0, LANDING_MAX)) + row('en', langFirst(en, 'en').slice(0, LANDING_MAX)) + '<p class="rvi-foot-note">' + bi('PracExam 회원이 직접 작성한 후기입니다. 합격 여부는 본인 응답입니다.', 'Written by PracExam members. Pass results are self-reported.') + '</p>';
       box.querySelectorAll('.rv-carousel[data-loop="1"]').forEach(carousel);
       pairMore(box);
     }
@@ -289,7 +291,10 @@
     if (all.length < MIN_EN) all = [];   // same 3-review rule as the landing
     var ban = document.getElementById('rv-banner');
     if (ban) ban.innerHTML = sampleBanner(all);
-    box.innerHTML = all.map(function(r){ return card(r, false); }).join('');
+    // boss 2026-11-30: the page uses the same interview cards as the landing (Q / answer blocks), full answers, two columns
+    box.className = 'rvi-pair rvi-page';
+    box.innerHTML = all.map(function(r){ return spotlight(r, true); }).join('');
+    box.querySelectorAll('.rvi-a').forEach(function(a){ a.classList.add('open'); });
     if (location.hash){ var t = document.getElementById(location.hash.slice(1));
       if (t){ setTimeout(function(){ t.scrollIntoView({ block: 'center' }); t.classList.add('rv-flash'); setTimeout(function(){ t.classList.remove('rv-flash'); }, 2600); }, 60); } }
     var empty = document.getElementById('rv-empty');
