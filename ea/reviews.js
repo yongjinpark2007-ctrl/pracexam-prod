@@ -289,7 +289,10 @@
     if (all.length < MIN_EN) all = [];   // same 3-review rule as the landing
     var ban = document.getElementById('rv-banner');
     if (ban) ban.innerHTML = sampleBanner(all);
-    box.innerHTML = all.map(function(r){ return card(r, false); }).join('');
+    // boss 2026-11-30: the page uses the same interview cards as the landing (Q / answer blocks), full answers, two columns
+    box.className = 'rvi-pair rvi-page';
+    box.innerHTML = all.map(function(r){ return spotlight(r, true); }).join('');
+    box.querySelectorAll('.rvi-a').forEach(function(a){ a.classList.add('open'); });
     if (location.hash){ var t = document.getElementById(location.hash.slice(1));
       if (t){ setTimeout(function(){ t.scrollIntoView({ block: 'center' }); t.classList.add('rv-flash'); setTimeout(function(){ t.classList.remove('rv-flash'); }, 2600); }, 60); } }
     var empty = document.getElementById('rv-empty');
