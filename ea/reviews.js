@@ -119,11 +119,13 @@
     var paused = false, moving = false;
     // boss 2026-11-30 «좌측을 스크롤 되어 가면서 박스와 가장자리 공간이 틀어 집니다»: scrollWidth/2 is not the loop length
     // (track padding + one gap), so every wrap shifted the row a few px. Measure from the cards instead, and always stop on a card edge.
-    function half(){ var k = track.children, n = k.length / 2; return n >= 1 && k[n] ? k[n].offsetLeft - k[0].offsetLeft : track.scrollWidth / 2; }
-    function cardW(){ var k = track.children; return k.length > 1 ? k[1].offsetLeft - k[0].offsetLeft : 0; }
+    function gap(i, j){ var k = track.children; return k[j].getBoundingClientRect().left - k[i].getBoundingClientRect().left; }   // fractional px (offsetLeft rounds)
+    function half(){ var n = track.children.length / 2; return n >= 1 && track.children[n] ? gap(0, n) : track.scrollWidth / 2; }
+    function cardW(){ return track.children.length > 1 ? gap(0, 1) : 0; }
     function ease(t){ return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
     function glide(dir, ms){
-      if (moving) return; var w = cardW(); if (!w) return;
+      if (moving) return; if (track.children[0] && !track.children[0].style.flex) fit();   // a row that was hidden (other language) at load
+      var w = cardW(); if (!w) return;
       var p = half(), from = track.scrollLeft;
       if (dir < 0 && from < w / 2) { from += p; track.scrollLeft = from; }
       var to = (Math.round(from / w) + dir) * w, t0 = 0; moving = true;
@@ -133,6 +135,15 @@
         else { track.scrollLeft = to; if (track.scrollLeft >= p - 1) track.scrollLeft = to - p; moving = false; } }
       requestAnimationFrame(f);
     }
+    // whole-pixel card widths, so every step is exactly one card (fractional widths left a half-pixel wobble)
+    function fit(){
+      var k = track.children, i;
+      for (i = 0; i < k.length; i++) k[i].style.removeProperty('flex');
+      var w = k.length ? Math.floor(k[0].getBoundingClientRect().width) : 0;
+      if (w) for (i = 0; i < k.length; i++) k[i].style.setProperty('flex', '0 0 ' + w + 'px', 'important');
+      var s = cardW(); if (s) track.scrollLeft = Math.round(track.scrollLeft / s) * s;
+    }
+    fit(); window.addEventListener('resize', fit);
     function tick(){ if (!paused && !document.hidden && track.offsetParent !== null) glide(1, GLIDE_MS); }
     ['mouseenter','focusin','touchstart'].forEach(function(e){ wrap.addEventListener(e, function(){ paused = true; }, { passive: true }); });
     ['mouseleave','focusout'].forEach(function(e){ wrap.addEventListener(e, function(){ paused = false; }); });
