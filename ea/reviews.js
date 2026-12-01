@@ -117,18 +117,20 @@
     var track = wrap.querySelector('.rv-track');
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var paused = false, moving = false;
-    function half(){ return track.scrollWidth / 2; }
-    function cardW(){ var c = track.querySelector('.rv-card, .rvi'); return c ? c.getBoundingClientRect().width + (c.classList.contains('rvi') ? 22 : 16) : 0; }
+    // boss 2026-11-30 «좌측을 스크롤 되어 가면서 박스와 가장자리 공간이 틀어 집니다»: scrollWidth/2 is not the loop length
+    // (track padding + one gap), so every wrap shifted the row a few px. Measure from the cards instead, and always stop on a card edge.
+    function half(){ var k = track.children, n = k.length / 2; return n >= 1 && k[n] ? k[n].offsetLeft - k[0].offsetLeft : track.scrollWidth / 2; }
+    function cardW(){ var k = track.children; return k.length > 1 ? k[1].offsetLeft - k[0].offsetLeft : 0; }
     function ease(t){ return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
     function glide(dir, ms){
       if (moving) return; var w = cardW(); if (!w) return;
-      var from = track.scrollLeft;
-      if (dir < 0 && from < w) { from += half(); track.scrollLeft = from; }
-      var to = from + dir * w, t0 = 0; moving = true;
+      var p = half(), from = track.scrollLeft;
+      if (dir < 0 && from < w / 2) { from += p; track.scrollLeft = from; }
+      var to = (Math.round(from / w) + dir) * w, t0 = 0; moving = true;
       function f(t){ if (!t0) t0 = t; var k = Math.min(1, (t - t0) / ms);
         track.scrollLeft = from + (to - from) * ease(k);
         if (k < 1) requestAnimationFrame(f);
-        else { if (track.scrollLeft >= half()) track.scrollLeft -= half(); moving = false; } }
+        else { track.scrollLeft = to; if (track.scrollLeft >= p - 1) track.scrollLeft = to - p; moving = false; } }
       requestAnimationFrame(f);
     }
     function tick(){ if (!paused && !document.hidden && track.offsetParent !== null) glide(1, GLIDE_MS); }
