@@ -147,7 +147,9 @@ function card(x){
     +   '<span class="meta">' + esc(x.email) + ' · ' + d(x.created_at) + ' · ' + (x.lang === 'ko' ? '한국어' : '영어') + ' 리뷰 · ' + x.answered + '문항 풀이</span>'
     +   '<div class="chips"><span class="chip ' + st[0] + '">' + st[1] + '</span>'
     +   (x.featured ? '<span class="chip feat">대표 후기</span>' : '')
-    +   (x.consent ? '<span class="chip">게시 동의</span>' : '<span class="chip warn">게시 동의 안 함</span>')
+    // boss 2026-11-30: review 7 is public by the boss's decision although the customer did not tick «share» → say so, not just «동의 안 함»
+    +   (x.consent ? '<span class="chip">게시 동의</span>' : (x.boss_publish ? '<span class="chip warn">고객 동의 없음 · 사장님 결정으로 게시</span>' : '<span class="chip warn">게시 동의 안 함</span>'))
+    +   (x.consent && x.show_name === false ? '<span class="chip">이름 비공개 선택</span>' : '')
     +   '<span class="chip">' + (x.subscriber ? 'Verified Subscriber' : 'Verified User') + '</span>'
     +   (passed ? '<span class="chip">' + passed + '</span>' : '') + (x.studying ? '<span class="chip">학습 중</span>' : '')
     +   (x.show_state && x.state ? '<span class="chip">' + esc(x.state) + '</span>' : '')
@@ -165,7 +167,7 @@ function card(x){
         : '')
     + (x.improve ? '<div class="private"><b>4. 개선 의견 (비공개)</b>\n' + esc(x.improve) + '</div>' : '')
     + '<div class="actions">'
-    +   '<button class="btn primary" data-a="published"' + (x.consent ? '' : ' disabled title="게시 동의가 없어 게시할 수 없습니다"') + '>게시</button>'
+    +   '<button class="btn primary" data-a="published"' + (x.consent ? '' : ' disabled title="' + (x.boss_publish ? '사장님 결정으로 이미 공개되어 있습니다 (고객 동의 없음). 내리려면 숨김' : '게시 동의가 없어 게시할 수 없습니다') + '"') + '>게시</button>'
     // boss 2026-11-30: the pass is issued by hand after reading the review. Judge only «does it describe their own experience»,
     // never whether it is positive or negative (same rule as Terms §7).
     +   (x.consent && !x.pass_code ? '<button class="btn primary" data-a="grant" title="본인 경험이 담긴 성의 있는 답이면 지급합니다. 긍정·부정은 따지지 않습니다.">이용권 지급 + 메일</button>' : '')
