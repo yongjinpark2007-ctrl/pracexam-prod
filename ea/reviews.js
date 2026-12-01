@@ -208,10 +208,10 @@
       +   '<h3 class="rvi-head">' + head + '</h3>'
       +   qa
       +   (pair ? '' : '<p class="rvi-note">' + (r.subscriber
-            ? bi('PracExam 구독 결제가 확인된 회원이 직접 작성한 후기입니다. 답변은 고객이 쓴 그대로이며, 합격 여부는 본인 응답입니다.',
-                 'Written by a PracExam member with a confirmed paid subscription. Answers are in the customer\u2019s own words; the pass is self-reported.')
-            : bi('PracExam 회원이 직접 작성한 후기입니다. 답변은 고객이 쓴 그대로이며, 합격 여부는 본인 응답입니다.',
-                 'Written by a PracExam member. Answers are in the customer\u2019s own words; the pass is self-reported.')) + '</p>')
+            ? bi('PracExam 구독 결제가 확인된 회원이 직접 작성한 후기입니다. 합격 여부는 본인 응답입니다.',
+                 'Written by a PracExam member with a confirmed paid subscription. Pass results are self-reported.')
+            : bi('PracExam 회원이 직접 작성한 후기입니다. 합격 여부는 본인 응답입니다.',
+                 'Written by a PracExam member. Pass results are self-reported.')) + '</p>')
       + '</div></article>';
   }
   // 2026-11-29 boss: each answer shows its first 3 lines; «더 보기 / Show more» opens the rest (only when it overflows)
@@ -241,7 +241,7 @@
     var r = feats[0];
     var box = document.getElementById('rv-carousels');
     if (!box) return;
-    box.innerHTML = feats.length > 1 ? '<div class="rvi-pair">' + feats.map(function(x){ return spotlight(x, true); }).join('') + '</div>' + '<p class="rvi-foot-note">' + bi('PracExam 회원이 직접 작성한 후기입니다. 답변은 고객이 쓴 그대로이며, 합격 여부는 본인 응답입니다.', 'Written by PracExam members. Answers are in the customer\u2019s own words; the pass is self-reported.') + '</p>' : spotlight(r);
+    box.innerHTML = feats.length > 1 ? '<div class="rvi-pair">' + feats.map(function(x){ return spotlight(x, true); }).join('') + '</div>' + '<p class="rvi-foot-note">' + bi('PracExam 회원이 직접 작성한 후기입니다. 합격 여부는 본인 응답입니다.', 'Written by PracExam members. Pass results are self-reported.') + '</p>' : spotlight(r);
     if (feats.length > 1) pairMore(box);
     var enOk = feats.some(function(x){ return x.lang !== 'ko' || x.helped_en; });
     if (enOk) sec.classList.remove('rv-few-en'); else sec.classList.add('rv-few-en');
@@ -275,7 +275,7 @@
         + '</div>';
     }
     if (box){
-      box.innerHTML = row('ko', langFirst(all, 'ko').slice(0, LANDING_MAX)) + row('en', langFirst(en, 'en').slice(0, LANDING_MAX)) + '<p class="rvi-foot-note">' + bi('PracExam 회원이 직접 작성한 후기입니다. 답변은 고객이 쓴 그대로이며, 합격 여부는 본인 응답입니다.', 'Written by PracExam members. Answers are in the customer\u2019s own words; the pass is self-reported.') + '</p>';
+      box.innerHTML = row('ko', langFirst(all, 'ko').slice(0, LANDING_MAX)) + row('en', langFirst(en, 'en').slice(0, LANDING_MAX)) + '<p class="rvi-foot-note">' + bi('PracExam 회원이 직접 작성한 후기입니다. 합격 여부는 본인 응답입니다.', 'Written by PracExam members. Pass results are self-reported.') + '</p>';
       box.querySelectorAll('.rv-carousel[data-loop="1"]').forEach(carousel);
       pairMore(box);
     }
