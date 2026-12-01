@@ -166,6 +166,11 @@ function card(x){
     + (x.improve ? '<div class="private"><b>4. 개선 의견 (비공개)</b>\n' + esc(x.improve) + '</div>' : '')
     + '<div class="actions">'
     +   '<button class="btn primary" data-a="published"' + (x.consent ? '' : ' disabled title="게시 동의가 없어 게시할 수 없습니다"') + '>게시</button>'
+    // boss 2026-11-30: the pass is issued by hand after reading the review. Judge only «does it describe their own experience»,
+    // never whether it is positive or negative (same rule as Terms §7).
+    +   (x.consent && !x.pass_code ? '<button class="btn primary" data-a="grant" title="본인 경험이 담긴 성의 있는 답이면 지급합니다. 긍정·부정은 따지지 않습니다.">이용권 지급 + 메일</button>' : '')
+    +   (x.consent && x.pass_code && !x.pass_mail_sent_at ? '<button class="btn" data-a="passmail">이용권 메일 보내기</button>' : '')
+    +   (x.pass_mail_sent_at ? '<span class="meta">이용권 메일 보냄 ' + d(x.pass_mail_sent_at) + '</span>' : '')
     +   '<button class="btn" data-a="hidden">숨김</button>'
     +   '<button class="btn" data-a="feat">' + (x.featured ? '대표 후기 해제' : '대표 후기로') + '</button>'
     +   '<button class="btn" data-a="save">' + (x.lang === 'ko' ? '다듬은 글·번역 저장' : '다듬은 글 저장') + '</button>'
@@ -191,6 +196,20 @@ async function act(el, x, a){
   if (a === 'delete'){
     if (!confirm('이 리뷰를 지울까요? 아직 쓰지 않은 이용권도 함께 지워집니다. 되돌릴 수 없습니다.')){ msg.textContent = ''; return; }
     r = await sb.rpc('admin_review_delete', { p_id: x.id });
+  } else if (a === 'grant' || a === 'passmail'){
+    if (a === 'grant'){
+      if (!confirm('이 고객에게 30-Day Pro Pass를 지급하고 메일로 보낼까요?\n(본인 경험이 담긴 답이면 긍정·부정과 상관없이 지급합니다)')){ msg.textContent = ''; return; }
+      r = await sb.rpc('admin_review_grant_pass', { p_id: x.id });
+      if (r.error){ msg.textContent = '실패: ' + r.error.message; return; }
+      if (!r.data || !r.data.ok){ msg.textContent = '실패: ' + ((r.data && r.data.reason) || '?'); return; }
+    }
+    msg.textContent = '메일 보내는 중…';
+    var ss = await sb.auth.getSession(); var tk = ss && ss.data && ss.data.session ? ss.data.session.access_token : '';
+    var mr = await fetch(SUPABASE_URL + '/functions/v1/review-thanks', { method: 'POST',
+      headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + tk, apikey: SUPABASE_ANON }, body: JSON.stringify({ review_id: x.id }) });
+    var md = await mr.json().catch(function(){ return {}; });
+    if (!md.ok){ msg.textContent = '이용권은 지급됐지만 메일 실패: ' + (md.reason || mr.status) + ' — "이용권 메일 보내기"로 다시 보내세요.'; await load(); return; }
+    r = { error: null };
   } else if (a === 'translate'){
     r = await translate(x, el, msg); if (!r) return;
   } else {

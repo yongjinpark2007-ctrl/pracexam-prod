@@ -131,7 +131,7 @@
 
   function rulesBox(){   // wording by the boss 2026-11-13
     return '<div class="rvm-rules"><b>' + L('30-Day Pro Pass 증정 내용', 'How the 30-Day Pro Pass works') + '</b><ul>'
-      + '<li>' + L('리뷰 게시에 동의하시고 2번과 3번 항목을 각각 ' + minChars() + '자 이상 작성하시면 리뷰 내용에 상관없이 30-Day Pro Pass 코드를 증정합니다.', 'Agree to publish and write at least ' + minChars() + ' characters each for questions 2 and 3, and you receive a 30-Day Pro Pass code, whatever your review says.') + '</li>'
+      + '<li>' + L('리뷰 게시에 동의하시고, 본인의 실제 경험을 담아 2번과 3번 항목을 각각 ' + minChars() + '자 이상 작성해 주세요. 리뷰를 확인한 후, 내용의 긍정 또는 부정 여부에 관계없이 이메일로 30-Day Pro Pass 코드를 보내드립니다.', 'Agree to publish and answer questions 2 and 3 with at least ' + minChars() + ' characters each, describing your own experience. After we read your review, we email you a 30-Day Pro Pass code, whether your review is positive or negative.') + '</li>'
       + '<li>' + L('발급된 코드는 12개월 이내에 직접 사용하거나, PracExam 결제 이력이 없는 친구, 동료에게 선물하실 수 있습니다.', 'Use the code yourself within 12 months, or give it to a friend or colleague who has never paid for PracExam.') + '</li>'
       + '</ul><div style="margin-top:6px;">' + L('자세한 이용권 약관은 ' + '<a href="/terms.html#pro-pass" target="_blank" rel="noopener" style="color:var(--teal,#354649);font-weight:700;">여기</a>' + '를 참조하세요.', 'For the full pass terms, see ' + '<a href="/terms.html#pro-pass" target="_blank" rel="noopener" style="color:var(--teal,#354649);font-weight:700;">here</a>' + '.') + '</div></div>';
   }
@@ -149,7 +149,7 @@
       var d = { passed: [].map.call(document.querySelectorAll('input[name="rvm-pass"]:checked'), function(x){ return x.value; }),
                 studying: g('rvm-studying'), q2: g('rvm-q2'), q3: g('rvm-q3'), q4: g('rvm-q4'),
                 name: (document.getElementById('rvm-name') || {}).type === 'text' ? g('rvm-name') : null,
-                q5: g('rvm-q5'), q6: g('rvm-q6'), state: g('rvm-state') };
+                q5: g('rvm-q5'), q6: g('rvm-q6'), q7: g('rvm-q7'), state: g('rvm-state') };
       localStorage.setItem(draftKey(), JSON.stringify(d));
       var m = document.getElementById('rvm-saved'); if (m) m.textContent = L('작성 중인 내용이 자동 저장되었습니다', 'Draft saved automatically');
     } catch(e){}
@@ -161,7 +161,7 @@
       var set = function(id, v){ var el = document.getElementById(id); if (!el || v == null) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; };
       set('rvm-studying', d.studying); set('rvm-q2', d.q2); set('rvm-q3', d.q3); set('rvm-q4', d.q4);
       if (d.name != null && (document.getElementById('rvm-name') || {}).type === 'text') set('rvm-name', d.name);
-      set('rvm-q5', d.q5); set('rvm-q6', d.q6); set('rvm-state', d.state);
+      set('rvm-q5', d.q5); set('rvm-q6', d.q6); set('rvm-q7', d.q7); set('rvm-state', d.state);
     } catch(e){}
   }
   function clearDraft(){ try { localStorage.removeItem(draftKey()); } catch(e){} }
@@ -177,15 +177,18 @@
       + '<div class="rvm-f"><label class="q" for="rvm-q2">2. ' + L('PracExam에서 가장 도움이 되었던 점과 그 이유는 무엇인가요?', 'What helped you most in PracExam, and why?') + '</label>'
       +   '<textarea id="rvm-q2" maxlength="600" placeholder="' + esc(L('예: 해설, 모의고사, War Room, 모바일 학습', 'For example: explanations, mock exams, War Room, studying on your phone')) + '"></textarea><div class="rvm-count" id="rvm-c2"></div></div>'
       + '<div class="rvm-f"><label class="q" for="rvm-q3">3. ' + L('이제 시험 준비를 시작하는 수험생에게 조언과 경험을 공유해주세요.', 'Please share your advice and experience with candidates who are just starting to prepare.') + '</label>'
-      +   '<textarea id="rvm-q3" maxlength="400"></textarea><div class="rvm-count" id="rvm-c3"></div></div>'
+      +   '<textarea id="rvm-q3" maxlength="400" placeholder="' + esc(L('예: 구체적인 공부 방법, 하루 공부 시간, 가장 유용하게 쓴 기능, 다시 공부한다면 다르게 하고 싶은 점 등', 'For example: how you studied, how many hours a day, which features you used most, and what you would do differently')) + '"></textarea><div class="rvm-count" id="rvm-c3"></div></div>'
       + '<div class="rvm-f"><label class="q" for="rvm-q4">4. ' + L('PracExam이 개선되었으면 하는 점', 'What would you like PracExam to improve?') + ' <span class="opt">' + L('(선택 사항 · 비공개)', '(optional, will not be published)') + '</span></label>'
       +   '<textarea id="rvm-q4" maxlength="800"></textarea></div>'
-      + (nm ? '<input type="hidden" id="rvm-name" value="' + esc(nm) + '">'
-            : '<div class="rvm-f"><label class="q" for="rvm-name">' + L('후기에 표시할 이름', 'Name to show on your review') + '</label>'
+      + '<div class="rvm-f"><label class="rvm-check"><input type="checkbox" id="rvm-q5"><span>' + L('내 후기를 PracExam 웹사이트와 홍보에 활용해도 좋습니다. 다른 개인정보는 공유되지 않습니다.', 'Yes, PracExam may share my review on its website and in promotions. No other personal information is shared.') + '</span></label>'
+      +   '<p class="rvm-hint">' + L('내용은 바꾸지 않지만, 게시 여건상 맞춤법과 길이를 조금 다듬어서 올릴 수도 있습니다. 동의하시면 본인의 실제 경험을 바탕으로 2번과 3번 질문에 각각 ' + minChars() + '자 이상 작성해 주세요. 체크하지 않으셔도 여러분의 리뷰를 감사히 받겠습니다. 하지만 30-Day Pro Pass 기회는 제공되지 않습니다.', 'We do not change what you say, but we may lightly fix spelling and length to fit the page. If you agree, please write at least ' + minChars() + ' characters each for questions 2 and 3, in your own words about your own experience. Even if you do not check the box, we will gladly receive your review. However, the free 30-day pass will not be available.') + '</p></div>'
+      // boss 2026-11-30: publishing and showing the name are two separate consents (a reviewer may share without a name)
+      + '<div class="rvm-f"><label class="rvm-check"><input type="checkbox" id="rvm-q7"><span>' + L('이름(이름과 성의 첫 글자만)도 함께 표시합니다.', 'Also show my name (first name and last initial only).') + (nm ? ' <span class="opt">' + L('표시 이름: ', 'Shown as: ') + esc(nm) + '</span>' : '') + '<br><span class="opt">' + L('이름이 표시된 리뷰는 다른 수험생분들께 더 큰 도움이 됩니다.', 'A review with a name is more helpful to other candidates.') + ' ' + L('선택하지 않으시면 이름 없이 후기가 공유됩니다.', 'If you leave this unchecked, your review is shared without your name.') + '</span></span></label>'
+      +   (nm ? '<input type="hidden" id="rvm-name" value="' + esc(nm) + '">'
+            : '<div id="rvm-name-wrap" style="display:none;margin:8px 0 0 28px;"><label class="q" for="rvm-name">' + L('후기에 표시할 이름', 'Name to show on your review') + '</label>'
             + '<input type="text" id="rvm-name" maxlength="40" placeholder="' + esc(L('이*수', 'Jenny K.')) + '" style="max-width:260px;">'
             + '<div class="rvm-count" style="text-align:left;">' + L('이름 가운데 글자를 *로 가려 주세요. 예: 이*수', 'First name and last initial. For example: Jenny K.') + '</div></div>')
-      + '<div class="rvm-f"><label class="rvm-check"><input type="checkbox" id="rvm-q5"><span>' + L('내 후기를 PracExam 홍보에 활용해도 좋습니다. 이름은 이름과 성의 첫 글자만 표시되며, 다른 개인정보는 공유되지 않습니다.', 'Yes, PracExam may use my review to promote PracExam. Only my first name and last initial are shown, and no other personal information is shared.') + (nm ? ' <span class="opt">' + L('표시 이름: ', 'Shown as: ') + esc(nm) + '</span>' : '') + '</span></label>'
-      +   '<p class="rvm-hint">' + L('내용은 바꾸지 않지만, 게시 여건상 맞춤법과 길이를 조금 다듬어서 올릴 수도 있습니다. 동의하시면 2번과 3번 질문에 각각 ' + minChars() + '자 이상 작성해주세요. 체크하지 않으셔도 여러분의 리뷰를 감사히 받겠습니다. 하지만 30일 무료 이용권 기회는 제한됩니다.', 'We do not change what you say, but we may lightly fix spelling and length to fit the page. If you agree, please write at least ' + minChars() + ' characters each for questions 2 and 3. Even if you do not check the box, we will gladly receive your review. However, the free 30-day pass will not be available.') + '</p></div>'
+      + '</div>'
       + '<div class="rvm-f"><label class="rvm-check"><input type="checkbox" id="rvm-q6"><span>' + L('거주하는 주(State)도 함께 표시합니다.', 'Also show my state.') + ' <span class="opt">' + L('(선택)', '(optional)') + '</span></span></label>'
       +   '<div id="rvm-state-wrap" style="display:none;margin:8px 0 0 28px;max-width:160px;"><select id="rvm-state">' + STATES.map(function(s){ return '<option>' + s + '</option>'; }).join('') + '</select></div></div>'
       + '<p class="rvm-err" id="rvm-err"></p>'
@@ -201,12 +204,16 @@
     function req(){ var on = document.getElementById('rvm-q5').checked;
       ['rvm-c2','rvm-c3'].forEach(function(id){ var o = document.getElementById(id); o.style.fontWeight = on ? '700' : ''; o.title = on ? L('필수', 'Required') : ''; });
       document.getElementById('rvm-err').textContent = ''; }
-    function stateDep(){ var on = document.getElementById('rvm-q5').checked, q6 = document.getElementById('rvm-q6');
-      q6.disabled = !on; if (!on){ q6.checked = false; document.getElementById('rvm-state-wrap').style.display = 'none'; }
-      q6.closest('.rvm-f').style.opacity = on ? '1' : '.5'; }
+    function stateDep(){ var on = document.getElementById('rvm-q5').checked;
+      ['rvm-q6', 'rvm-q7'].forEach(function(id){ var q = document.getElementById(id);
+        q.disabled = !on; if (!on) q.checked = false; q.closest('.rvm-f').style.opacity = on ? '1' : '.5'; });
+      if (!on) document.getElementById('rvm-state-wrap').style.display = 'none';
+      nameDep(); }
+    function nameDep(){ var w = document.getElementById('rvm-name-wrap'); if (w) w.style.display = document.getElementById('rvm-q7').checked ? 'block' : 'none'; }
     document.getElementById('rvm-q5').onchange = function(){ req(); stateDep(); };
     stateDep();
     if (document.getElementById('rvm-q6').checked) document.getElementById('rvm-state-wrap').style.display = 'block';
+    document.getElementById('rvm-q7').onchange = nameDep;
     document.getElementById('rvm-q6').onchange = function(){ document.getElementById('rvm-state-wrap').style.display = this.checked ? 'block' : 'none'; };
     document.getElementById('rvm-cancel').onclick = closeReview;
     document.getElementById('rvm-submit').onclick = submit;
@@ -248,8 +255,9 @@
     var q2 = document.getElementById('rvm-q2').value.trim(), q3 = document.getElementById('rvm-q3').value.trim();
     var consent = document.getElementById('rvm-q5').checked, err = document.getElementById('rvm-err');
     var nameEl = document.getElementById('rvm-name');
+    var showName = consent && document.getElementById('rvm-q7').checked;
     if (!q2 || !q3){ err.textContent = L('2번과 3번 질문에 답변을 입력해 주세요.', 'Please answer questions 2 and 3.'); return; }
-    if (consent && !nameEl.value.trim()){ err.textContent = reasonText('name'); nameEl.focus(); return; }
+    if (showName && !nameEl.value.trim()){ err.textContent = reasonText('name'); nameEl.focus(); return; }
     if (consent && (realLen(q2) < minChars() || realLen(q3) < minChars())){
       err.textContent = L('게시에 동의하셨으므로 2번과 3번 답변을 각각 ' + minChars() + '자 이상 써 주세요.', 'Because you agreed to publish, answers 2 and 3 must each be at least ' + minChars() + ' characters.');
       (realLen(q2) < minChars() ? document.getElementById('rvm-q2') : document.getElementById('rvm-q3')).focus();
@@ -262,11 +270,11 @@
       p_exam: 'ea', p_ui_lang: en() ? 'en' : 'ko', p_passed: passed,
       p_studying: document.getElementById('rvm-studying').checked,
       p_helped: q2, p_advice: q3, p_improve: document.getElementById('rvm-q4').value.trim() || null,
-      p_consent: consent, p_display_name: consent ? nameEl.value.trim() : null,
+      p_consent: consent, p_show_name: showName, p_display_name: showName ? nameEl.value.trim() : null,
       p_show_state: showState, p_state: showState ? document.getElementById('rvm-state').value : null
     }).then(function(d){
       if (!d || !d.ok){ btn.disabled = false; err.textContent = reasonText(d && d.reason); return; }
-      clearDraft(); done(d.pass_code || null, !!d.locked); loadInfo(); sendThanks();
+      clearDraft(); done(d.pass_code || null, !!d.locked, !!d.pass_pending); loadInfo(); sendThanks();
     }).catch(function(e){ btn.disabled = false; console.warn('submit_review', e && e.message); err.textContent = reasonText(); });
   }
 
@@ -280,8 +288,14 @@
     }).catch(function(e){ console.warn('review-thanks', e && e.message); }); } catch(e){}
   }
 
-  function done(code, locked){
-    VIEW = { k: 'done', code: code, locked: locked };
+  function done(code, locked, pending){
+    VIEW = { k: 'done', code: code, locked: locked, pending: pending };
+    if (!code && pending){   // boss 2026-11-30: the pass is emailed after we read the review
+      body('<div class="section-title" id="rvm-title">' + L('소중한 리뷰를 남겨주셔서 감사합니다', 'Thank you for sharing your review') + '</div>'
+        + '<p class="rvm-sub">' + L('보내 주신 리뷰는 곧 확인하도록 하겠습니다. 확인이 완료되면 감사의 의미로 30-Day Pro Pass를 이메일로 보내드리며, 발급된 코드는 설정에서도 확인하실 수 있습니다.', 'We will read your review soon. Once we have checked it, we will email you a 30-Day Pro Pass as a thank-you. You will also find it in Settings.') + '</p>'
+        + '<div class="rvm-actions"><button class="btn-navy" type="button" id="rvm-close">' + L('닫기', 'Close') + '</button></div>');
+      document.getElementById('rvm-close').onclick = closeReview; return;
+    }
     if (!code){
       body('<div class="section-title" id="rvm-title">' + L('소중한 리뷰를 남겨 주셔서 감사합니다', 'Thank you for your review') + '</div>'
         + '<p class="rvm-sub">' + L('보내 주신 의견은 PracExam 서비스 개선에 활용하겠습니다.', 'We read every review and use it to improve PracExam.') + '</p>'
@@ -443,7 +457,7 @@
       refreshUi();
       // redraw the open review screen in the new language; typed answers come back from the draft
       if (screenEl && screenEl.classList.contains('active') && VIEW){
-        if (VIEW.k === 'form'){ saveDraft(); form(); } else done(VIEW.code, VIEW.locked);
+        if (VIEW.k === 'form'){ saveDraft(); form(); } else done(VIEW.code, VIEW.locked, VIEW.pending);
       }
     });
     hook('showScreen', function(n){ if (n === 'settings') loadInfo(); });

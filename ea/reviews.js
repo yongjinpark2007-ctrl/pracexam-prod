@@ -30,11 +30,12 @@
   }
 
   function key(r){ return 'rv-' + String(r.id || (String(r.name || '') + '-' + String(r.date || ''))).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  var NO_NAME = bi('익명 회원', 'Anonymous member');
   var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"></polyline></svg>';
   function card(r, clamp){
     var vt = r.subscriber ? 'Verified Subscriber · 구독 회원 인증' : 'Verified User · 회원 인증';
     var meta = [ r.subscriber ? 'Verified Subscriber' : 'Verified User', r.state ? esc(r.state) : '', dateText(r.date) ].filter(Boolean).join(' · ');
-    var init = esc(String(r.name || '?').trim().charAt(0).toUpperCase());
+    var init = r.name ? esc(String(r.name).trim().charAt(0).toUpperCase()) : '&#10003;';   // boss 2026-11-30: a review may be shared without a name
     var tag = clamp ? 'a' : 'article';
     var link = clamp ? ' href="' + (document.documentElement.className.indexOf('lang-ko') > -1 ? '/ea/reviews/ko/' : '/ea/reviews/') + '#' + key(r) + '" data-rv-link' : ' id="' + key(r) + '"';
     var tr = r.lang === 'ko' && r.helped_en;
@@ -49,7 +50,7 @@
     return '<' + tag + link + ' class="rv-card' + (clamp ? ' rv-clamp' : '') + '" data-lang="' + dl + '" lang="' + (r.lang === 'ko' ? 'ko' : 'en') + '">'
       + text
       + '<div class="rv-foot"><span class="rv-av" aria-hidden="true">' + init + '</span>'
-      +   '<span class="rv-name">' + esc(r.name) + '</span>' + passBadge(r)
+      +   '<span class="rv-name">' + (r.name ? esc(r.name) : NO_NAME) + '</span>' + passBadge(r)
       +   '<span class="rv-meta">' + meta + '</span></div>'
       + '</' + tag + '>';
   }
@@ -176,12 +177,13 @@
     var p = (r.passed || []).filter(function(n){ return n >= 1 && n <= 3; }).sort();
     var first = esc(String(r.name || '').split(/\s+/)[0] || r.name || '');
     var st = r.state ? esc(STATE_NAMES[String(r.state).toUpperCase()] || r.state) : '';
-    var init = esc(String(r.name || '?').trim().charAt(0).toUpperCase());
+    var init = r.name ? esc(String(r.name).trim().charAt(0).toUpperCase()) : '&#10003;';   // boss 2026-11-30: a review may be shared without a name
     // boss 2026-11-29: side by side, «Part 1 합격» in only one title reads as a comparison → same plain title for both;
     // the pass stays as the small badge under the name
     var head = (p.length && !pair)
-      ? bi('Part ' + p.join('·') + ' 합격, ' + first + ' 님의 이야기', first + '\u2019s story: passed Part ' + p.join(' & '))
-      : bi(first + ' 님의 이야기', first + '\u2019s story');
+      ? (first ? bi('Part ' + p.join('·') + ' 합격, ' + first + ' 님의 이야기', first + '\u2019s story: passed Part ' + p.join(' & '))
+               : bi('Part ' + p.join('·') + ' 합격, 어느 회원님의 이야기', 'A member\u2019s story: passed Part ' + p.join(' & ')))
+      : (first ? bi(first + ' 님의 이야기', first + '\u2019s story') : bi('어느 회원님의 이야기', 'A member\u2019s story'));
     var tr = r.lang === 'ko' && r.helped_en;
     function ans(ko, en){ return tr ? '<div class="ko" lang="ko">' + esc(ko) + '</div><div class="en" lang="en">' + esc(en) + '</div>' : (pair ? '<div>' + esc(ko) + '</div>' : esc(ko)); }
     var acls = (tr || pair) ? 'rvi-a rvi-a-tr' : 'rvi-a';
@@ -192,7 +194,7 @@
     return '<article class="rvi" id="' + key(r) + '" data-lang="' + (r.lang === 'ko' ? 'ko' : 'en') + '" data-tr="' + (r.lang !== 'ko' || r.helped_en ? 1 : 0) + '">'
       + '<div class="rvi-side">' + (pair ? '<div class="rvi-l1">' : '')
       +   '<span class="rvi-av" aria-hidden="true">' + init + '</span>'
-      +   '<p class="rvi-name">' + esc(r.name) + '</p>'
+      +   '<p class="rvi-name">' + (r.name ? esc(r.name) : NO_NAME) + '</p>'
       +   (st ? '<p class="rvi-where">' + st + '</p>' : '')
       +   (pair === 'row' ? '</div><div class="rvi-l2">' : '')
       +   '<p class="rvi-ver">' + CHECK + (r.subscriber ? bi('인증된 구독 회원', 'Verified Subscriber') : bi('인증된 회원', 'Verified User')) + '</p>'
