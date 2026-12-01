@@ -6696,6 +6696,23 @@ function annReadSet(){
 }
 function annSaveRead(set){
   try{ localStorage.setItem(_ANN_READ_KEY, JSON.stringify(Array.from(set))); }catch(e){}
+  annSync(set);   // 2026-11-30: also on the account (see annSync)
+}
+// 2026-11-30 boss «app에 들어 올때 마다 공지 내용이 unread로»: read marks lived only in this browser (localStorage) —
+//   lost when the browser clears site data, never shared with the phone / another computer. Keep them on the account
+//   too (RPC mark_announcements_read: adds the given ids, returns all of mine) and merge back into localStorage.
+//   No login / function missing → localStorage only, as before.
+function annSync(set){
+  try{
+    if(!SB_USER) return Promise.resolve();
+    var ids = Array.from(set || annReadSet()).map(Number).filter(function(x){ return x > 0; });
+    return sb.rpc('mark_announcements_read', { p_ids: ids }).then(function(r){
+      if(r.error || !Array.isArray(r.data)) return;
+      var cur = annReadSet(), before = cur.size;
+      r.data.forEach(function(id){ cur.add(Number(id)); });
+      if(cur.size !== before){ try{ localStorage.setItem(_ANN_READ_KEY, JSON.stringify(Array.from(cur))); }catch(e){} }
+    }, function(){});
+  }catch(e){ return Promise.resolve(); }
 }
 function annMarkRead(id){
   var s = annReadSet(); s.add(id); annSaveRead(s); paintAnnouncements();
@@ -6737,6 +6754,7 @@ async function loadAnnouncements(){
     var res = await sb.rpc('get_announcements');
     if(res.error) throw res.error;
     _ANN = (res.data || []).filter(_isMyExamAnn);   // 2026-10-24: EA / RE announcements kept apart
+    try{ await annSync(); }catch(_e){}   // 2026-11-30: bring in read marks saved on the account
   }catch(e){
     // 미배포(42883/PGRST202)·오류 시 조용히 숨김
     _ANN = [];
