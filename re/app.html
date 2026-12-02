@@ -3180,6 +3180,7 @@ function computeAnomalyRisk(r){
 }
 
 // 2026-12-01 boss: «이상 탐지 메뉴에 각 가입자 별로 주 정보» — r.exam comes from get_re_anomaly_report (latest RE entitlement).
+// Boss same day: «나라는 필요가 없습니다. 나라 자리에 주를 넣으면 됩니다» — RE members are all US, so the 나라 column is gone.
 function _anomState(exam){ if(!exam) return '—'; var c = String(exam).replace(/^re-/,'').toUpperCase();
   var nm = (typeof RE_SECTION_LABEL !== 'undefined' && RE_SECTION_LABEL[exam]) || ''; return nm ? nm + ' (' + c + ')' : c; }
 function _anomTier(score){
@@ -3395,7 +3396,7 @@ async function renderMockActivity(){
   if(!rows.length){ body.innerHTML='<div style="padding:1.5rem;text-align:center;color:var(--text-muted);">이 기간에 모의고사 응시가 없습니다.</div>'; return; }
   var html='<div class="anom-wrap"><table class="anom-tbl">'+
     '<thead><tr>'+
-    '<th>위험도</th><th>사용자</th><th>이름</th><th>언어</th><th>나라</th><th>상태</th>'+
+    '<th>위험도</th><th>사용자</th><th>이름</th><th>언어</th><th>주</th><th>상태</th>'+
     '<th class="num">응시<span class="sub">기간</span></th><th class="num">응시<span class="sub">누적</span></th>'+
     '<th class="num">빠른<span class="sub">채점</span></th><th class="num">최단<span class="sub">분</span></th>'+
     '<th class="num">연습<span class="sub">문항수</span></th><th>신호</th></tr></thead><tbody>';
@@ -3408,7 +3409,7 @@ async function renderMockActivity(){
       '<td class="ell em">'+_anomEsc(r.email||r.user_id)+'</td>'+
       '<td class="ell nm">'+_anomEsc(_dirName(r.user_id)||'—')+'</td>'+
       '<td class="nw">'+_anomEsc(_dirLang(r.user_id)||'—')+'</td>'+
-      '<td class="nw">'+_anomEsc(_dirLoc(r.user_id)||'—')+'</td>'+
+      '<td class="nw">'+_anomEsc(_anomState(r.exam))+'</td>'+
       '<td class="nw">'+(r.is_paid?'유료':'체험')+'</td>'+
       '<td class="num">'+(r.started_win||0)+'</td>'+
       '<td class="num">'+(r.total_attempts||0)+'</td>'+
@@ -3495,7 +3496,6 @@ async function renderAnomaly(){
       '<th>사용자</th>'+
       '<th>이름</th>'+
       '<th>언어</th>'+
-      '<th>나라</th>'+
       '<th>주</th>'+
       '<th>상태</th>'+
       '<th class="num">30분</th>'+
@@ -3516,7 +3516,6 @@ async function renderAnomaly(){
         '<td class="ell em">'+_anomEsc(r.email||r.user_id)+'</td>'+
         '<td class="ell nm">'+_anomEsc(_dirName(r.user_id)||'—')+'</td>'+
         '<td class="nw">'+_anomEsc(_dirLang(r.user_id)||'—')+'</td>'+
-        '<td class="nw">'+_anomEsc(_dirLoc(r.user_id)||'—')+'</td>'+
         '<td class="nw">'+_anomEsc(_anomState(r.exam))+'</td>'+
         '<td class="nw">'+stateTxt+'</td>'+
         '<td class="num">'+(r.q_30m||0)+'</td>'+
@@ -3555,7 +3554,7 @@ function showAnomalyDetail(i){
       '<div style="font-size:16px;font-weight:700;word-break:break-all;margin-bottom:2px;">'+_anomEsc(r.email||r.user_id)+'</div>'+
       '<div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">'+
         _anomEsc(_dirName(r.user_id)||'이름 없음')+' · 언어 '+_anomEsc(_dirLang(r.user_id)||'—')+
-        ' · 나라 '+_anomEsc(_dirLoc(r.user_id)||'—')+' · 주 '+_anomEsc(_anomState(r.exam))+' · '+
+        ' · 주 '+_anomEsc(_anomState(r.exam))+' · '+
         (r.is_paid?'유료':'체험')+' · 가입 '+joined+' · 위험도 <span style="color:'+t.color+';font-weight:700;">'+r._score+' ('+t.label+')</span></div>'+
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">'+
         metric('30분', (r.q_30m||0)+'개')+
