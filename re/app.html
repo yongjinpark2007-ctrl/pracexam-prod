@@ -3179,6 +3179,9 @@ function computeAnomalyRisk(r){
   return { score: score, reasons: reasons };
 }
 
+// 2026-12-01 boss: «이상 탐지 메뉴에 각 가입자 별로 주 정보» — r.exam comes from get_re_anomaly_report (latest RE entitlement).
+function _anomState(exam){ if(!exam) return '—'; var c = String(exam).replace(/^re-/,'').toUpperCase();
+  var nm = (typeof RE_SECTION_LABEL !== 'undefined' && RE_SECTION_LABEL[exam]) || ''; return nm ? nm + ' (' + c + ')' : c; }
 function _anomTier(score){
   if(score >= 60) return { label:'높음', color:'#dc2626', bg:'rgba(220,38,38,.10)' };
   if(score >= 30) return { label:'주의', color:'#d97706', bg:'rgba(217,119,6,.10)' };
@@ -3493,6 +3496,7 @@ async function renderAnomaly(){
       '<th>이름</th>'+
       '<th>언어</th>'+
       '<th>나라</th>'+
+      '<th>주</th>'+
       '<th>상태</th>'+
       '<th class="num">30분</th>'+
       '<th class="num">문제수<span class="sub">기간 내</span></th>'+
@@ -3513,6 +3517,7 @@ async function renderAnomaly(){
         '<td class="ell nm">'+_anomEsc(_dirName(r.user_id)||'—')+'</td>'+
         '<td class="nw">'+_anomEsc(_dirLang(r.user_id)||'—')+'</td>'+
         '<td class="nw">'+_anomEsc(_dirLoc(r.user_id)||'—')+'</td>'+
+        '<td class="nw">'+_anomEsc(_anomState(r.exam))+'</td>'+
         '<td class="nw">'+stateTxt+'</td>'+
         '<td class="num">'+(r.q_30m||0)+'</td>'+
         '<td class="num">'+(r.q_24h||0)+'</td>'+
@@ -3550,7 +3555,7 @@ function showAnomalyDetail(i){
       '<div style="font-size:16px;font-weight:700;word-break:break-all;margin-bottom:2px;">'+_anomEsc(r.email||r.user_id)+'</div>'+
       '<div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">'+
         _anomEsc(_dirName(r.user_id)||'이름 없음')+' · 언어 '+_anomEsc(_dirLang(r.user_id)||'—')+
-        ' · 나라 '+_anomEsc(_dirLoc(r.user_id)||'—')+' · '+
+        ' · 나라 '+_anomEsc(_dirLoc(r.user_id)||'—')+' · 주 '+_anomEsc(_anomState(r.exam))+' · '+
         (r.is_paid?'유료':'체험')+' · 가입 '+joined+' · 위험도 <span style="color:'+t.color+';font-weight:700;">'+r._score+' ('+t.label+')</span></div>'+
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">'+
         metric('30분', (r.q_30m||0)+'개')+
