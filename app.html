@@ -13,7 +13,7 @@
 <script>
   (function(){ try{ var p=new URLSearchParams(location.search),keep={};
     ['gclid','utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ if(p.get(k)) keep[k]=p.get(k); });
-    if(Object.keys(keep).length){ keep._ts=Date.now(); localStorage.setItem('pe_attrib', JSON.stringify(keep)); }
+    if(Object.keys(keep).length){ keep._ts=Date.now(); keep.land=location.pathname; localStorage.setItem('pe_attrib', JSON.stringify(keep)); } else if(!localStorage.getItem('pe_attrib')){ var _h=''; try{ _h=document.referrer?new URL(document.referrer).hostname:''; }catch(_e){} if(_h && !/(^|\.)pracexam\.com$/i.test(_h)){ localStorage.setItem('pe_attrib', JSON.stringify({ref:_h.replace(/^www\./i,''), land:location.pathname, _ts:Date.now()})); } }
   }catch(e){} })();
 </script>
 <!-- ===== /유입 출처 갈무리 ===== -->
