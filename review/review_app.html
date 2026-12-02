@@ -724,6 +724,7 @@ const S = {
   // 앱이 고장난 것처럼 보입니다. loadExam() 이 비어 있으면 자동으로 EA 로 넘어갑니다.
   exam: 'ea',         // 현재 검증 대상 시험
   pool: 'study',      // 'study'=학습 풀 / 'mock'=모의고사 풀 — 헤더 토글로 전환
+  edition: 2026,      // EA 판 — 2026(C, 라이브) / 2027(D, P2027). 2026-12-01 사장님 지시
   user: null,
   rows: [],           // 로드된 문항
   verdicts: {},       // question_id -> {verdict, note}
@@ -844,6 +845,7 @@ function renderExamSeg(){
       S.exam = b.dataset.exam;
       S.currentId = null;
       renderExamSeg();
+      renderPoolSeg();          // 판(2026/2027) 버튼은 EA 에서만 보인다
       await loadExam();
     });
   });
@@ -851,14 +853,30 @@ function renderExamSeg(){
 
 /* ── 풀 스위처 (학습 / Mock) ──────────────────────────────────────────────── */
 function renderPoolSeg(){
+  // 2026-12-01 사장님 «2027년도 구분을 추가» — EA 만 판(2026=C · 2027=D)을 골라 문항·War Room 을 본다
+  const edBtns = S.exam === 'ea'
+    ? '<span style="margin:0 6px;opacity:.4">|</span>' + [2026, 2027]
+        .map(e => `<button data-ed="${e}" class="${e === S.edition ? 'active' : ''}">${e}판</button>`).join('')
+    : '';
   $('poolSeg').innerHTML = Object.keys(POOLS)
     .map(p => `<button data-pool="${p}" class="${p === S.pool ? 'active' : ''}">${esc(POOLS[p])}</button>`)
-    .join('');
+    .join('') + edBtns;
+  $('poolSeg').querySelectorAll('button[data-ed]').forEach(b => {
+    b.addEventListener('click', async () => {
+      const e = Number(b.dataset.ed);
+      if (e === S.edition) return;
+      if (!await confirmDiscard()) return;
+      S.edition = e;
+      S.currentId = null;
+      renderPoolSeg();
+      await loadExam();
+    });
+  });
   // 승인 대기 모드에서만 제안 불러오기/내보내기 도구를 띄운다
   $('apBar').style.display = isAp() ? 'flex' : 'none';
   if (!isAp()){ $('apInfo').style.display = 'none'; $('apDirInfo').style.display = 'none'; }
   else apDirShow();          // 저장 폴더가 지정돼 있는지 항상 보여 준다
-  $('poolSeg').querySelectorAll('button').forEach(b => {
+  $('poolSeg').querySelectorAll('button[data-pool]').forEach(b => {
     b.addEventListener('click', async () => {
       if (b.dataset.pool === S.pool) return;
       if (!await confirmDiscard()) return;
@@ -878,7 +896,7 @@ async function loadWarRoom(){
      EA = C+숫자(C1004) · NA = 전국 공통 N- · 주 탭 = 그 주(CA- 등) + 전국 공통 N- (고객 앱과 같은 묶음).
      앞 판은 EA 가 아니면 막았고, EA 탭은 표 전체를 읽어 부동산 시트까지 섞어 보여 주었다. */
   let wrScope;
-  if (S.exam === 'ea') wrScope = q => q.filter('outline_code', 'match', '^C[0-9]');
+  if (S.exam === 'ea') wrScope = q => q.filter('outline_code', 'match', S.edition === 2027 ? '^D[0-9]' : '^C[0-9]');
   else if (S.exam === 're-national') wrScope = q => q.like('outline_code', 'N-%');
   else {
     const st = String(S.exam).replace(/^re-/, '').toUpperCase();
@@ -1636,6 +1654,7 @@ async function loadExam(){
       .select(COLS)
       .eq('exam', virt ? virt.readExam : S.exam)
       .eq('pool', S.pool);
+    if (S.exam === 'ea') q = q.eq('edition', S.edition);         // 2026-12-01 판 구분 (2026=C · 2027=D)
     if (virt) q = q.like('question_id', virt.idPrefix + '%');   // 그 주의 national 문항만
 
     const res = await q.order('question_id').range(from, from + PAGE - 1);
