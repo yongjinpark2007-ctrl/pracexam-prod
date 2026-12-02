@@ -1,7 +1,9 @@
 /* RE mock exams for /re/app — boss 2026-10-24:
    «EA의 모의고사 시험 화면과 문제 해설, 통계등을 그대로 사용하세요. 단 색상은 부동산 색상으로».
-   The EA mock UI (hub, exam screen, review grid, timer, breaks, result, domain stats, weak topics, review modal,
-   history) is kept as is. This file swaps only what differs for RE:
+   The EA mock UI (hub, exam screen, review grid, timer, result, domain stats, weak topics, review modal,
+   history) is kept as is. Breaks are OFF for RE (boss 2026-12-01 «휴식기능을 삭제하세요»): no state has scheduled breaks;
+   PSI (NJ/IL/WA/VA/GA) = restroom only with the proctor's permission, Pearson VUE (TX/FL) = «the exam clock will not stop»,
+   CA DRE = leave the room only with the proctor's permission. This file swaps only what differs for RE:
      start   → start_re_mock(set) on the server: the fixed set MOCK-RE-<ST>-<set>-<nnn> of the customer's state
                (phase 2, 2026-10-29; phase 1 read `questions` directly and was admin only)
      payload → the EA get_question_payload (RE-aware since SQL_re_question_access_2026-10-29)
@@ -43,6 +45,10 @@
   var EA_PAST   = window.mockOpenPastResult;      // reads one mock_attempts row by id — works for RE rows
 
   MOCK_DURATION_SEC = F.min * 60;           // EA global, read by the timer
+  // No breaks on RE mocks (see header): the EA pause button is hidden and does nothing.
+  MOCK_BREAK_MAX = 0;
+  window.mockPauseClick = function(){};
+  window.mockRenderPauseBtn = function(){ var b = document.getElementById('mock-pause-btn'); if(b) b.style.display = 'none'; };
   if(!Mock.selPart || Mock.selPart > 2) Mock.selPart = 1;
 
   // The RE exam of this screen: the customer's entitlement (S.reExam); admin previews the state in view.
@@ -88,7 +94,7 @@
         function grp(h, items){ return '<div class="mk-note-h">' + h + '</div><ul class="mk-note-ul">' + items.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>'; }
         return '<div class="mk-note">' +
           grp(mL('시험 구성', 'Exam format'), [mL(F.ko[0], F.en[0]), mL(F.ko[1], F.en[1])]) +
-          grp(mL('진행 규칙', 'During the exam'), [mL('최대 2회 휴식 (휴식 중 시계 정지)', 'Up to 2 breaks (the clock pauses during breaks)')]) +
+          grp(mL('진행 규칙', 'During the exam'), [mL('실제 시험처럼 휴식 시간 없이 시간이 계속 진행됩니다.', 'No breaks — the clock keeps running, just like the real exam.')]) +
           grp(mL('종료 후 제공', 'After you finish'), [mL('문항별 해설과 영역별 결과', 'Per-question explanations and results by area'), mL('약점 토픽 Top 5 분석', 'Weak Topics Top 5 analysis')]) +
         '</div>';
       })() +
