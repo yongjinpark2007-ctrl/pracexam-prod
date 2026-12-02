@@ -437,6 +437,8 @@ function reRow(r){
       signed_up_at: e.signed_up_at, confirmed_at: e.confirmed_at, confirmation_sent_at: e.confirmation_sent_at,
       confirm_reminder_sent: e.confirm_reminder_sent, last_sign_in_at: e.last_sign_in_at,
       marketing_consent: e.marketing_consent, referral_source: e.referral_source,
+      referral_note: e.referral_note, ad_click: !!e.ad_click, utm_source: e.utm_source, utm_campaign: e.utm_campaign,
+      utm_term: e.utm_term, ref_host: e.ref_host, land_path: e.land_path,
       answered: e.answered, attempts: e.attempts, correct: e.correct, last_study: e.last_study,
       parts: [], mock_parts: [] };
   }
@@ -1463,9 +1465,13 @@ function refRow(r){
     if(r.utm_term)     came += ' · 검색어 «' + esc(r.utm_term) + '»';
   } else if(src){
     came = '링크 표시 <code>' + esc(src) + '</code>';
+  } else if(r.ref_host){
+    // 2026-12-02: first visit came from this site with no ad/link label (organic search, a post, ChatGPT …)
+    came = '«' + esc(r.ref_host) + '» 에서 들어옴';
   }
+  if(came && r.land_path) came += ' <span class="sub2">· 처음 본 페이지 <code>' + esc(r.land_path) + '</code></span>';
   var h = '<dt>본인 응답</dt><dd>' + (said || '<span class="sub2">기록 없음 (안 고르셨거나, 묻기 전에 가입한 분입니다)</span>') + '</dd>';
-  h += '<dt>들어온 길</dt><dd>' + (came || '<span class="sub2">광고·링크 표시 없음</span>') + '</dd>';
+  h += '<dt>들어온 길</dt><dd>' + (came || '<span class="sub2">기록 없음 (2026-12-02 전 가입은 광고 링크만 기록됨)</span>') + '</dd>';
   return h;
 }
 
@@ -1503,6 +1509,14 @@ function renderRefStats(){
   //    (본인은 "강의"라고 답했는데 광고 클릭 기록이 남은 분이 실제로 있다.)
   if(ad > 0){
     h += '<span class="rchip ad">광고 클릭 기록 <b>' + ad + '</b>명 <span class="sub2">· 응답과 별개</span></span>';
+  }
+  // 2026-12-02: automatic «들어온 길» by site (link label or referrer host), separate from the answers above
+  var auto = {}, autoN = 0;
+  VR.forEach(function(r){ var k = r.ad_click ? 'Google 광고' : (r.utm_source || r.ref_host || ''); if(k){ auto[k] = (auto[k] || 0) + 1; autoN++; } });
+  if(autoN > 0){
+    h += '<span class="rlab" style="margin-left:10px;">들어온 길(자동)</span>' + Object.keys(auto).sort(function(a, b){ return auto[b] - auto[a] || (a < b ? -1 : 1); })
+      .map(function(k){ return '<span class="rchip">' + esc(k) + ' <b>' + auto[k] + '</b></span>'; }).join('') +
+      '<span class="rchip muted">기록 <b>' + autoN + '</b>명 / 전체 ' + VR.length + '명</span>';
   }
   box.innerHTML = h;
 }
