@@ -9654,6 +9654,9 @@ function _wrTitleFor(code){
   // 시험이 영어이므로 배지는 두 언어 모두 «영문 제목»을 띄운다. 한글 제목은 마우스를 올리면(title) 보인다.
   return r.title_en || r.title_ko || null;
 }
+// 2026-12-01 boss: topics like «Head — long explanation (x vs. y)» looked bad on customer screens.
+// Show only the head: cut at « — » and drop parenthesized parts. Display only; questions.topic is unchanged.
+function _shortTopic(s){ s = String(s == null ? '' : s); var h = s.split(/\s+[\u2014\u2013]\s+/)[0]; h = h.replace(/\s*\([^()]*\)/g, '').replace(/\s{2,}/g, ' ').trim(); return h || s.trim(); }
 function _wrTitleKo(code){
   var r = _WR_TITLES && _WR_TITLES[code];
   return (r && r.title_ko) ? r.title_ko : '';
@@ -9662,7 +9665,7 @@ async function showExplanation(q, isOk, timeout){
   const ec = document.getElementById('explanation-card'); ec.classList.add('visible');
   const topicBadge = document.getElementById('exp-topic-badge');
   if(topicBadge){
-    const _tn = q.topic || 'General';
+    const _tn = _shortTopic(q.topic) || 'General';
     const _oc = ((q.outlineCode || '') + '').trim();
     if(_oc){
       // COP 매핑 문제: 배지 클릭 → War Room 해당 토픽 (2026-07-30)
@@ -9775,7 +9778,7 @@ function openFeedbackModal(){
   var code = String(q.question_id || q.id || '').trim();
   var meta = [];
   if(q.part) meta.push('Part ' + String(q.part).replace(/^Part\s*/i, ''));
-  if(q.topic) meta.push(q.topic);
+  if(q.topic) meta.push(_shortTopic(q.topic));
   var excerpt = String(q.text || '');
   if(excerpt.length > 140) excerpt = excerpt.slice(0, 140) + '…';
 
@@ -11258,7 +11261,7 @@ function renderMockResult(r){
   var pct=total?Math.round(correct/total*100):0;
   // 토픽별(채점 대상)
   var byT={};
-  scored.forEach(function(x){ var k=x.outline_code||x.topic||'—'; if(!byT[k])byT[k]={code:k,topic:x.topic||k,c:0,n:0};
+  scored.forEach(function(x){ var k=x.outline_code||x.topic||'—'; if(!byT[k])byT[k]={code:k,topic:(x.outline_code&&_wrTitleFor(x.outline_code))||_shortTopic(x.topic)||k,c:0,n:0};
     byT[k].n++; if(x.is_correct)byT[k].c++; });
   var topics=Object.values(byT);
   // 2026-10-08 사장님 — 약점 토픽 Top 5: 틀린(미응답 포함) 문항이 있는 토픽만, 틀린 수가 많은 순.

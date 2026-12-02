@@ -444,18 +444,21 @@ var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON, { auth:{ pers
 function esc(s){ var d=document.createElement('div'); d.textContent = (s==null?'':String(s)); return d.innerHTML; }
 function show(id){ ['state-loading','state-empty','state-question'].forEach(function(x){ document.getElementById(x).style.display = (x===id?'':'none'); }); }
 
+// 2026-12-01 boss: topics like «Head — long explanation (x vs. y)» looked bad on customer screens.
+// Show only the head: cut at « — » and drop parenthesized parts. Display only; questions.topic is unchanged.
+function _shortTopic(s){ s = String(s == null ? '' : s); var h = s.split(/\s+[\u2014\u2013]\s+/)[0]; h = h.replace(/\s*\([^()]*\)/g, '').replace(/\s{2,}/g, ' ').trim(); return h || s.trim(); }
 function renderQuestion(q){
   // badge: PART N · topic
   var P = {N:'NATIONAL', CA:'CALIFORNIA', NY:'NEW YORK', TX:'TEXAS', NJ:'NEW JERSEY', FL:'FLORIDA', IL:'ILLINOIS', WA:'WASHINGTON', GA:'GEORGIA', VA:'VIRGINIA'};
   var m = /^(?:MOCK-)?RE-([A-Z]+)/.exec(q.question_id || '');
   var badge = (m && P[m[1]]) || 'REAL ESTATE';
-  if(q.topic) badge += ' · ' + q.topic;
+  if(q.topic) badge += ' · ' + _shortTopic(q.topic);
   document.getElementById('q-badge').textContent = badge;
   document.getElementById('q-text').textContent = q.text || '';
 
   // War Room 상자 — 토픽 이름만 채운다 (공개 페이지라 누르면 로그인 안내)
   var wrTopic = document.getElementById('q-wr-topic');
-  if(wrTopic) wrTopic.textContent = q.topic || 'General';
+  if(wrTopic) wrTopic.textContent = _shortTopic(q.topic) || 'General';
 
   // options (문자열 배열)
   var opts = Array.isArray(q.options) ? q.options : [];
