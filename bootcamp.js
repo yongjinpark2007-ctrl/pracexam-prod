@@ -236,6 +236,7 @@
         var r = _al.apply(this, arguments);
         try {
           var sp = document.querySelector('#nav-bootcamp span'); if (sp) sp.textContent = L('부트캠프', 'Crash Course');
+          if (typeof window.updateResumeBadge === 'function' && document.getElementById('resume-badge')) window.updateResumeBadge();   // boss: the floating button follows the language too
           refreshDash();
           var bs = document.getElementById('screen-bootcamp'); if (bs && bs.classList.contains('active')) showScreen('bootcamp');
         } catch(e){}
