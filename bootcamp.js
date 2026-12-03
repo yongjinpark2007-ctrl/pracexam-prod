@@ -223,7 +223,14 @@
     lastScr.parentNode.insertBefore(scr, lastScr.nextSibling);
     // nav: appended at the END, so the index map in showScreen() keeps its numbers
     var an = document.getElementById('nav-anomaly');
-    if (an && an.parentNode){
+    // boss 2026-12-03: the menu item sits between War Room and 약점보강 (nav-statistics); fall back to the end
+    var wr = document.getElementById('nav-warroom');
+    if (wr && wr.parentNode){
+      var b0 = document.createElement('button'); b0.className = 'nav-btn'; b0.id = 'nav-bootcamp';
+      b0.onclick = function(){ showScreen('bootcamp'); try { closeDrawer(); } catch(e){} };
+      b0.innerHTML = ICON_LINE + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
+      wr.parentNode.insertBefore(b0, wr.nextSibling);
+    } else if (an && an.parentNode){
       var b = document.createElement('button'); b.className = 'nav-btn'; b.id = 'nav-bootcamp';
       b.onclick = function(){ showScreen('bootcamp'); try { closeDrawer(); } catch(e){} };
       b.innerHTML = ICON_LINE + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
@@ -605,7 +612,12 @@
   var _show = window.showScreen;
   window.showScreen = function(name){
     if (name === 'bootcamp') ensureDom();
-    var r = _show.apply(this, arguments);
+    // the app marks the active menu item by POSITION; take our item out while it does that, then put it back in place
+    var nbb = document.getElementById('nav-bootcamp'), nbbParent = nbb && nbb.parentNode, nbbNext = nbb && nbb.nextSibling;
+    if (nbb && nbbParent) nbbParent.removeChild(nbb);
+    var r;
+    try { r = _show.apply(this, arguments); }
+    finally { if (nbb && nbbParent) nbbParent.insertBefore(nbb, nbbNext && nbbNext.parentNode === nbbParent ? nbbNext : null); }
     var nb = document.getElementById('nav-bootcamp');
     if (nb) nb.classList.toggle('active', name === 'bootcamp');
     if (name === 'bootcamp') render();
