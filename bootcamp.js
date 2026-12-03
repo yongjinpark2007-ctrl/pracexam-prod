@@ -294,7 +294,7 @@
       + '<div class="bc-stat"><span>① <a onclick="showScreen(\'quiz-setup\')">' + esc(L('연습문제로 이어서', 'Keep going in Practice')) + '</a></span><b>' + esc(L('남은 약 ' + n(rest) + '문제', 'about ' + n(rest) + ' more')) + '</b></div>'
       + '<div class="bc-stat"><span>② <a onclick="showScreen(\'quiz-setup\')">' + esc(L('틀린 문제 다시 풀기', 'Redo missed questions')) + '</a></span><b>' + esc(L('오답 복습', 'Review')) + '</b></div>'
       + '<div class="bc-stat"><span>③ <a onclick="showScreen(\'mock\')">' + esc(L('모의고사', 'Mock exam')) + '</a></span><b>' + esc(L('실전 점검', 'Exam check')) + '</b></div>'
-      + '<div class="bc-stat"><span>④ ' + esc(L('부트캠프 2회차', 'Second round')) + '</span><b>' + esc(L('새 문제로 반복', 'Repeat with new questions')) + '</b></div>'
+      + '<div class="bc-stat"><span>④ ' + esc(L('부트캠프 2회차', 'Second round')) + '</span><b>' + esc(L('이론 복습 + 안 푼 문제 먼저', 'Reread theory · unseen questions first')) + '</b></div>'
       + (c.bank_q ? '<div class="bc-note">' + esc(L('부트캠프는 전체 ' + n(c.bank_q) + '문제 가운데 약 ' + n(c.course_q) + '문제로 시험 범위를 한 바퀴 돕니다. 나머지 ' + n(rest) + '문제는 연습문제에서 계속 풀며 다져 주세요.',
           'The course takes about ' + n(c.course_q) + ' of our ' + n(c.bank_q) + ' questions for one full lap. Keep practicing the other ' + n(rest) + ' in Practice.')) + '</div>' : '') + '</div>';
     return tabs + heroHtml('map')
