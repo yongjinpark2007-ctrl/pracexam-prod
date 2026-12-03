@@ -7706,7 +7706,7 @@ async function adminAnnDelete(id){
 function renderDashHero(focusPart){
   const qs = S.questions.filter(q => q.part === focusPart);
   const totalQs = qs.length;
-  const done = qs.filter(q => S.answered[q.id]).length;
+  const done = qs.filter(q => (S.answered[q.id]?.times || 0) > 0).length;   // flagged-only rows (times 0) are not «solved» (boss 2026-12-02)
   const progressPct = totalQs > 0 ? Math.round(done / totalQs * 100) : 0;
 
   let tCorrect = 0, tAttempts = 0;
@@ -7796,7 +7796,7 @@ function renderDashPartsGrid(){
   const cards = parts.map(function(pk){
     const qs = S.questions.filter(function(q){ return q.part===pk; });
     const totalQs = qs.length;
-    const done = qs.filter(function(q){ return S.answered[q.id]; }).length;
+    const done = qs.filter(function(q){ return ((S.answered[q.id]||{}).times||0) > 0; }).length;   // same rule as the hero ring: times > 0
     const progressPct = totalQs>0 ? Math.round(done/totalQs*100) : 0;
     let tCorrect=0, tAttempts=0;
     qs.forEach(function(q){
@@ -7953,7 +7953,7 @@ function startCopSession(code){
   }
 
   var n = Math.min(pool.length, COP_SESSION_MAX);
-  var unseen = pool.filter(function(q){ return !S.answered[q.id]; }).length;
+  var unseen = pool.filter(function(q){ return !(((S.answered[q.id]||{}).times||0) > 0); }).length;
   var nm = _copEsc(_copTopicName(code));
   var body = (LANG === 'en')
     ? ('Start a focused session on this weak topic?<br>' +
@@ -8452,7 +8452,7 @@ function getPool(){
   else if(S.part==='part2') p=p.filter(q=>q.part==='Part 2');
   else if(S.part==='part3') p=p.filter(q=>q.part==='Part 3');
 
-  if(S.subset==='unseen') p=p.filter(q=>!S.answered[q.id]);
+  if(S.subset==='unseen') p=p.filter(q=>!((S.answered[q.id]?.times || 0) > 0));
   else if(S.subset==='practiced') p=p.filter(q=>S.answered[q.id] && (S.answered[q.id].times||0) >= 1);
   else if(S.subset==='flagged') p=p.filter(q=>S.flagged.has(q.id));
 
