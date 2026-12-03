@@ -26,6 +26,7 @@
   var VIEW = null;            // null = map, {course, day} = a day
   var VIEW_COURSE = null;
   var TITLES = {};            // outline_code -> customer title (never show codes)
+  var CURDAY = 0;             // the day on screen or in the running question session (overlay wording)
 
   function en(){ try { return LANG === 'en'; } catch(e){ return true; } }
   function L(ko, e){ return en() ? e : ko; }
@@ -305,8 +306,8 @@
     if (!d) return null;
     return en() ? (d.body_en || d.body_ko) : (d.body_ko || d.body_en);
   }
-  function dayOfCode(code){
-    var c = OV && courseOf(VIEW ? VIEW.course : curCourse()), d = null;
+  function dayOfCode(code, course){
+    var c = OV && courseOf(course || (VIEW ? VIEW.course : curCourse())), d = null;
     if (c) (c.day_sheets || []).some(function(row){ if ((row[1] || []).indexOf(code) >= 0){ d = row[0]; return true; } return false; });
     return d;
   }
@@ -321,15 +322,17 @@
     });
   }
   // overlay for a linked topic — stays on today's page (boss «1번 동의»)
-  function openTopic(code){
+  function openTopic(code, course){
     if (!code) return;
-    var d = dayOfCode(code), ov = document.createElement('div'); ov.className = 'bc-ov';
+    var d = dayOfCode(code, course), ov = document.createElement('div'); ov.className = 'bc-ov';
     var onKey = function(e){ if (e.key === 'Escape') close(); };
     var close = function(){ try { ov.remove(); } catch(e){} document.removeEventListener('keydown', onKey); };
     ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
     document.addEventListener('keydown', onKey);
     ov.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd"><b>' + esc(titleOf(code) || '') + '</b></div>'
-      + (d ? '<span class="tag">' + esc(L('Day ' + d + '에서 자세히 배웁니다', 'You study this on Day ' + d)) + '</span>' : '')
+      + (d ? '<span class="tag">' + esc(d === CURDAY ? L('오늘(Day ' + d + ') 공부하는 이론', 'Today\'s theory (Day ' + d + ')')
+                                  : (CURDAY && d < CURDAY) ? L('Day ' + d + '에서 공부한 이론', 'You studied this on Day ' + d)
+                                  : L('Day ' + d + '에서 자세히 배웁니다', 'You study this on Day ' + d)) + '</span>' : '')
       + '<div class="wr-body" id="bc-ov-body">' + esc(L('불러오는 중…', 'Loading…')) + '</div>'
       + '<div class="ft"><button class="btn-primary" id="bc-ov-close">' + esc(L('닫고 계속 공부', 'Close and keep studying')) + '</button></div></div>';
     document.body.appendChild(ov);
@@ -353,6 +356,7 @@
   }
   async function renderDay(course, day){
     var el = root(); if (!el) return;
+    CURDAY = day;
     el.innerHTML = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div><div class="bc-sub">' + esc(L('불러오는 중…', 'Loading…')) + '</div>';
     var d;
     try { d = await rpc('bootcamp_day', { p_course: course, p_day: day }); if (!OV) await loadOV(true); await loadTitles(); }
@@ -512,6 +516,30 @@
     });
     return r;
   };
+
+  // During a bootcamp question session the «War Room · 주제» badge must not leave the course (boss 2026-12-03:
+  // «부트 문제 풀이시 워룸이 나오고 그것을 누르면 워룸으로 나가버립니다»). Same overlay as inside the day screen.
+  function bootcampQuizLive(){
+    try {
+      var live = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null');
+      return !!(live && (S.quizQueue || []).join(',') === live.key);
+    } catch(e){ return false; }
+  }
+  var _openWr = window.openWarRoomTopic;
+  if (typeof _openWr === 'function'){
+    window.openWarRoomTopic = function(code, q){
+      if (bootcampQuizLive()){
+        try {
+          var live = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null');
+          if (live) CURDAY = live.day;
+          var go = function(){ openTopic(code, live && live.course); };
+          if (!OV) loadOV(true).then(function(){ return loadTitles(); }).then(go, go); else loadTitles().then(go, go);
+        } catch(e){ openTopic(code); }
+        return;
+      }
+      return _openWr.apply(this, arguments);
+    };
+  }
 
   window.PXBootcamp = {
     _ids: [],
