@@ -189,7 +189,7 @@
     var e = OV && OV.enrollment, code = curCourse(), c = code && courseOf(code);
     var dash = where === 'dash';
     var open = '<div class="bc-hero' + (dash ? ' dash' : '') + '"' + (dash ? ' onclick="showScreen(\'bootcamp\')"' : '') + '><div class="ic">' + ICON_LINE.replace('class="nav-ico"', '') + '</div><div>';
-    var title = '<div class="t">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + (en() ? '' : '<small>90-Day Exam Crash Course</small>') + '</div>';
+    var title = '<div class="t">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + '</div>';
     if (!e || !c){
       return open + title
         + '<div class="s">' + esc(L('하루 90분, 90일이면 시험 범위 완성. 이론 학습과 문제 풀이를 한 코스로.', '90 minutes a day, 90 days to cover the whole exam. Theory and practice in one course.')) + '</div>'
@@ -258,7 +258,7 @@
       + '<span class="pr-n"><b>' + v + '<i>%</i></b></span></div>';
     return '<div class="bc-pc" role="button" tabindex="0" onclick="showScreen(\'bootcamp\')" onkeydown="if(event.key===\'Enter\')showScreen(\'bootcamp\')">'
       + '<div class="ico">' + ICON_LINE.replace('class="nav-ico"', '') + '</div>'
-      + '<div class="bd"><div class="tt">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + (en() ? '' : '<small>90-Day Exam Crash Course</small>') + '</div>'
+      + '<div class="bd"><div class="tt">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + '</div>'
       + esc(sub).split('\n').map(function(x){ return '<div class="sub">' + x + '</div>'; }).join('') + (trialUser() ? '<div class="sub">🎁 ' + esc(L('무료 체험 중에도 이용 · 하루 10문제까지', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
       + ring + '</div>';
   }
