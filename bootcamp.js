@@ -71,7 +71,7 @@
     + '.bc-pc .ico{width:34px;height:34px;border-radius:9px;background:rgba(31,107,78,.14);display:flex;align-items:center;justify-content:center;flex:none;color:var(--bc-main);}'
     + '.bc-pc .ico svg{width:19px;height:19px;}'
     + '.bc-pc .bd{padding-right:104px;min-width:0;}'
-    + '.bc-pc .tt{font-size:17px;font-weight:800;color:var(--text-main);}'
+    + '.bc-pc .tt{font-size:17px;font-weight:800;color:var(--bc-main);}'
     + '.bc-pc .tt small{font-size:12px;font-weight:600;color:var(--text-muted);margin-left:6px;}'
     + '.bc-pc .sub{font-size:15px;color:#4d6b5f;margin-top:4px;line-height:1.5;}'
     // ring = exact copy of the live site's .prem-ring (re/app.html «진도 원그래프 2026-11-25»): 66px, 7px track, round caps, number + small % only
