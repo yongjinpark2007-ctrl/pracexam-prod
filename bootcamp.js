@@ -87,7 +87,7 @@
     var card = document.createElement('div'); card.className = 'bc-card bc-dash'; card.id = 'bc-dash-card';
     card.onclick = function(){ showScreen('bootcamp'); };
     card.innerHTML = '<div style="font-size:26px;">🏕</div><div><b>' + esc(NAME()) + '</b><div class="bc-note">'
-      + esc(L('이론을 먼저 배우고, 그 이론의 문제를 푼다 — 하루 90분', 'Learn the theory first, then practice its questions — 90 minutes a day')) + '</div></div>';
+      + esc(L('이론 학습과 문제 풀이를 한 코스로 · 하루 90분', 'Theory and practice in one course · 90 minutes a day')) + '</div></div>';
     dash.insertBefore(card, dash.firstChild);
   }
 
@@ -103,8 +103,8 @@
     try { OV = await rpc('bootcamp_overview', { p_track: TRACK }); }
     catch(e){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div><div class="bc-card">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>'; return; }
     var head = '<div class="section-title">' + esc(NAME()) + '</div>'
-      + '<div class="bc-sub">' + esc(L('하루 90분: War Room 시트를 먼저 30분 읽고, 그 시트의 문제만 60분 풉니다. 이론을 먼저 배우고 문제로 굳힙니다.',
-          '90 minutes a day: read the War Room sheet first (30 min), then answer only that sheet\'s questions (60 min). Theory first, then practice.')) + '</div>';
+      + '<div class="bc-sub">' + esc(L('이론 학습과 문제 풀이를 한 코스로. 하루 90분: 그날의 이론 시트를 30분 읽고, 그 시트의 문제를 60분 풉니다.',
+          'Theory and practice in one course. 90 minutes a day: read the day\'s theory sheet (30 min), then answer that sheet\'s questions (60 min).')) + '</div>';
     var courses = OV.courses || [];
     if (!courses.length){ el.innerHTML = head + '<div class="bc-card">' + esc(L('곧 열립니다.', 'Opening soon.')) + '</div>'; return; }
     if (OV.access === 'none'){
@@ -157,8 +157,8 @@
     }).join('');
     var trial = OV.access === 'trial' ? '<div class="bc-note">' + esc(L('체험 중에는 Day 1의 10문제까지 풀 수 있습니다.', 'During the trial you can do Day 1, up to 10 questions.')) + '</div>' : '';
     var finished = c.done >= c.days ? '<div class="bc-card"><b>' + esc(L('이 코스를 마쳤습니다! 🎉', 'Course complete! 🎉')) + '</b><div class="bc-note">'
-      + esc(L('이제 모의고사로 실력을 확인하고, 연습문제에서 틀린 문제와 안 푼 문제를 되풀이하세요. 되풀이해야 시험장에서 기억납니다.',
-              'Now check yourself with a mock exam, then repeat missed and unseen questions in Practice. Repetition is what you remember on exam day.')) + '</div>'
+      + esc(L('90일은 끝이 아니라 첫 바퀴입니다. 모의고사로 실력을 확인하고, 연습문제에서 아직 안 푼 문제와 틀린 문제를 이어서 풀며 그 주제의 이론 시트를 다시 보세요. 합격은 반복에서 나옵니다.',
+              'Day 90 is the first lap, not the finish. Check yourself with a mock exam, then keep going in Practice with unseen and missed questions, rereading each topic\'s sheet. Passing comes from repetition.')) + '</div>'
       + '<div class="bc-btns"><button class="btn-primary" onclick="showScreen(\'mock\')">' + esc(L('모의고사 보기', 'Take a mock exam')) + '</button>'
       + '<button class="btn-navy" onclick="showScreen(\'quiz-setup\')">' + esc(L('연습문제로 되풀이', 'Repeat in Practice')) + '</button></div></div>' : '';
     return tabs + finished + '<div class="bc-card"><b>' + esc(L(c.title_ko, c.title_en)) + '</b>'
