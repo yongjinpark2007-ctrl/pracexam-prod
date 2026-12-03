@@ -226,6 +226,20 @@
       b.innerHTML = ICON_LINE + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
       an.parentNode.insertBefore(b, an.nextSibling);
     }
+    // boss 2026-12-03: the menu label follows the language switch (KO «부트캠프» / EN «Crash Course»); the dashboard box too
+    if (typeof window.applyLang === 'function' && !window.applyLang._bc){
+      var _al = window.applyLang;
+      window.applyLang = function(){
+        var r = _al.apply(this, arguments);
+        try {
+          var sp = document.querySelector('#nav-bootcamp span'); if (sp) sp.textContent = L('부트캠프', 'Crash Course');
+          refreshDash();
+          var bs = document.getElementById('screen-bootcamp'); if (bs && bs.classList.contains('active')) showScreen('bootcamp');
+        } catch(e){}
+        return r;
+      };
+      window.applyLang._bc = true;
+    }
     // boss 2026-12-03: the bootcamp section sits BELOW the mock exam / War Room row, with a section title like «약점 보강 · National Top 3»
     var card = document.createElement('div'); card.id = 'bc-dash-card';
     var anchor = document.getElementById('dash-mock') || document.getElementById('dash-hero');
