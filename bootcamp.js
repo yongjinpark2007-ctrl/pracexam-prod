@@ -226,10 +226,10 @@
       b.innerHTML = ICON_LINE + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
       an.parentNode.insertBefore(b, an.nextSibling);
     }
-    // boss 2026-12-03: the bootcamp box sits BELOW the practice box («연습문제 세션 밑으로»), so the two study modes read as separate
+    // boss 2026-12-03: the bootcamp section sits BELOW the mock exam / War Room row, with a section title like «약점 보강 · National Top 3»
     var card = document.createElement('div'); card.id = 'bc-dash-card';
-    var hero = document.getElementById('dash-hero');
-    if (hero && hero.parentNode === dash) dash.insertBefore(card, hero.nextSibling); else dash.insertBefore(card, dash.firstChild);
+    var anchor = document.getElementById('dash-mock') || document.getElementById('dash-hero');
+    if (anchor && anchor.parentNode === dash) dash.insertBefore(card, anchor.nextSibling); else dash.insertBefore(card, dash.firstChild);
     // topic links inside the bootcamp open as an overlay (boss «1번 동의»): catch them before the War Room handler
     scr.addEventListener('click', function(ev){
       var a = ev.target && ev.target.closest && ev.target.closest('a.wr-xref');
@@ -242,23 +242,24 @@
   // dashboard box: click = open the bootcamp page; the day starts there (boss 2026-12-03 «부트 버튼을 누르면 부트 페이지로 들어가서 거기서 시작»)
   function dashCardHtml(){
     var e = OV && OV.enrollment, code = curCourse(), c = code && courseOf(code);
-    var pct = 0, sub;
+    var pct = 0, sub, head = L('하루 90분, 90일 코스', '90 minutes a day for 90 days');
     if (!e || !c){
       sub = L('하루 90분, 90일이면 시험 범위 완성 · 이론 학습과 문제 풀이를 한 코스로', '90 minutes a day, 90 days for the whole exam · theory and practice in one course');
     } else {
       var nd = nextDay(code), done = c.done, p = part(code, nd), qn = dayQ(code, nd);
       pct = Math.round(100 * done / c.days);
       sub = done >= c.days ? L('시험 범위 한 바퀴 완성! 다음 단계를 확인하세요', 'One full lap done! See your next steps')
-        : 'Day ' + nd + ' / ' + c.days + ' · ' + L('남은 날 ' + (c.days - done) + '일', (c.days - done) + ' days left')
-          + ' · 📖 ' + L('오늘: ', 'Today: ') + (dayTopics(code, nd) || ('Day ' + nd));   // boss 2026-12-03: one line, no «이어서 x/y» / question count
+        : '📖 ' + L('오늘: ', 'Today: ') + (dayTopics(code, nd) || ('Day ' + nd));
+      head = done >= c.days ? L('90일 완주!', 'All 90 days done!') : 'Day ' + nd + ' / ' + c.days + ' · ' + L('남은 날 ' + (c.days - done) + '일', (c.days - done) + ' days left');
     }
     var v = Math.max(0, Math.min(100, pct));
     var ring = '<div class="bc-ring' + (v >= 100 ? ' pr-full' : '') + '" role="img" aria-label="' + v + '%" style="background:conic-gradient(var(--progress-bar) 0 ' + v + '%,var(--ring-track) ' + v + '% 100%);">'
       + (v > 0 ? '<span class="pr-cap"></span><span class="pr-cap" style="transform:rotate(' + (v * 3.6) + 'deg);"></span>' : '')
       + '<span class="pr-n"><b>' + v + '<i>%</i></b></span></div>';
-    return '<div class="bc-pc" role="button" tabindex="0" onclick="showScreen(\'bootcamp\')" onkeydown="if(event.key===\'Enter\')showScreen(\'bootcamp\')">'
+    return '<div class="sts-section-title">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + '</div>'
+      + '<div class="bc-pc" role="button" tabindex="0" onclick="showScreen(\'bootcamp\')" onkeydown="if(event.key===\'Enter\')showScreen(\'bootcamp\')">'
       + '<div class="ico">' + ICON_LINE.replace('class="nav-ico"', '') + '</div>'
-      + '<div class="bd"><div class="tt">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + '</div>'
+      + '<div class="bd"><div class="tt">' + esc(head) + '</div>'
       + esc(sub).split('\n').map(function(x){ return '<div class="sub">' + x + '</div>'; }).join('') + (trialUser() ? '<div class="sub">🎁 ' + esc(L('무료 체험 중에도 이용 · 하루 10문제까지', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
       + ring + '</div>';
   }
