@@ -285,6 +285,70 @@
   </div>
 </header>
 
+<!-- Real Estate Weekly news ticker (boss 2026-12-03 «뉴스 티커처럼 지나가고 (전국, 주 뉴스 포함) 클릭하면 부동산 위클리 페이지로»).
+     Headlines come from the latest published issue (public_re_news: national + every state section, practice question left out).
+     Hidden until loaded; if the fetch fails nothing shows. Hover/focus pauses; reduced-motion users get a static, scrollable line. -->
+<style>
+.re-ticker{background:var(--navy,#1F3A44); color:#fff; font:500 13.5px var(--font-sans); height:38px; display:flex; align-items:stretch; overflow:hidden; border-bottom:1px solid rgba(0,0,0,.08);}
+.re-ticker[hidden]{display:none;}
+.re-ticker .rt-label{flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:0 14px; background:var(--accent,#C8963E); color:#fff; font-weight:700; text-decoration:none; white-space:nowrap; letter-spacing:.01em;}
+.re-ticker .rt-view{position:relative; flex:1 1 auto; overflow:hidden; display:flex; align-items:center;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);}
+.re-ticker .rt-track{display:inline-flex; white-space:nowrap; will-change:transform; animation:rt-move var(--rt-dur,60s) linear infinite;}
+.re-ticker:hover .rt-track, .re-ticker:focus-within .rt-track{animation-play-state:paused;}
+.re-ticker .rt-item{color:#fff; text-decoration:none; padding:0 18px; display:inline-flex; align-items:center; gap:8px;}
+.re-ticker .rt-item:hover{text-decoration:underline;}
+.re-ticker .rt-sec{color:#F3D9A4; font-weight:700;}
+.re-ticker .rt-dot{opacity:.45;}
+@keyframes rt-move{from{transform:translateX(0);} to{transform:translateX(-50%);}}
+@media (prefers-reduced-motion: reduce){ .re-ticker .rt-track{animation:none;} .re-ticker .rt-view{overflow-x:auto;} }
+@media (max-width:640px){ .re-ticker{height:34px; font-size:12.5px;} .re-ticker .rt-label{padding:0 10px;} }
+</style>
+<div class="re-ticker" id="re-ticker" hidden>
+  <a class="rt-label ko" id="rt-label-ko" href="/re/news/ko/">부동산 위클리 &rsaquo;</a><a class="rt-label en" id="rt-label-en" href="/re/news/">RE Weekly &rsaquo;</a>
+  <div class="rt-view"><div class="rt-track ko" id="rt-ko"></div><div class="rt-track en" id="rt-en"></div></div>
+</div>
+<script>
+(function(){
+  var URL_ = 'https://ufrhvodruulpgnmudzwh.supabase.co/rest/v1/public_re_news?select=lang,slug,html&order=slug.desc&limit=6';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmcmh2b2RydXVscGdubXVkendoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5OTgyOTYsImV4cCI6MjA5NzU3NDI5Nn0.evW9GggJ2saXHgZah1SRQvSdle7AC5esAnrmpbm5jb8';
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function items(html){
+    // walk the article in order: <h2> = section head (skip the practice-question block), <h3> = headline
+    var doc = new DOMParser().parseFromString(html || '', 'text/html'), out = [], sec = '';
+    doc.querySelectorAll('h2, .rw-item h3').forEach(function(el){
+      if(el.closest('.rw-exam')) return;
+      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if(el.tagName === 'H2'){ sec = t.replace(/\s*(뉴스|News)$/,''); return; }
+      if(t) out.push({ sec: sec, t: t });
+    });
+    return out;
+  }
+  function fill(id, row, lang){
+    var box = document.getElementById(id); if(!box || !row) return false;
+    var list = items(row.html); if(!list.length) return false;
+    var href = '/re/news/' + (lang === 'ko' ? 'ko/' : '') + row.slug + '/';
+    var one = list.map(function(x){
+      return '<a class="rt-item" href="' + href + '"><span class="rt-sec">' + esc(x.sec) + '</span>' + esc(x.t) + '</a><span class="rt-dot" aria-hidden="true">•</span>';
+    }).join('');
+    box.innerHTML = one + '<span aria-hidden="true" style="display:inline-flex">' + one + '</span>';   // twice, so the loop is seamless
+    box.style.setProperty('--rt-dur', Math.max(35, list.length * 7) + 's');
+    return href;
+  }
+  fetch(URL_, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(rows){
+      var ko = (rows || []).filter(function(r){ return r.lang === 'ko'; })[0];
+      var en = (rows || []).filter(function(r){ return r.lang === 'en'; })[0];
+      var hk = fill('rt-ko', ko, 'ko'), he = fill('rt-en', en, 'en');
+      if(!hk && !he) return;
+      if(hk) document.getElementById('rt-label-ko').href = hk;
+      if(he) document.getElementById('rt-label-en').href = he;
+      document.getElementById('re-ticker').hidden = false;
+    }).catch(function(){});
+})();
+</script>
+
 <section class="hero">
   <div class="wrap hero-wrap">
     <div class="hero-left">
