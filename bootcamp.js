@@ -66,14 +66,14 @@
     + '.bc-card{background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:16px 18px;margin-bottom:12px;}'
     + '.bc-card h3{font-size:15px;margin:0 0 10px;}'
     // dashboard box = the live site's prem-card language (icon square · title · sub · progress ring on the right), in bootcamp green (boss 2026-12-03)
-    + '.bc-pc{position:relative;background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;box-shadow:var(--card-shadow);margin:0 0 1.25rem;transition:transform .15s,box-shadow .15s;}'
+    + '.bc-pc{position:relative;background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;box-shadow:var(--card-shadow);margin:0 0 1.25rem;transition:transform .15s,box-shadow .15s;}'
     + '@media(hover:hover){.bc-pc:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.08);}}'
     + '.bc-pc .ico{width:34px;height:34px;border-radius:9px;background:rgba(31,107,78,.14);display:flex;align-items:center;justify-content:center;flex:none;color:var(--bc-main);}'
     + '.bc-pc .ico svg{width:19px;height:19px;}'
     + '.bc-pc .bd{padding-right:104px;min-width:0;}'
-    + '.bc-pc .tt{font-size:16px;font-weight:800;color:var(--text-main);}'
+    + '.bc-pc .tt{font-size:17px;font-weight:800;color:var(--text-main);}'
     + '.bc-pc .tt small{font-size:12px;font-weight:600;color:var(--text-muted);margin-left:6px;}'
-    + '.bc-pc .sub{font-size:13.5px;color:#4d6b5f;margin-top:3px;line-height:1.5;}'
+    + '.bc-pc .sub{font-size:15px;color:#4d6b5f;margin-top:4px;line-height:1.5;}'
     // ring = exact copy of the live site's .prem-ring (re/app.html «진도 원그래프 2026-11-25»): 66px, 7px track, round caps, number + small % only
     + '.bc-ring{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:66px;height:66px;border-radius:50%;pointer-events:none;}'
     + '.bc-ring::before{content:"";position:absolute;inset:7px;background:var(--bc-tint);border-radius:50%;z-index:2;}'
@@ -249,7 +249,8 @@
       var nd = nextDay(code), done = c.done, p = part(code, nd), qn = dayQ(code, nd);
       pct = Math.round(100 * done / c.days);
       sub = done >= c.days ? L('시험 범위 한 바퀴 완성! 다음 단계를 확인하세요', 'One full lap done! See your next steps')
-        : 'Day ' + nd + ' / ' + c.days + ' · ' + L('오늘: ', 'Today: ') + (dayTopics(code, nd) || ('Day ' + nd))
+        : 'Day ' + nd + ' / ' + c.days + ' · ' + L('남은 날 ' + (c.days - done) + '일', (c.days - done) + ' days left')
+          + '\n📖 ' + L('오늘: ', 'Today: ') + (dayTopics(code, nd) || ('Day ' + nd))
           + (p.ids.length > 0 && p.ids.length < qn ? L(' · 이어서 ' + p.ids.length + '/' + qn, ' · continue ' + p.ids.length + '/' + qn) : ' · ' + L(qn + '문제', qn + ' questions'));
     }
     var v = Math.max(0, Math.min(100, pct));
@@ -259,7 +260,7 @@
     return '<div class="bc-pc" role="button" tabindex="0" onclick="showScreen(\'bootcamp\')" onkeydown="if(event.key===\'Enter\')showScreen(\'bootcamp\')">'
       + '<div class="ico">' + ICON_LINE.replace('class="nav-ico"', '') + '</div>'
       + '<div class="bd"><div class="tt">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + (en() ? '' : '<small>90-Day Exam Crash Course</small>') + '</div>'
-      + '<div class="sub">' + esc(sub) + '</div>' + (trialUser() ? '<div class="sub">🎁 ' + esc(L('무료 체험 중에도 이용 · 하루 10문제까지', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
+      + esc(sub).split('\n').map(function(x){ return '<div class="sub">' + x + '</div>'; }).join('') + (trialUser() ? '<div class="sub">🎁 ' + esc(L('무료 체험 중에도 이용 · 하루 10문제까지', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
       + ring + '</div>';
   }
   function refreshDash(){
