@@ -1,0 +1,64 @@
+/* /re/ only — state dropdown (2026-10-24). Palette comes from exam-palettes.css (data-exam="re"). */
+.re-picker{background:var(--white); border:1px solid var(--border-strong); border-radius:14px; padding:12px 14px; margin:0 0 18px; max-width:520px;}
+.re-picker-q{display:block; font:600 14px var(--font-sans); color:var(--navy); margin-bottom:8px;}
+.re-select-wrap{position:relative;}
+.re-select{
+  -webkit-appearance:none; appearance:none; width:100%; font:600 15px var(--font-sans); color:var(--navy);
+  background:var(--white); border:1.5px solid var(--accent); border-radius:10px; padding:10px 40px 10px 12px; cursor:pointer;
+}
+.re-select-wrap::after{content:"▾"; position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--accent); pointer-events:none;}
+.re-select:focus-visible{outline:3px solid var(--terracotta); outline-offset:2px;}
+
+/* Founder's Message (boss 2026-10-24) — replaces the Killer Questions cards; keeps the navy section */
+.founder-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:44px;align-items:start;justify-content:start;}
+.founder-photo{width:240px;}
+.founder-photo img{display:block;width:240px;height:auto;border-radius:18px;overflow:hidden;box-shadow:0 24px 50px -20px rgba(0,0,0,.55);}
+.founder-text h2{font-family:var(--font-serif);color:#fff;font-weight:700;font-size:clamp(24px,3.2vw,34px);line-height:1.25;letter-spacing:-.02em;margin:0 0 20px;}
+.founder-body p{font-size:16px;line-height:1.85;color:rgba(255,255,255,.80);margin:0 0 14px;}
+.founder-sign{margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);}
+.founder-name{font-weight:700;color:#fff;font-size:15.5px;}
+.founder-dre{font-size:13px;color:rgba(255,255,255,.60);margin-top:4px;letter-spacing:.02em;}
+@media (max-width:860px){.founder-grid{grid-template-columns:1fr;gap:24px;}.founder-photo,.founder-photo img{width:200px;}}
+
+
+.founder-section .founder-text, .founder-section .founder-body p{color:rgba(255,255,255,.85) !important;}
+.founder-section h2{color:#fff !important;}
+
+.founder-grid{align-items:center !important;}   /* short message: photo centred beside the text */
+
+/* 2026-10-26 (boss): founder message now sits ABOVE Smart Study Mode. The shared .tpiq-section gradient ends in EA teal (#cde3e1),
+   which clashes with the navy founder band right above it on RE. Use the RE steel-blue family instead. */
+body[data-exam="re"] .tpiq-section{background:linear-gradient(180deg,#DCE7F3 0%,#C7D7EA 100%);}
+
+/* 2026-10-26 (boss): RE logo (salmon check) in the top-left, light/dark pair like the hub */
+.logo img{height:28px;width:auto;display:block}.logo .w{display:none}/* 2026-10-28 boss: RE pages have no dark theme, so the phone dark mode must NOT switch to the white logo (it vanished on the white header) */:root[data-theme="dark"] .logo .d{display:none}:root[data-theme="dark"] .logo .w{display:block}
+
+/* 2026-10-29: featured-short band (videos.css) glows in EA teal by default; RE uses its own accent */
+body[data-exam="re"] .fs-media::before{background:radial-gradient(closest-side, rgba(var(--accent-rgb),.35), rgba(var(--accent-rgb),0));}
+
+/* Smart Study · War Room band (boss 2026-11-16, same as the EA landing): about half height, «펼쳐서 더 보기» opens
+   the full diagram and War Room preview, «접기» closes it. Nothing is removed from the page. */
+section.tpiq-section{padding-top:56px; padding-bottom:44px;}
+.tpiq-section:not(.duo-open) .duo-card{padding:24px 24px 20px;}
+.tpiq-section:not(.duo-open) .tpiq-mini svg{max-height:240px; width:auto; max-width:100%; margin:0 auto;}
+.tpiq-section:not(.duo-open) .lpwr-frame{margin:12px 0 6px;}
+.tpiq-section:not(.duo-open) .lpwr-sheet{height:190px;}
+.tpiq-section:not(.duo-open) .lpwr-sheet::after{height:120px;}
+.duo-more{position:relative; z-index:1; text-align:center; margin-top:20px;}
+.duo-more-btn{display:inline-flex; align-items:center; gap:6px; font:inherit; font-size:14px; font-weight:600; color:var(--navy);
+  background:var(--white,#fff); border:1px solid var(--border-clr); border-radius:999px; padding:9px 20px; cursor:pointer;
+  transition:border-color .15s, background .15s;}
+.duo-more-btn:hover{border-color:var(--navy); background:var(--navy-light,#EEF2F2);}
+.duo-more-btn .m-less{display:none;}
+.duo-open .duo-more-btn .m-more{display:none;}
+.duo-open .duo-more-btn .m-less{display:inline;}
+
+/* RE numbers band under the hero on the dark navy (2026-11-17, boss: option A, same as EA). RE only. */
+body[data-exam="re"] section.stats.stats-dark{background:var(--navy); padding:40px 0; border-top:0; border-bottom:0;}
+body[data-exam="re"] section.stats.stats-dark .stat-num{color:#fff;}
+body[data-exam="re"] section.stats.stats-dark .stat-label{color:rgba(255,255,255,.78);}
+body[data-exam="re"] section.stats.stats-dark .stats-grid > div{position:relative;}
+@media (min-width:761px){
+  body[data-exam="re"] section.stats.stats-dark .stats-grid > div + div::before{content:''; position:absolute; left:-12px; top:12%; bottom:12%;
+    width:1px; background:rgba(255,255,255,.14);}
+}

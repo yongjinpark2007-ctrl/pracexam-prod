@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="en" class="lang-en" id="html-root">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ===== 확인메일 링크 착지 보정 (2026-07-27) =====
+     Supabase 확인 메일의 링크가 사이트 루트(index.html)로 떨어지면, 세션 토큰(#access_token=…)이
+     여기서 그냥 버려진다 → 사용자는 로그인 안 된 랜딩페이지를 보고, 앱(app.html)이 실행되지 않아
+     가입 환영 메일(send-signup-welcome)도 영영 발송되지 않는다. (2026-07-24~27 16명 누락 원인)
+     → 토큰 해시를 달고 들어오면 그대로 app.html 로 넘겨 앱이 세션을 잡게 한다. -->
+<script>
+(function(){
+  try{
+    var h = window.location.hash || '';
+    var s = window.location.search || '';
+    // 성공: 세션 토큰을 달고 왔다 → 앱이 세션을 잡도록 그대로 넘긴다.
+    if(h.indexOf('access_token=') > -1){
+      window.location.replace('/app.html' + s + h);
+      return;
+    }
+    // 실패: 링크가 만료됐거나 이미 사용됐다(#error=access_denied&error_code=otp_expired).
+    // 예전엔 이 경우 아무 처리가 없어서, 사용자는 설명 없는 랜딩/로그인 화면만 보고 이탈했다.
+    // → 앱으로 넘겨 "만료 안내 + 확인메일 재발송" 화면을 띄운다. (2026-07-27 §10-D)
+    if(h.indexOf('error_code=') > -1 || h.indexOf('error=') > -1 ||
+       s.indexOf('error_code=') > -1 || s.indexOf('error=') > -1){
+      window.location.replace('/app.html' + s + h);
+    }
+  }catch(e){}
+})();
+</script>
+
+<!-- ===== Google Ads sign-up conversion (2026-11-08, boss: ads back on, measure sign-ups) =====
+     Same IDs as the July 2026 tag. privacy.html section 4 updated the same day to say Google Ads cookies are used.
+     pe_attrib below is our own first-party record and stays. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18345651711"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-18345651711');
+  (function(){ try{ var p=new URLSearchParams(location.search),keep={};
+    ['gclid','utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ if(p.get(k)) keep[k]=p.get(k); });
+    if(Object.keys(keep).length){ keep._ts=Date.now(); keep.land=location.pathname; localStorage.setItem('pe_attrib', JSON.stringify(keep)); } else if(!localStorage.getItem('pe_attrib')){ var _h=''; try{ _h=document.referrer?new URL(document.referrer).hostname:''; }catch(_e){} if(_h && !/(^|\.)pracexam\.com$/i.test(_h)){ localStorage.setItem('pe_attrib', JSON.stringify({ref:_h.replace(/^www\./i,''), land:location.pathname, _ts:Date.now()})); } }
+  }catch(e){} })();
+</script>
+<!-- ===== /유입 출처 갈무리 ===== -->
+
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/re/img/re-apple-touch-icon.png">
+<link rel="manifest" href="/re/manifest.json"><!-- RE web app (2026-10-29): own scope /re/, the EA manifest.json is untouched -->
+<title>Real Estate License Exam Practice Questions | PracExam</title>
+<meta name="description" content="Next-generation exam prep platform. Real estate license exam practice questions for the national portion and your state portion (California, Washington, Texas, Illinois, Georgia, Florida, Virginia, New Jersey, New York), with detailed explanations and exam tips.">
+<link rel="canonical" href="https://pracexam.com/re/">
+<link rel="alternate" hreflang="en" href="https://pracexam.com/re/" />
+<link rel="alternate" hreflang="ko" href="https://pracexam.com/re/ko/" />
+<link rel="alternate" hreflang="x-default" href="https://pracexam.com/re/" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PracExam">
+<meta property="og:url" content="https://pracexam.com/re/">
+<meta property="og:title" content="Real Estate License Exam Practice Questions | PracExam">
+<meta property="og:description" content="Next-generation exam prep platform. Real estate license exam practice questions for the national portion and your state portion (California, Washington, Texas, Illinois, Georgia, Florida, Virginia, New Jersey, New York), with detailed explanations and exam tips.">
+<meta property="og:image" content="https://pracexam.com/og-re.jpg?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Real Estate License Exam Practice Questions | PracExam">
+<meta name="twitter:description" content="Next-generation exam prep platform. Real estate license exam practice questions for the national portion and your state portion (California, Washington, Texas, Illinois, Georgia, Florida, Virginia, New Jersey, New York), with detailed explanations and exam tips.">
+<meta name="twitter:image" content="https://pracexam.com/og-re.jpg?v=4">
+
+<script type="application/ld+json" data-ld="re-course">
+{
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "name": "Real Estate License Exam Practice Questions",
+  "description": "Real estate license exam practice questions for the national portion and your state portion (California, Washington, Texas, Illinois, Georgia, Florida, Virginia, New Jersey, New York), with detailed explanations and exam tips.",
+  "url": "https://pracexam.com/re/",
+  "provider": {
+    "@type": "Organization",
+    "name": "PracExam",
+    "url": "https://pracexam.com/"
+  },
+  "about": [
+    "National real estate license exam",
+    "California real estate license exam",
+    "Illinois real estate license exam",
+    "Florida real estate license exam",
+    "New York real estate license exam",
+    "Texas real estate license exam",
+    "New Jersey real estate license exam"
+  ]
+}
+</script>
+<script type="application/ld+json" data-ld="re-faq">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the real estate license exam?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "To become a licensed real estate agent in the U.S., you pass a state-administered exam. It has a national portion on general real estate principles and practice, and a state portion on your own state's laws and rules."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which states does PracExam cover?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "PracExam covers California, Washington, Texas, Illinois, Georgia, Florida, Virginia, New Jersey and New York, each with national and state-specific questions."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does PracExam cover both the national and state parts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Questions are grouped into the national portion and the state portion and mixed in the same content-outline proportions as the real exam."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does every question have an explanation?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Each question comes with a detailed explanation and an exam tip, plus a topic-by-topic 'War Room' for deeper study."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much does PracExam cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You can start with a 30-day free trial (10 questions a day). Pro is $29 per month or $70 every 3 months, and you can cancel anytime."
+      }
+    }
+  ]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/_mock/main/exam-palettes.css">
+<link rel="stylesheet" href="/_mock/main/landing.css">
+<link rel="stylesheet" href="/_mock/main/exam-switch.css">
+<link rel="stylesheet" href="/_mock/main/re/re.css">
+<link rel="stylesheet" href="/_mock/main/videos.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://pracexam.com/#org",
+  "name": "PracExam",
+  "url": "https://pracexam.com/",
+  "logo": "https://pracexam.com/icon-512.png",
+  "email": "hello@pracexam.com",
+  "sameAs": [
+    "https://www.facebook.com/PracExam.RE",
+    "https://www.instagram.com/pracexam.re/",
+    "https://www.youtube.com/@PracExam-RE",
+    "https://www.youtube.com/@PracExam-RE-KO"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://pracexam.com/re/#webpage",
+  "url": "https://pracexam.com/re/",
+  "name": "Real Estate License Exam Practice Questions | PracExam",
+  "description": "Practice questions for the U.S. real estate license exam: the national portion plus the state portion for California, Washington, Texas, Illinois, Georgia, Florida, Virginia, New Jersey and New York, each with an answer explanation.",
+  "inLanguage": [
+    "en",
+    "ko"
+  ],
+  "publisher": {
+    "@id": "https://pracexam.com/#org"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the real estate license exam?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "To help clients buy or sell property in the U.S. you need a license from the state. You must pass the exam, which in many states has a National portion and a State portion."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the exam different in each state?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. License requirements and exam format vary by state. See the Exam Guide for the states PracExam supports and each state's requirements."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between an agent and a broker?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In general an agent works under a broker, while a broker license lets you run a brokerage on your own. Details vary by state."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does every question come with an explanation?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Every question has a detailed explanation, and the War Room lets you study the real estate law and theory behind each topic in depth."
+      }
+    }
+  ]
+}
+</script>
+<style>/* MOCK — bootcamp pieces on the live landing (창6 2026-12-03). Orange = Thanksgiving #C2561A -> #EE8A2C */
+.bcl-nav{color:#C2561A!important;font-weight:700}
+.bcl-new{display:inline-block;margin-left:5px;font-size:10px;font-weight:800;color:#fff;background:linear-gradient(135deg,#C2561A,#EE8A2C);border-radius:99px;padding:1px 6px;vertical-align:2px}
+.bcl-strip{display:block;background:#FFF6EC;border-top:1px solid #F6D6B8;border-bottom:1px solid #F6D6B8;color:#10304C;text-decoration:none}
+.bcl-strip .wrap{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.bcl-strip svg{color:#C2561A;flex:none}
+.bcl-strip b{font-weight:800}.bcl-strip .go{margin-left:auto;color:#C2561A;font-weight:800;white-space:nowrap}
+.bcl-sec{background:linear-gradient(180deg,#FFF6EC,#FFFFFF);border-top:1px solid #F6D6B8;border-bottom:1px solid #F6D6B8;padding:56px 0}
+.bcl-in{position:relative}
+.bcl-art{position:absolute;right:0;top:0;width:440px;height:230px}
+.bcl-sec h2{position:relative;max-width:560px;margin:10px 0 8px;color:#10304C}
+.bcl-sec .em{position:relative;max-width:560px;color:#C2561A;font-weight:800;font-size:clamp(18px,2vw,22px);margin:0 0 10px}
+.bcl-sec .lead{position:relative;max-width:560px;color:#3E4C5A;font-size:17px;line-height:1.65;margin:0}
+.bcl-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:30px 0 22px}
+.bcl-steps div{background:#fff;border:1px solid #F6D6B8;border-left:3px solid #C2561A;border-radius:14px;padding:16px 18px}
+.bcl-steps b{display:block;color:#C2561A;font-size:20px;font-weight:800}
+.bcl-steps span{color:#3E4C5A;font-size:15px;line-height:1.5}
+.bcl-cta a{display:inline-block;font-weight:700;font-size:16px;padding:13px 22px;border-radius:12px;text-decoration:none;margin:0 10px 10px 0}
+.bcl-cta .p{background:linear-gradient(135deg,#C2561A,#EE8A2C);color:#fff}
+.bcl-cta .s{border:1.5px solid #C2561A;color:#C2561A;background:#fff}
+.bcl-small{color:#4E5C66;font-size:14px;margin:4px 0 0}
+.bcl-tag{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#C2561A,#EE8A2C);border-radius:99px;padding:4px 11px;position:relative}
+@media(max-width:900px){.bcl-art{position:static;display:block;width:100%;height:150px;margin:8px 0}.bcl-sec h2,.bcl-sec .em,.bcl-sec .lead{max-width:none}.bcl-steps{grid-template-columns:1fr}}
+.mock-flag{position:fixed;left:12px;bottom:12px;z-index:9999;background:#10304C;color:#fff;font:800 12px sans-serif;padding:6px 10px;border-radius:8px}
+</style>
+</head>
+<body data-exam="re">
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+    <a href="/" class="logo" aria-label="PracExam home"><img class="d" src="/img/logo-re.png?v=9c5f07a5c9" width="529" height="110" alt="PracExam"><img class="w" src="/img/logo-re-white.png?v=4192287393" width="529" height="110" alt="PracExam">
+    </a>
+    </div>
+    <div class="nav-right">
+    <div class="nav-menu" id="nav-menu">
+    <div class="exam-switch" data-exam-switch></div>
+    <nav class="nav-links">
+      <a href="#features" onclick="closeNavMenu()"><span class="ko">주요 특징</span><span class="en">Features</span></a>
+      <a class="bcl-nav" href="/re/ko/bootcamp/" onclick="closeNavMenu()"><span class="ko">부트캠프</span><span class="en">Crash Course</span><span class="bcl-new">NEW</span></a>
+      <a href="/re/popquiz.html" onclick="closeNavMenu()" style="color:var(--accent); font-weight:700;"><span class="ko">Pop Quiz</span><span class="en">Pop Quiz</span></a>
+      <a href="#pricing" onclick="closeNavMenu()"><span class="ko">요금제</span><span class="en">Pricing</span></a>
+      <div class="exam-dd nav-more" data-nav-more>
+        <button type="button" class="exam-dd-btn" aria-haspopup="true" aria-expanded="false"><span class="ko">더보기</span><span class="en">More</span><span class="exam-dd-caret" aria-hidden="true">▾</span></button>
+        <ul class="exam-dd-list">
+          <li><a href="/re/videos" onclick="closeNavMenu()"><span class="ko">동영상</span><span class="en">Videos</span></a></li>
+          <li><a href="#samples" onclick="closeNavMenu()"><span class="ko">예제 문제</span><span class="en">Sample Questions</span></a></li>
+          <li class="ko"><a href="/re/news/ko/" onclick="closeNavMenu()">부동산 위클리</a></li><li class="en"><a href="/re/news/" onclick="closeNavMenu()">Real Estate Weekly</a></li>
+          <li><a href="/re/exam-tips/" onclick="closeNavMenu()"><span class="ko">시험 안내</span><span class="en">Exam Guide</span></a></li>
+        </ul>
+      </div>
+    </nav>
+    <script>
+    // «More» dropdown (2026-10-30): click opens, a click outside or Esc closes. Same behaviour as the exam switch.
+    (function(){
+      document.querySelectorAll('[data-nav-more]').forEach(function(dd){
+        var b = dd.querySelector('.exam-dd-btn');
+        function set(v){ dd.classList.toggle('open', v); b.setAttribute('aria-expanded', v ? 'true' : 'false'); }
+        b.addEventListener('click', function(e){ e.stopPropagation(); set(!dd.classList.contains('open')); });
+        dd.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ set(false); b.focus(); } });
+        document.addEventListener('click', function(e){ if(!dd.contains(e.target)) set(false); });
+      });
+    })();
+    </script>
+    <div class="nav-actions">
+      <a href="/re/app" class="btn btn-ghost btn-sm"><span class="ko">로그인</span><span class="en">Log In</span></a>
+      <a href="/re/app?signup=1" class="btn btn-primary btn-sm" onclick="startFree();return false;"><span class="ko">무료 시작</span><span class="en">Start Free</span></a>
+    </div>
+    </div>
+    <div class="lang-toggle" title="Shortcut: L">
+      <button id="btn-ko" onclick="setLang('ko')">KO</button>
+      <button id="btn-en" class="active" onclick="setLang('en')">EN</button>
+    </div>
+    <button class="nav-toggle" id="nav-toggle" onclick="toggleNavMenu()" aria-label="Menu" aria-expanded="false">
+      <svg class="icon-bars" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      <svg class="icon-close" viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
+    </button>
+    </div>
+  </div>
+</header>
+
+<!-- Real Estate Weekly news ticker (boss 2026-12-03 «뉴스 티커처럼 지나가고 (전국, 주 뉴스 포함) 클릭하면 부동산 위클리 페이지로»).
+     Headlines come from the latest published issue (public_re_news: national + every state section, practice question left out).
+     Hidden until loaded; if the fetch fails nothing shows. Hover/focus pauses; reduced-motion users get a static, scrollable line. -->
+<style>
+.re-ticker{background:var(--navy,#1F3A44); color:#fff; font:500 13.5px var(--font-sans); height:38px; display:flex; align-items:stretch; overflow:hidden; border-bottom:1px solid rgba(0,0,0,.08);}
+.re-ticker[hidden]{display:none;}
+.re-ticker .rt-label{flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:0 14px; background:var(--accent,#C8963E); color:#fff; font-weight:700; text-decoration:none; white-space:nowrap; letter-spacing:.01em;}
+.re-ticker .rt-view{position:relative; flex:1 1 auto; overflow:hidden; display:flex; align-items:center;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);}
+.re-ticker .rt-track{display:inline-flex; white-space:nowrap; will-change:transform; animation:rt-move var(--rt-dur,60s) linear infinite;}
+.re-ticker:hover .rt-track, .re-ticker:focus-within .rt-track{animation-play-state:paused;}
+.re-ticker .rt-item{color:#fff; text-decoration:none; padding:0 18px; display:inline-flex; align-items:center; gap:8px;}
+.re-ticker .rt-item:hover{text-decoration:underline;}
+.re-ticker .rt-sec{color:#F3D9A4; font-weight:700;}
+.re-ticker .rt-dot{opacity:.45;}
+@keyframes rt-move{from{transform:translateX(0);} to{transform:translateX(-50%);}}
+@media (prefers-reduced-motion: reduce){ .re-ticker .rt-track{animation:none;} .re-ticker .rt-view{overflow-x:auto;} }
+@media (max-width:640px){ .re-ticker{height:34px; font-size:12.5px;} .re-ticker .rt-label{padding:0 10px;} }
+</style>
+<div class="re-ticker" id="re-ticker" hidden>
+  <a class="rt-label ko" id="rt-label-ko" href="/re/news/ko/">부동산 위클리 &rsaquo;</a><a class="rt-label en" id="rt-label-en" href="/re/news/">RE Weekly &rsaquo;</a>
+  <div class="rt-view"><div class="rt-track ko" id="rt-ko"></div><div class="rt-track en" id="rt-en"></div></div>
+</div>
+<script>
+(function(){
+  var URL_ = 'https://ufrhvodruulpgnmudzwh.supabase.co/rest/v1/public_re_news?select=lang,slug,html&order=slug.desc&limit=6';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmcmh2b2RydXVscGdubXVkendoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5OTgyOTYsImV4cCI6MjA5NzU3NDI5Nn0.evW9GggJ2saXHgZah1SRQvSdle7AC5esAnrmpbm5jb8';
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function items(html){
+    // walk the article in order: <h2> = section head (skip the practice-question block), <h3> = headline
+    var doc = new DOMParser().parseFromString(html || '', 'text/html'), out = [], sec = '';
+    doc.querySelectorAll('h2, .rw-item h3').forEach(function(el){
+      if(el.closest('.rw-exam')) return;
+      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if(el.tagName === 'H2'){ sec = t.replace(/\s*(뉴스|News)$/,''); return; }
+      if(t) out.push({ sec: sec, t: t });
+    });
+    return out;
+  }
+  function fill(id, row, lang){
+    var box = document.getElementById(id); if(!box || !row) return false;
+    var list = items(row.html); if(!list.length) return false;
+    var href = '/re/news/' + (lang === 'ko' ? 'ko/' : '') + row.slug + '/';
+    var one = list.map(function(x){
+      return '<a class="rt-item" href="' + href + '"><span class="rt-sec">' + esc(x.sec) + '</span>' + esc(x.t) + '</a><span class="rt-dot" aria-hidden="true">•</span>';
+    }).join('');
+    box.innerHTML = one + '<span aria-hidden="true" style="display:inline-flex">' + one + '</span>';   // twice, so the loop is seamless
+    box.style.setProperty('--rt-dur', Math.max(35, list.length * 7) + 's');
+    return href;
+  }
+  fetch(URL_, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(rows){
+      var ko = (rows || []).filter(function(r){ return r.lang === 'ko'; })[0];
+      var en = (rows || []).filter(function(r){ return r.lang === 'en'; })[0];
+      var hk = fill('rt-ko', ko, 'ko'), he = fill('rt-en', en, 'en');
+      if(!hk && !he) return;
+      if(hk) document.getElementById('rt-label-ko').href = hk;
+      if(he) document.getElementById('rt-label-en').href = he;
+      document.getElementById('re-ticker').hidden = false;
+    }).catch(function(){});
+})();
+</script>
+
+<section class="hero">
+  <div class="wrap hero-wrap">
+    <div class="hero-left">
+      <span class="eyebrow"><span class="ko">2026 부동산 중개인 시험 대비 · National + 주별 시험</span><span class="en">2026 REAL ESTATE LICENSE EXAM PREP · NATIONAL + STATE</span></span>
+      <h1 style="margin-top:14px;"><span class="ko">미국 부동산 라이센스 시험 합격, 이제 기준이 바뀝니다.<br><em>주별 실전 문제로 합격까지 단번에.</em></span><span class="en">Master the<br><span style="white-space:nowrap">Real Estate</span> Agent Exam<br><em>Your Ultimate State Exam Finisher</em></span></h1>
+      <p class="lead"><span class="ko">최신 출제 경향을 꿰뚫는 130개 이상의 핵심 주제와 5,000문항 이상의 압도적인 실전 문제은행을 만나보세요. 문제마다 제공되는 상세한 해설과 실전 꿀팁, 집중 이론 학습을 위한 주제별 특별 공간 'War Room'이 여러분을 확실한 합격의 길로 안내합니다.</span><span class="en">Conquer your state license exam with 130+ core topics reflecting the latest trends and a massive bank of 5,000+ practice questions. With detailed explanations and practical tips for every question, plus our exclusive War Room hubs for intensive theory review, we give you a clear roadmap to a passing score.</span></p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" id="re-start" href="/re/app?signup=1" onclick="var s=document.getElementById('su-state'),r=document.getElementById('re-state');if(s&&r&&r.value)s.value=r.value;startFree();return false;"><span class="ko">무료로 시작하기</span><span class="en">Start Free</span></a>
+        <a href="#samples" class="btn btn-accent btn-lg"><span class="ko">샘플 문제 풀어보기</span><span class="en">Try Sample Questions</span></a>
+      </div>
+      <p class="hero-free"><img class="hero-note-icon" src="/icon-192.png" alt="" width="34" height="34"><span class="ko">카드 등록 없이 30일 무료 · 매일 10문제</span><span class="en">No credit card · 30 days free · 10 questions a day</span></p>
+      <div class="hero-note">
+        <img class="hero-note-icon" src="/icon-192.png" alt="" width="34" height="34">
+        <span class="ko">설치형 웹앱 — 언제 어디서나 학습</span>
+        <span class="en">Installable web app — study anywhere, anytime</span>
+        <a class="hero-note-link" href="/install-guide.html?exam=re">
+          <span class="ko">설치 방법 →</span><span class="en">How to install →</span>
+        </a>
+      </div>
+    </div>
+    <div class="hero-demo" id="hero-rot">
+      <img class="hero-photo rot-active" src="/re/img/hero-re.jpg?v=efaff17fa3" width="1200" height="800" alt="Real estate agent holding a tablet while a couple tours a home" fetchpriority="high">
+      <img class="hero-photo" data-src="/re/img/hero-re-2.webp?v=20261101" width="1200" height="800" alt="Real estate agent standing in front of a house for sale" loading="lazy">
+      <img class="hero-photo" data-src="/re/img/hero-re-3.webp?v=134ab7aea3" width="1200" height="800" alt="Smiling real estate agent holding a tablet at a home's front door" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<a class="bcl-strip" href="/re/ko/bootcamp/"><div class="wrap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21h20"/><path d="M3.5 21l7-11.5 3.6 5.6 2.4-3.3L21 21"/><path d="M10.5 9.5V2.8"/><path d="M10.5 2.8l5.2 1.7-5.2 1.8"/></svg><span><span class="bcl-new" style="margin:0 6px 0 0">NEW</span><span class="ko"><b>90일 단기 완성 부트캠프</b> · 하루 90분, 90일이면 시험 범위 완성</span><span class="en"><b>90-Day Exam Crash Course</b> · 90 minutes a day, 90 days for the whole exam</span></span><span class="go"><span class="ko">자세히 보기 →</span><span class="en">See the course →</span></span></div></a>
+<!-- ═══ STATS ═══ -->
+<section class="stats stats-dark">
+  <div class="wrap stats-grid">
+    <div>
+      <div class="stat-num">5,000+</div>
+      <div class="stat-label"><span class="ko">주별 실전 문제</span><span class="en">Questions per State</span></div>
+    </div>
+    <div>
+      <div class="stat-num">War Room</div>
+      <div class="stat-label"><span class="ko">주제별 규칙 자세히 보기</span><span class="en">Topic Deep Dives</span></div>
+    </div>
+    <div>
+      <div class="stat-num">Mock Exams</div>
+      <div class="stat-label"><span class="ko">주 시험 형식 모의고사</span><span class="en">In Your State's Exam Format</span></div>
+    </div>
+    <div>
+      <div class="stat-num"><span class="ko">한·영</span><span class="en">Detailed</span></div>
+      <div class="stat-label"><span class="ko">해설 언어 지원</span><span class="en">Explanations &amp; Exam Tips</span></div>
+    </div>
+    <div>
+      <div class="stat-num"><span class="ko">30일</span><span class="en">30 Days</span></div>
+      <div class="stat-label"><span class="ko">무료 체험</span><span class="en">Free Trial</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Korean-only state links (English /re/ hides .ko) -->
+<style>/* 2026-11-15 boss: state guide buttons in two rows, a little bigger (was one line, 2026-11-14) */
+.re-state-row{display:grid;grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));gap:10px;max-width:980px;margin:0 auto}
+.re-state-row .btn{width:100%;padding:12px 10px;font-size:16px;white-space:nowrap;justify-content:center;text-align:center;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.re-state-row .btn:hover{background:#f4f7fb}
+@media (max-width:760px){.re-state-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.re-state-row .btn{font-size:14px;padding:11px 6px}}
+</style>
+<section class="en" id="states-en" style="padding:34px 0;border-bottom:1px solid var(--border-clr);">
+  <div class="wrap" style="text-align:center;">
+    <h2 style="font-size:clamp(22px,2.7vw,32px);margin:0 0 14px;">Exam Guide by State</h2>
+    <div class="re-state-row" style="--cols:5">
+      <a class="btn btn-ghost" href="/re/california/">California</a>
+      <a class="btn btn-ghost" href="/re/washington/">Washington State</a>
+      <a class="btn btn-ghost" href="/re/texas/">Texas</a>
+      <a class="btn btn-ghost" href="/re/illinois/">Illinois</a>
+      <a class="btn btn-ghost" href="/re/georgia/">Georgia</a>
+      <a class="btn btn-ghost" href="/re/florida/">Florida</a>
+      <a class="btn btn-ghost" href="/re/virginia/">Virginia</a>
+      <a class="btn btn-ghost" href="/re/new-jersey/">New Jersey</a>
+      <a class="btn btn-ghost" href="/re/new-york/">New York</a>
+      <a class="btn btn-ghost" href="/re/exam-tips/">All States</a>
+    </div>
+  </div>
+</section>
+
+<section class="ko" id="states-ko" style="padding:34px 0;border-bottom:1px solid var(--border-clr);">
+  <div class="wrap" style="text-align:center;">
+    <h2 style="font-size:clamp(22px,2.7vw,32px);margin:0 0 14px;">주별 시험 안내</h2>
+    <div class="re-state-row" style="--cols:5">
+      <a class="btn btn-ghost" href="/re/ko/california/">캘리포니아</a>
+      <a class="btn btn-ghost" href="/re/ko/washington/">워싱턴주</a>
+      <a class="btn btn-ghost" href="/re/ko/texas/">텍사스</a>
+      <a class="btn btn-ghost" href="/re/ko/illinois/">일리노이</a>
+      <a class="btn btn-ghost" href="/re/ko/georgia/">조지아</a>
+      <a class="btn btn-ghost" href="/re/ko/florida/">플로리다</a>
+      <a class="btn btn-ghost" href="/re/ko/virginia/">버지니아</a>
+      <a class="btn btn-ghost" href="/re/ko/new-jersey/">뉴저지</a>
+      <a class="btn btn-ghost" href="/re/ko/new-york/">뉴욕</a>
+      <a class="btn btn-ghost" href="/re/exam-tips/ko/">전체 주 안내</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES ═══ -->
+<section class="bcl-sec" id="bootcamp"><div class="wrap bcl-in"><svg class="bcl-art" viewBox="0 0 520 270" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M40 270 L330 44 L420 124 L455 100 L560 270Z" fill="#FBE7D6"/><path d="M300 270 L430 154 L470 190 L490 176 L560 270Z" fill="#F6D6B8" opacity=".8"/><path d="M330 44 L356 64 L344 66 L360 82 L330 70 L316 76Z" fill="#fff" opacity=".9"/><path d="M120 258 L250 238 L170 210 L292 186 L215 154 L310 132 L262 104 L322 80 L330 50" fill="none" stroke="#EE8A2C" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="258" r="6" fill="#EE8A2C"/><circle cx="292" cy="186" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><circle cx="310" cy="132" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><path d="M330 48 V10" stroke="#C2561A" stroke-width="3.5" stroke-linecap="round"/><path d="M330 10 L362 20 L330 30Z" fill="#EE8A2C"/><g font-size="13" font-weight="800" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4"><text x="70" y="246" fill="#B98A68">Day 1</text><text x="302" y="192" fill="#B98A68">Day 30</text><text x="320" y="137" fill="#B98A68">Day 60</text><text x="370" y="24" fill="#C2561A">Day 90</text></g></svg><span class="bcl-tag"><span class="ko">NEW · 부트캠프</span><span class="en">NEW · CRASH COURSE</span></span><h2><span class="ko">90일 단기 완성 부트캠프</span><span class="en">90-Day Exam Crash Course</span></h2><p class="em"><span class="ko">하루 90분, 90일이면 시험 범위 완성.</span><span class="en">90 minutes a day, 90 days for the whole exam.</span></p><p class="lead"><span class="ko">이론으로 배우고, 문제로 확인합니다. 그날 주제의 이론을 읽고, 바로 같은 주제의 문제를 풉니다. 주별 90일 일정이 내셔널부터 주법까지 차례로 안내합니다.</span><span class="en">Learn the theory, then prove it with questions. Read the day's topic, then answer questions on that same topic. A 90-day plan for your state takes you from national topics to state law.</span></p><div class="bcl-steps"><div><b><span class="ko">이론 30분</span><span class="en">Theory · 30 min</span></b><span><span class="ko">그날 주제의 이론을 읽습니다</span><span class="en">Read the day's topic</span></span></div><div><b><span class="ko">문제 60분</span><span class="en">Questions · 60 min</span></b><span><span class="ko">같은 주제의 문제 · 하루 약 20문제</span><span class="en">Same topic · about 20 a day</span></span></div><div><b>Day 1 → 90</b><span><span class="ko">내셔널 먼저, 주법은 뒤에</span><span class="en">National first, then state law</span></span></div></div><div class="bcl-cta"><a class="p" href="/re/app?signup=1"><span class="ko">무료 체험으로 시작하기</span><span class="en">Start with the free trial</span></a><a class="s" href="/re/ko/bootcamp/"><span class="ko">부트캠프 자세히 보기</span><span class="en">See the course</span></a></div><p class="bcl-small"><span class="ko">무료 체험에서도 이용할 수 있습니다 · 하루 10문제까지</span><span class="en">Included in the free trial · up to 10 questions a day</span></p></div></section>
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow"><span class="ko">주요 특징</span><span class="en">FEATURES</span></span>
+      <h2><span class="ko">합격에 필요한 모든 것</span><span class="en">Everything you need to pass</span></h2>
+      <p><span class="ko">단순 문제 풀이가 아니라, 왜 그 답이 맞는지를 이해하고 반복함으로서 자연스럽게 암기합니다.</span>
+         <span class="en">Not just question drills — designed to help you understand the reasoning behind every answer, so repetition turns into lasting memory.</span></p>
+    </div>
+
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <h3><span class="ko">주별 5,000개+ 문제</span><span class="en">5,000+ Questions for Your State</span></h3>
+        <p><span class="ko">National 문제와 주 문제를 실제 시험의 영역 비율대로 섞어, 두 부분을 빈틈없이 학습합니다.</span>
+           <span class="en">National and state questions, mixed in the same content-outline proportions as your real exam.</span></p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+        <h3><span class="ko">정답 이유까지 짚는 해설</span><span class="en">Explanations That Teach</span></h3>
+        <p><span class="ko">왜 그 답이 정답이고 다른 보기는 왜 아닌지, 강의식으로 설명하고 실전 Exam Tip까지 제공합니다.</span>
+           <span class="en">Understand why an answer is correct — and why the others aren't — with exam tips for the real test.</span></p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+        <!-- ⚠️ 국문에 '조문'을 쓰지 말 것 (2026-08-13 사용자 지적) — 세법의 條文보다
+             장례의 弔問으로 먼저 읽힌다. 이 뜻으로는 «세법 근거»로 적는다. -->
+        <h3><span class="ko">규칙과 함정까지 짚는 War Room</span><span class="en">Deep Dive into Every Topic</span></h3>
+        <p><span class="ko">문제를 풀다 막히면 해설에서 바로 해당 주제의 War Room을 열어 규칙, 표, 주별 차이점과 함정을 확인합니다.</span>
+           <span class="en">Stuck on a question? Open that topic's War Room right from the explanation — the rule, the tables, the state differences and the traps.</span></p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+        <h3><span class="ko">약점에 집중하는 학습</span><span class="en">Focus on Weak Topics</span></h3>
+        <p><span class="ko">정답률이 낮은 토픽을 한눈에 확인하고, 원할 때 언제든지 취약 토픽만 골라 집중 학습할 수 있습니다.</span>
+           <span class="en">See your low-accuracy topics at a glance, and drill down on any weak topic whenever you choose.</span></p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+        <h3><span class="ko">토픽별 정답률 통계</span><span class="en">Performance Stats</span></h3>
+        <p><span class="ko">영역·토픽별 정답률과 학습 추이를 한눈에 확인하고, 약한 부분을 바로 파악합니다.</span>
+           <span class="en">Track accuracy by exam area and topic, and see exactly where your weak spots are.</span></p>
+      </div>
+
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 1-1h13l-2 5 2 5H6"/></svg></div>
+        <h3><span class="ko">플래그 &amp; 복습</span><span class="en">Flag &amp; Review</span></h3>
+        <p><span class="ko">다시 확인할 문제를 표시하고, 학습 과정에서 나만의 복습 리스트를 만듭니다.</span>
+           <span class="en">Mark questions to revisit — build a personal review list as you study.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOUNDER MESSAGE (moved above Smart Study Mode, boss 2026-10-26) ═══ -->
+<section class="killer-section founder-section" id="founder">
+  <div class="wrap founder-grid">
+    <div class="founder-photo">
+      <img src="/re/img/founder-victoria.webp?v=fc57aa0046" width="800" height="1000" alt="Victoria Park, Co-Founder of PracExam" loading="lazy">
+    </div>
+    <div class="founder-text">
+      <span class="killer-eyebrow"><span class="ko">공동 창업자 인사말</span><span class="en">FOUNDER'S MESSAGE</span></span>
+      <h2><span class="ko">처음 시작하시는 수험생 여러분께</span><span class="en">To our first-time test takers</span></h2>
+      <div class="founder-body">
+        <div class="ko">
+          <p>처음 시작하시는 수험생 여러분, PracExam | Real Estate에 오신 것을 환영합니다.</p>
+          <p>저 역시 경험이나 관련 지식 없이 시작해 낯선 용어와 방대한 분량에 막막함을 느꼈기에, 여러분이 느끼는 그 두려움을 누구보다 잘 알고 있습니다. 자격증 취득이라는 목표를 위해 깊은 이론과 강의에만 치중하기보다, 시험 출제 범위를 분석한 130개 이상의 핵심 토픽과 5,000개 이상의 실전 문제로 구성된 효율적인 합격 방식을 준비했습니다.</p>
+          <p>처음엔 틀리는 것을 두려워하지 마시고 문제를 꾸준히 풀며 상세한 해설을 꼼꼼히 읽어 나가세요. 이러한 과정을 반복하다 보면 머지않아 시험장에서 편안하게 정답을 고르는 자신을 발견하게 될 것입니다. 무경험 초보 수험생 여러분의 값진 승리를 진심으로 응원합니다.</p>
+        </div>
+        <div class="en">
+          <p>Welcome to PracExam | Real Estate, first-time test takers!</p>
+          <p>Having started this journey without any prior experience or background knowledge, I know exactly how overwhelming the unfamiliar terms and vast amount of material can feel. I understand your fears firsthand. Instead of getting bogged down in dense theories and endless lectures, we’ve created a highly efficient path to passing your exam. Our system features over 130 core topics based on real exam scopes, backed by more than 5,000 practical test questions.</p>
+          <p>Don't be afraid of making mistakes in the beginning. Keep practicing the questions and carefully read through the detailed explanations. As you repeat this process, you will soon find yourself sitting in the exam room, comfortably choosing the right answers. I am sincerely rooting for your well-earned success!</p>
+        </div>
+      </div>
+      <div class="founder-sign">
+        <div class="founder-name"><span class="ko">PracExam Co-Founder, Victoria Park 드림</span><span class="en">Best regards, Victoria Park, Co-Founder of PracExam</span></div>
+        <div class="founder-dre">California DRE #02228437</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SMART STUDY MODE (TPIQ) + WAR ROOM — 좌우 반반 (2026-08-15) ═══
+     이전에는 TPIQ 하나가 이 섹션을 통째로 썼다(세로 1,000px 넘음). 절반을 War Room 에 내주고
+     TPIQ 는 좁은 폭용 도표 + 한 줄 요약 3개로 줄였다. 오른쪽 War Room 은 캡처 사진이 아니라
+     app.html 의 시트 스타일과 라이브 War Room C1004(무료 공개 주제) 본문을 그대로 옮긴 것. -->
+<section class="tpiq-section">
+  <div class="wrap">
+    <div class="duo-grid">
+
+    <!-- ─── 왼쪽 · TPIQ ─────────────────────────────────────
+         🔴 글을 다시 붙이지 말 것 (2026-08-15 사용자 지시) — 도표 밑 «예시» 설명과
+         01·02·03 요약 3개를 뺐다. "글자 내용이 너무 많아서 정신이 없다"는 지적이었고,
+         요지(중요한 주제 먼저 + 세션을 골고루)는 위 한 문장이면 충분하다. -->
+    <div class="duo-card">
+      <span class="eyebrow"><span class="ko">스마트 학습 모드</span><span class="en">Smart Study Mode</span></span>
+      <h3>
+        <span class="ko">가장 많이 출제되는 주제*를 우선 배치하고, 매 세션을 균형 있게 유지합니다.</span>
+        <span class="en">The most-tested topics* first — every session kept balanced</span>
+      </h3>
+      <div class="tpiq-pill">
+        <svg viewBox="0 0 24 24"><path d="M12 3l1.6 3.9L17.5 8l-3.9 1.6L12 13l-1.6-3.4L6.5 8l3.9-1.1L12 3z"/><path d="M5 15l.9 2.1L8 18l-2.1.9L5 21l-.9-2.1L2 18l2.1-.9L5 15z"/></svg>
+        <strong>TPIQ</strong>
+        <span style="color:var(--text-muted);">= Tier-Priority Interleaved Queue</span>
+      </div>
+
+      <!-- 도표 — 랜딩 원본(760×420)에서 출발해 사용자 지시대로 다듬었다 (2026-08-15).
+           🔴 임의로 다시 배치하지 말 것 — 가로를 520 으로 옮겨 그렸다가 구성이 무너져 되돌린 적이 있다.
+           원본에서 고친 것:
+             ① 제목 두 줄(EXAMPLE · PART 1 · INDIVIDUALS / 개인세 시험 준비 세션) 삭제
+             ② 도표 안 한글 전부 삭제(주제·출제 빈도·주제 국문 이름·자주/종종/가끔/드물게·16문제 2라운드)
+                → 덕분에 영문 모드에서 한글이 새던 문제도 함께 없어졌다. 한글을 다시 넣지 말 것.
+             ③ 열 제목 밑 가로줄, FREQUENCY 칼럼을 왼쪽으로 71 이동(점 세 개 가운데 = 화살표 x=380)
+             ④ 글자와 동그라미를 함께 키움(이름 13→15.5 · 점 r9→11 · 딱지 h22→26),
+                오른쪽 빈 여백만큼 가로를 760→700 으로 줄여 화면에서 더 크게 보이게 했다.
+             ⑤ 세로를 372→600 으로 늘려 왼쪽 칸의 위아래 빈 공간을 채웠다(줄 간격 52→96).
+                동그라미·딱지도 같은 비율로 키웠다(점 r11→14 · 딱지 h26→32). -->
+      <div class="tpiq-mini">
+        <svg viewBox="0 0 700 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TPIQ algorithm diagram">
+          <text x="20"  y="28" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#6C7A89" letter-spacing="1">TOPIC</text>
+          <text x="219" y="28" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#6C7A89" letter-spacing="1">FREQUENCY</text>
+          <text x="595" y="28" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#6C7A89" letter-spacing="1">PER ROUND</text>
+          <line x1="20" y1="44" x2="680" y2="44" stroke="rgba(16,48,76,.16)" stroke-width="1"/>
+
+          <!-- T1: Income & Deductions -->
+          <g transform="translate(0, 66)">
+            <text x="20" y="21" font-family="Inter, sans-serif" font-size="15.5" font-weight="600" fill="#16283A">Contracts &amp; Agency</text>
+            <rect x="219" y="0" width="108" height="32" rx="16" fill="rgba(79,124,172,.15)" stroke="#4F7CAC" stroke-width="1"/>
+            <text x="273" y="21" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#4F7CAC">Frequent</text>
+            <g fill="#4F7CAC">
+              <circle cx="350" cy="16" r="14"/>
+              <circle cx="380" cy="16" r="14"/>
+              <circle cx="410" cy="16" r="14"/>
+            </g>
+            <text x="605" y="22" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#16283A">×3</text>
+          </g>
+
+          <!-- T2: Credits & Filing Basics -->
+          <g transform="translate(0, 162)">
+            <text x="20" y="21" font-family="Inter, sans-serif" font-size="15.5" font-weight="600" fill="#16283A">Property Ownership</text>
+            <rect x="219" y="0" width="108" height="32" rx="16" fill="rgba(47,95,143,.10)" stroke="#2F5F8F" stroke-width="1"/>
+            <text x="273" y="21" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#2F5F8F">Regular</text>
+            <g fill="#2F5F8F">
+              <circle cx="350" cy="16" r="14"/>
+              <circle cx="380" cy="16" r="14"/>
+            </g>
+            <text x="605" y="22" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#16283A">×2</text>
+          </g>
+
+          <!-- T3: Retirement & IRA -->
+          <g transform="translate(0, 258)">
+            <text x="20" y="21" font-family="Inter, sans-serif" font-size="15.5" font-weight="600" fill="#16283A">Finance &amp; Valuation</text>
+            <rect x="219" y="0" width="108" height="32" rx="16" fill="rgba(198,161,91,.12)" stroke="#C6A15B" stroke-width="1"/>
+            <text x="273" y="21" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#a68a3d">Sometimes</text>
+            <g fill="#C6A15B">
+              <circle cx="350" cy="16" r="14"/>
+              <circle cx="380" cy="16" r="14"/>
+            </g>
+            <text x="605" y="22" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#16283A">×2</text>
+          </g>
+
+          <!-- T4: Special Situations -->
+          <g transform="translate(0, 354)">
+            <text x="20" y="21" font-family="Inter, sans-serif" font-size="15.5" font-weight="600" fill="#16283A">Real Estate Math</text>
+            <rect x="219" y="0" width="108" height="32" rx="16" fill="rgba(16,48,76,.06)" stroke="rgba(16,48,76,0.35)" stroke-width="1"/>
+            <text x="273" y="21" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#6C7A89">Rare</text>
+            <g fill="rgba(16,48,76,0.45)">
+              <circle cx="350" cy="16" r="14"/>
+            </g>
+            <text x="605" y="22" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#16283A">×1</text>
+          </g>
+
+          <!-- Arrow / TPIQ label -->
+          <!-- 굵은 블록 화살표 (2026-08-15 사용자 지시: 가는 선 대신 넓은 모양으로).
+               화살표 좌표는 x=380 기준으로 그려 두고, 그룹을 -30 밀어 **첫 번째 동그라미(cx=350)**
+               와 축을 맞췄다. 옆 글자(TPIQ INTERLEAVE)도 함께 따라간다. -->
+          <g transform="translate(-30, 418)">
+            <polygon points="366,0 394,0 394,18 412,18 380,48 348,18 366,18"
+                     fill="rgba(79,124,172,.30)" stroke="#4F7CAC" stroke-width="1.5" stroke-linejoin="round"/>
+            <text x="428" y="32" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#4F7CAC" letter-spacing="1.2">TPIQ INTERLEAVE</text>
+          </g>
+
+          <!-- Interleaved session queue -->
+          <g transform="translate(0, 505)">
+            <text x="20" y="20" font-family="Inter, sans-serif" font-size="14.5" font-weight="700" fill="#16283A" letter-spacing=".5">YOUR SESSION</text>
+            <text x="20" y="42" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#6C7A89">16 questions · 2 rounds</text>
+
+            <g transform="translate(180, 6)">
+              <circle cx="0"   cy="26" r="14" fill="#4F7CAC"/>
+              <circle cx="30"  cy="26" r="14" fill="#4F7CAC"/>
+              <circle cx="60"  cy="26" r="14" fill="#4F7CAC"/>
+              <circle cx="90"  cy="26" r="14" fill="#2F5F8F"/>
+              <circle cx="120" cy="26" r="14" fill="#2F5F8F"/>
+              <circle cx="150" cy="26" r="14" fill="#C6A15B"/>
+              <circle cx="180" cy="26" r="14" fill="#C6A15B"/>
+              <circle cx="210" cy="26" r="14" fill="rgba(16,48,76,0.45)"/>
+              <line x1="235" y1="8" x2="235" y2="44" stroke="rgba(16,48,76,.25)" stroke-width="1.5" stroke-dasharray="2,3"/>
+              <circle cx="260" cy="26" r="14" fill="#4F7CAC"/>
+              <circle cx="290" cy="26" r="14" fill="#4F7CAC"/>
+              <circle cx="320" cy="26" r="14" fill="#4F7CAC"/>
+              <circle cx="350" cy="26" r="14" fill="#2F5F8F"/>
+              <circle cx="380" cy="26" r="14" fill="#2F5F8F"/>
+              <circle cx="410" cy="26" r="14" fill="#C6A15B"/>
+              <circle cx="440" cy="26" r="14" fill="#C6A15B"/>
+              <circle cx="470" cy="26" r="14" fill="rgba(16,48,76,0.45)"/>
+
+              <text x="105" y="66" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#6C7A89">ROUND 1</text>
+              <text x="365" y="66" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#6C7A89">ROUND 2</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="lpwr-cap tpiq-note"><span class="ko">* 출제 빈도는 PracExam 자체 분석 기준입니다.</span><span class="en">* Topic frequency is based on PracExam's own analysis.</span></div>
+    </div><!-- /왼쪽 카드 -->
+
+    <!-- ─── 오른쪽 · War Room 미리보기 ─────────────────────────
+         ⚠️ 캡처 사진이 아니다. app.html 의 시트 스타일(.wr-body)과 라이브 War Room 본문
+         C1004 «신고의무와 신고기한» 본문을 그대로 옮겨 왔다. 이 토픽은 무료 공개
+         (war_room_topics.is_free = true)라 앞부분 노출에 문제가 없다.
+         유료 토픽 본문을 여기에 옮기지 말 것. -->
+    <div class="duo-card">
+      <span class="eyebrow">War Room</span>
+      <h3>
+        <span class="ko">학습 중 막히는 규칙이나 심화 학습이 필요하면 해설에서 바로 War Room으로 연결됩니다.</span>
+        <span class="en">Stuck on a question? Open that topic's War Room right from the explanation</span>
+      </h3>
+
+      <div class="lpwr-frame">
+        <div class="lpwr-bar"><i></i><i></i><i></i><span>pracexam.com/WarRoom</span></div>
+
+        <div class="lpwr-sheet">
+          <div class="lpwr-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            <span class="ko">대리 관계의 기초</span><span class="en">Agency Basics</span>
+          </div>
+          <div class="lpwr-body ko">
+            <h4>2. 권한 범위로 나눈 세 가지 대리인</h4>
+            <table>
+              <tr><th>종류</th><th>권한 범위</th></tr>
+              <tr><th>Special agent (특정 대리인)</th><td>한 가지 일·한 건의 거래. 일이 끝나면 권한도 끝 — 집 한 채를 팔기 위한 <strong>리스팅 브로커</strong></td></tr>
+              <tr><th>General agent (일반 대리인)</th><td>한 사업 안의 계속된 여러 거래 — <strong>부동산 관리인</strong>(임대·월세 수금·수리 업체 지급)</td></tr>
+              <tr><th>Universal agent (포괄 대리인)</th><td>본인이 맡길 수 있는 모든 일 — 제한 없는 <strong>포괄 위임장</strong>(general power of attorney)</td></tr>
+            </table>
+            <div class="tip">
+              <div class="tip-label">⚠️ 함정</div>
+              <p>같은 브로커라도 <strong>맡은 일</strong>에 따라 종류가 달라진다. 집 한 채 리스팅 = special, 40세대 건물 관리 = general. "브로커는 언제나 general agent" 같은 보기는 오답이다.</p>
+            </div>
+          </div>
+          <div class="lpwr-body en">
+            <h4>2. Three Kinds of Agent by Scope of Authority</h4>
+            <table>
+              <tr><th>Kind</th><th>Scope of authority</th></tr>
+              <tr><th>Special agent</th><td>One act or one transaction. Authority ends when the task ends — a <strong>listing broker</strong> hired to sell one house</td></tr>
+              <tr><th>General agent</th><td>A continuing series of transactions within one business — a <strong>property manager</strong> who leases units, collects rent, and pays repair vendors</td></tr>
+              <tr><th>Universal agent</th><td>Everything the principal can lawfully delegate — an unrestricted <strong>general power of attorney</strong></td></tr>
+            </table>
+            <div class="tip">
+              <div class="tip-label">Common Trap</div>
+              <p>The same broker can be a different kind of agent depending on <strong>the task</strong>. Listing one house = special. Managing a 40-unit building = general. An option saying "a broker is always a general agent" is wrong.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lpwr-cap">
+        <span class="ko">위 화면은 실제 War Room 주제의 일부분입니다.</span>
+        <span class="en">Above is the opening section of an actual War Room topic.</span>
+      </div>
+    </div><!-- /오른쪽 카드 -->
+
+    </div><!-- /.duo-grid --><div class="duo-more"><button type="button" class="duo-more-btn" aria-expanded="false" onclick="var s=this.closest('.tpiq-section'),o=s.classList.toggle('duo-open');this.setAttribute('aria-expanded',o?'true':'false');if(!o)s.scrollIntoView({behavior:'smooth',block:'start'});"><span class="m-more"><span class="ko">펼쳐서 더 보기 ▾</span><span class="en">Show more ▾</span></span><span class="m-less"><span class="ko">접기 ▴</span><span class="en">Show less ▴</span></span></button></div>
+  </div>
+</section>
+
+<!-- ═══ SAMPLE QUESTIONS ═══ -->
+<section id="samples" class="samples">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow"><span class="ko">미리 풀어보기</span><span class="en">TRY IT OUT</span></span>
+      <h2><span class="ko">실전 문제를 직접 경험해 보세요</span><span class="en">Try real license exam-style questions</span></h2>
+      <p><span class="ko">National 한 문제, California 한 문제, Texas 한 문제입니다. 보기를 선택하시면 정답, 해설, Exam Tip을 확인할 수 있습니다.</span>
+         <span class="en">One national, one California and one Texas question. Click an option to see the correct answer, explanation, and exam tip.</span></p>
+    </div>
+
+    <style>
+    /* 2026-10-30: only the first sample question shows until «See 2 more questions» */
+    #sample-questions-mount:not(.sq-open) .sample-card:not([data-qindex="0"]){display:none;}
+    </style>
+    <div id="sample-questions-mount"></div>
+    <div style="text-align:center;margin-top:20px;">
+      <button type="button" class="btn btn-ghost btn-lg" id="samples-toggle" aria-expanded="false" aria-controls="sample-questions-mount">
+        <span class="ko" data-open="접기 ▴" data-closed="나머지 문제 더 보기 ▾">나머지 문제 더 보기 ▾</span><span class="en" data-open="Show fewer ▴" data-closed="See 2 more questions ▾">See 2 more questions ▾</span>
+      </button>
+    </div>
+    <div class="sample-cta">
+      <h3><span class="ko">문제가 마음에 드셨나요?</span><span class="en">Like these questions?</span></h3>
+      <p><span class="ko">지금 가입하고 30일 동안 매일 10문제를 무료로 풀어 보세요. 카드 등록은 필요 없습니다.</span><span class="en">Sign up and practice 10 free questions a day for 30 days. No credit card needed.</span></p>
+      <a class="btn btn-primary btn-lg" href="#" onclick="var b=document.getElementById('re-start');if(b)b.click();return false;"><span class="ko">무료로 시작하기</span><span class="en">Start Free</span></a>
+    </div>
+    <script>
+    (function(){
+      var btn = document.getElementById('samples-toggle'), box = document.getElementById('sample-questions-mount');
+      if(!btn || !box) return;
+      btn.addEventListener('click', function(){
+        var open = !box.classList.contains('sq-open');
+        box.classList.toggle('sq-open', open);
+        btn.setAttribute('aria-expanded', String(open));
+        btn.querySelectorAll('span[data-open]').forEach(function(s){ s.textContent = s.getAttribute(open ? 'data-open' : 'data-closed'); });
+      });
+    })();
+    </script>
+
+  </div>
+</section>
+
+<!-- ═══ FEATURED SHORT (RE · 2026-10-29) — right after the founder message (boss). Latest free RE short, same band as
+     the EA landing. Data and player = /videos.js with the RE table. 0 videos or a failure hides the band. ═══ -->
+<section class="fs-section" id="fs-section" aria-labelledby="fs-title">
+  <div class="wrap fs-grid">
+    <div class="fs-media">
+      <div class="vx-frame vx-skel" id="fs-frame"></div>
+    </div>
+    <div class="fs-text">
+      <span class="eyebrow"><span class="ko">최신 동영상</span><span class="en">Latest video</span></span>
+      <h2 id="fs-title" class="vx-skel fs-skel-line" style="height:34px;width:min(100%,420px);"></h2>
+      <div id="fs-pill-slot"></div>
+      <p class="fs-desc" id="fs-desc"></p>
+      <div class="fs-actions">
+        <a href="/re/videos" class="btn btn-primary btn-lg" id="fs-more">
+          <span class="ko">영상 더 보기 →</span><span class="en">More videos →</span>
+        </a>
+      </div>
+      <a class="fs-yt" id="fs-yt" href="https://www.youtube.com/@PracExam-RE" target="_blank" rel="noopener" hidden>
+        <span class="ko">YouTube에서 보기</span><span class="en">Watch on YouTube</span>
+      </a>
+    </div>
+  </div>
+  <noscript><style>.fs-section{display:none;}</style></noscript>
+</section>
+
+
+<!-- ═══ PRICING ═══ -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow"><span class="ko">요금제</span><span class="en">PRICING</span></span>
+      <h2><span class="ko">30일 무료 체험</span><span class="en">30-Day Free Trial</span></h2>
+      <p><span class="ko">지금 가입하고 30일 동안 매일 10문제를 무료로 풀어 보세요.</span>
+         <span class="en">Sign up now and practice 10 free questions a day for 30 days.</span></p>
+    </div>
+
+    <div class="price-grid">
+      <div class="price-card featured" data-tag="Now">
+        <div class="price-name"><span class="ko">무료</span><span class="en">Free</span></div>
+        <div class="price-amount">$0 <span><span class="ko">/ 30일</span><span class="en">/ 30 days</span></span></div>
+        <a class="btn btn-primary" style="width:100%; margin-bottom:18px;" href="/re/app?signup=1" onclick="startFree();return false;">
+          <span class="ko">무료로 시작하기</span><span class="en">Start Free</span>
+        </a>
+        <p class="price-desc"><span class="ko">매일 꾸준히 부동산 시험을 준비하는 플랜</span>
+          <span class="en">Perfect for getting started with daily license exam practice.</span></p>
+        <ul class="price-list">
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">30일 무료 체험</span><span class="en">30-day free trial</span></span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">National·주 문제에서 매일 10문제 무료 제공</span><span class="en">10 free questions daily across national and state</span></span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">한·영 자세한 해설 &amp; 시험 공부 팁</span><span class="en">Detailed explanations &amp; exam tips</span></span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">플래그 &amp; 복습 모드</span><span class="en">Flag &amp; review</span></span></li>
+        </ul>
+      </div>
+
+      <div class="price-card pro monthly">
+        <div class="price-name"><span class="ko">Pro 월간</span><span class="en">Pro Monthly</span></div>
+        <div class="price-amount">$29 <span><span class="ko">/ 월</span><span class="en">/ month</span></span></div>
+        <a class="btn btn-primary" style="width:100%; margin-bottom:18px;" href="/re/app?signup=1" onclick="startSubscribe('m');return false;">
+          <span class="ko">지금 구독하기</span><span class="en">Subscribe Now</span>
+        </a>
+        <p class="price-desc"><span class="ko">합격에 필요한 모든 기능을 담은 프리미엄 학습 플랜</span>
+          <span class="en">For serious license candidates preparing for exam day.</span></p>
+        <ul class="price-list">
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">모든 학습 모드 및 War Room 무제한 이용</span><span class="en">Unlimited access to all study modes & War Room</span></span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">주 실전 문제 5,000+ · 주 시험 형식 모의고사</span><span class="en">5,000+ questions for your state · state-format mock exams</span></span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">상세한 학습 성과 분석</span><span class="en">Adaptive practice &amp; performance stats</span></span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">취약 영역 분석 및 집중 복습</span><span class="en">Weak-area analysis & targeted review</span></span></li>
+        </ul>
+        <p style="font-size:11.5px; color:var(--text-muted); line-height:1.7; margin-top:auto; padding-top:14px; text-align:center;">
+          <span class="ko">매월 자동결제 · 언제든 해지 · 14일 환불 보장</span>
+          <span class="en">Auto-renews monthly · Cancel anytime · 14-day refund</span><br>
+          <a href="/terms.html" style="color:var(--text-muted);text-decoration:underline;"><span class="ko">이용약관</span><span class="en">Terms</span></a> ·
+          <a href="/refund.html" style="color:var(--text-muted);text-decoration:underline;"><span class="ko">환불정책</span><span class="en">Refunds</span></a> ·
+          <a href="/privacy.html" style="color:var(--text-muted);text-decoration:underline;"><span class="ko">개인정보</span><span class="en">Privacy</span></a>
+        </p>
+      </div>
+
+      <div class="price-card pro">
+        <span class="price-badge"><span class="ko">가장 알뜰</span><span class="en">Best Value</span></span>
+        <div class="price-name"><span class="ko">Pro 3개월</span><span class="en">Pro 3-Month</span></div>
+        <div class="price-amount">$70 <span><span class="ko">/ 3개월</span><span class="en">/ 3 months</span></span></div>
+        <a class="btn btn-primary" style="width:100%; margin-bottom:18px;" href="/re/app?signup=1" onclick="startSubscribe('q');return false;">
+          <span class="ko">지금 구독하기</span><span class="en">Subscribe Now</span>
+        </a>
+        <p class="price-desc"><span class="ko">합격에 필요한 모든 기능을 담은 프리미엄 학습 플랜</span>
+          <span class="en">For serious license candidates preparing for exam day.</span></p>
+        <ul class="price-list">
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">월간과 같은 기능 · 3개월마다 결제</span><span class="en">Same features as Monthly · billed every 3 months</span></span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">모든 학습 모드 및 War Room 무제한 이용</span><span class="en">Unlimited access to all study modes & War Room</span></span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">주 실전 문제 5,000+ · 주 시험 형식 모의고사</span><span class="en">5,000+ questions for your state · state-format mock exams</span></span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">상세한 학습 성과 분석</span><span class="en">Adaptive practice &amp; performance stats</span></span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><span class="ko">취약 영역 분석 및 집중 복습</span><span class="en">Weak-area analysis & targeted review</span></span></li>
+        </ul>
+        <p style="font-size:11.5px; color:var(--text-muted); line-height:1.7; margin-top:auto; padding-top:14px; text-align:center;">
+          <span class="ko">3개월마다 자동결제 · 언제든 해지 · 14일 환불 보장</span>
+          <span class="en">Auto-renews every 3 months · Cancel anytime · 14-day refund</span><br>
+          <a href="/terms.html" style="color:var(--text-muted);text-decoration:underline;"><span class="ko">이용약관</span><span class="en">Terms</span></a> ·
+          <a href="/refund.html" style="color:var(--text-muted);text-decoration:underline;"><span class="ko">환불정책</span><span class="en">Refunds</span></a> ·
+          <a href="/privacy.html" style="color:var(--text-muted);text-decoration:underline;"><span class="ko">개인정보</span><span class="en">Privacy</span></a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section class="cta">
+  <div class="wrap">
+    <h2>
+      <span class="ko">Ready to Master the Real Estate License Exam?</span>
+      <span class="en">Ready to Master the Real Estate License Exam?</span>
+    </h2>
+    <p><span class="ko">무료로 가입하고 오늘 바로 해당 주의 문제로 시작하세요.</span>
+       <span class="en">Sign up free and start with your state's questions today.</span></p>
+    <div class="cta-actions">
+      <a class="btn btn-primary btn-lg" href="/re/app?signup=1" onclick="startFree();return false;">
+        <span class="ko">무료로 시작하기</span><span class="en">Start Free</span>
+      </a>
+      <a href="/re/app" class="btn btn-ghost btn-lg ">
+        <span class="ko">이미 계정이 있으신가요? 로그인</span><span class="en">Already have an account? Log In</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ABOUT (사업자 정보 고지 — 광고 심사용, 강조 최소화) ═══ -->
+<!-- ═══ FAQ (visible, KO/EN) — 2026-11-05: 한국어 검색어(미국 부동산 · 라이센스 · 에이전트 · 중개사)가 «본문»에 나오게 한다 ═══ -->
+<section id="faq" style="padding:36px 0;">
+  <div class="wrap" style="max-width:840px;">
+    <h2 style="font-size:22px; margin:0 0 14px;"><span class="ko">미국 부동산 라이센스, Real Estate License 시험 자주 묻는 질문</span><span class="en">Real estate license exam FAQ</span></h2>
+    <details style="border-top:1px solid var(--border-clr); padding:12px 0;">
+      <summary style="cursor:pointer; font-weight:700;"><span class="ko">미국 부동산 라이센스, Real Estate License 시험이란 무엇인가요?</span><span class="en">What is the real estate license exam?</span></summary>
+      <p style="margin:8px 0 0; line-height:1.7; color:var(--text-muted);"><span class="ko">미국에서 부동산 거래를 중개하려면 주 정부가 발급하는 라이센스가 필요합니다. 라이센스를 받으려면 시험에 합격해야 하고, 시험은 모든 주에 공통인 National 부분과 각 주의 법을 다루는 State 부분으로 나뉘는 경우가 많습니다.</span><span class="en">To help clients buy or sell property in the U.S. you need a license from the state. You must pass the exam, which in many states has a National portion and a State portion.</span></p>
+      <p style="margin:6px 0 0;"><a href="/re/exam-tips/#what" style="color:var(--navy); font-weight:600; text-decoration:underline; text-underline-offset:3px;"><span class="ko">더 알아보기 →</span><span class="en">Learn more →</span></a></p>
+    </details>
+    <details style="border-top:1px solid var(--border-clr); padding:12px 0;">
+      <summary style="cursor:pointer; font-weight:700;"><span class="ko">주마다 시험이 다른가요?</span><span class="en">Is the exam different in each state?</span></summary>
+      <p style="margin:8px 0 0; line-height:1.7; color:var(--text-muted);"><span class="ko">네. 라이센스 요건과 시험 형식은 주마다 다릅니다. PracExam이 지원하는 주와 주별 요건은 시험 안내 페이지에서 확인하실 수 있습니다.</span><span class="en">Yes. License requirements and exam format vary by state. See the Exam Guide for the states PracExam supports and each state's requirements.</span></p>
+      <p style="margin:6px 0 0;"><a href="/re/exam-tips/#compare" style="color:var(--navy); font-weight:600; text-decoration:underline; text-underline-offset:3px;"><span class="ko">더 알아보기 →</span><span class="en">Learn more →</span></a></p>
+    </details>
+    <details style="border-top:1px solid var(--border-clr); padding:12px 0;">
+      <summary style="cursor:pointer; font-weight:700;"><span class="ko">부동산 에이전트, Real Estate Agent와 브로커, Broker는 어떻게 다른가요?</span><span class="en">What is the difference between an agent and a broker?</span></summary>
+      <p style="margin:8px 0 0; line-height:1.7; color:var(--text-muted);"><span class="ko">일반적으로 에이전트는 브로커 밑에서 일하고, 브로커 라이센스는 독립적으로 중개업을 운영할 수 있는 상위 라이센스입니다. 세부 요건은 주마다 다릅니다.</span><span class="en">In general an agent works under a broker, while a broker license lets you run a brokerage on your own. Details vary by state.</span></p>
+      <p style="margin:6px 0 0;"><a href="/re/exam-tips/#what" style="color:var(--navy); font-weight:600; text-decoration:underline; text-underline-offset:3px;"><span class="ko">더 알아보기 →</span><span class="en">Learn more →</span></a></p>
+    </details>
+    <details style="border-top:1px solid var(--border-clr); border-bottom:1px solid var(--border-clr); padding:12px 0;">
+      <summary style="cursor:pointer; font-weight:700;"><span class="ko">한국어 해설로 공부할 수 있나요?</span><span class="en">Does every question come with an explanation?</span></summary>
+      <p style="margin:8px 0 0; line-height:1.7; color:var(--text-muted);"><span class="ko">네. PracExam의 모든 문제에 한국어와 영어 해설이 함께 있고, War Room의 이론 공부도 한글과 영어로 할 수 있어서 이해에 큰 도움이 됩니다. 한국어 해설로 쉽게 이해하고 영어 용어도 함께 익히실 수 있습니다.</span><span class="en">Yes. Every question has a detailed explanation, and the War Room lets you study the real estate law and theory behind each topic in depth.</span></p>
+      <p style="margin:6px 0 0;"><a href="/re/exam-tips/#tips" style="color:var(--navy); font-weight:600; text-decoration:underline; text-underline-offset:3px;"><span class="ko">더 알아보기 →</span><span class="en">Learn more →</span></a></p>
+    </details>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="about-strip">
+      <h2><span class="ko">PracExam 소개</span><span class="en">About PracExam</span></h2>
+      <p>
+        <!-- 🔴 이 국문은 사장님이 «직접 써 주신» 문장이다(2026-08-31 채팅).
+             모델 검수로 되돌리지 말 것. 「PracExam이 무슨 뜻인가」를 한국 방문자에게
+             알려 주려고 앞의 두 문장을 더하셨다 —
+             *"영어권에서는 친숙하겠지만 한국에서는 익숙치 않은 말인데"* -->
+        <span class="ko">영어권에서 중요한 시험을 앞두고 실전 감각을 익히기 위해 치르는 연습문제, 모의고사를 ‘Practice Exam’, 줄여서 ‘PracExam’이라고 부릅니다. 이 이름 그대로 PracExam은 미국 부동산 중개인(Real Estate) 자격시험을 준비하는 여러분이 실전 스타일의 문제를 연습하고 자신 있게 합격할 수 있도록 돕는 온라인 시험 준비 플랫폼입니다.</span>
+        <span class="en">PracExam is an online exam-preparation platform for U.S. licensing exams: the IRS Enrolled Agent exam and the real estate license exam.</span>
+      </p>
+
+      <dl class="about-facts">
+        <div>
+          <dt><span class="ko">운영 법인</span><span class="en">Legal entity</span></dt>
+          <dd>dxd investment group LLC</dd>
+        </div>
+        <div>
+          <dt><span class="ko">사업자명 (DBA / FBN)</span><span class="en">DBA / FBN</span></dt>
+          <dd>PracExam</dd>
+        </div>
+        <div>
+          <dt><span class="ko">등록지</span><span class="en">Registered</span></dt>
+          <dd>San Diego County, California, USA</dd>
+        </div>
+        <div>
+          <dt><span class="ko">사업장 주소</span><span class="en">Business address</span></dt>
+          <dd>1401 Air Wing Rd, San Diego, CA 92154, USA</dd>
+        </div>
+        <div>
+          <dt><span class="ko">문의</span><span class="en">Contact</span></dt>
+          <dd><a href="mailto:hello@pracexam.com">hello@pracexam.com</a></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>© 2026 PracExam. <span class="ko">All rights reserved.</span><span class="en">All rights reserved.</span></span>
+    <div class="footer-meta">
+      <div class="footer-links">
+        <a href="#about"><span class="ko">회사 소개</span><span class="en">About</span></a>
+        <a href="mailto:hello@pracexam.com">Contact</a>
+        <a href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a>
+        <a href="/privacy.html"><span class="ko">개인정보처리방침</span><span class="en">Privacy</span></a>
+        <a href="/refund.html"><span class="ko">환불정책</span><span class="en">Refunds</span></a>
+      </div>
+      <div class="footer-social">
+        <a class="social-link" href="mailto:hello@pracexam.com" title="hello@pracexam.com" aria-label="Email PracExam — hello@pracexam.com">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22 6 12 13 2 6"/></svg>
+        </a>
+        <a class="social-link" href="https://www.facebook.com/PracExam.RE" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="PracExam Real Estate on Facebook">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </a>
+        <a class="social-link" href="https://www.instagram.com/pracexam.re/" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="PracExam Real Estate on Instagram">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        </a>
+        <!-- 2026-11-27 boss: Korean RE videos moved to their own channel; the icon follows the page language. -->
+        <a class="social-link ko" href="https://www.youtube.com/@PracExam-RE-KO" target="_blank" rel="noopener noreferrer" title="YouTube (한국어)" aria-label="PracExam 미국 부동산 라이센스 YouTube">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.5 7.2a2.5 2.5 0 0 0-1.7-1.8C19.3 5 12 5 12 5s-7.3 0-8.8.4A2.5 2.5 0 0 0 1.5 7.2C1.1 8.7 1.1 12 1.1 12s0 3.3.4 4.8a2.5 2.5 0 0 0 1.7 1.8C4.7 19 12 19 12 19s7.3 0 8.8-.4a2.5 2.5 0 0 0 1.7-1.8c.4-1.5.4-4.8.4-4.8s0-3.3-.4-4.8z"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+        </a>
+        <a class="social-link en" href="https://www.youtube.com/@PracExam-RE" target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="PracExam on YouTube">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.5 7.2a2.5 2.5 0 0 0-1.7-1.8C19.3 5 12 5 12 5s-7.3 0-8.8.4A2.5 2.5 0 0 0 1.5 7.2C1.1 8.7 1.1 12 1.1 12s0 3.3.4 4.8a2.5 2.5 0 0 0 1.7 1.8C4.7 19 12 19 12 19s7.3 0 8.8-.4a2.5 2.5 0 0 0 1.7-1.8c.4-1.5.4-4.8.4-4.8s0-3.3-.4-4.8z"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+        </a>
+        <!-- 향후 LinkedIn 자리 — 공간만 확보. 추가할 때 아래 span 을 social-link <a> 로 교체 -->
+        <span class="social-slot" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal modal-wrap">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+    </button>
+    <div id="modal-warroom" style="display:block;">
+      <!-- 번개와 제목을 «한 줄»로 (2026-08-13 사용자 지적 — 아이콘이 따로 놀아 두 줄로 보였다).
+           flex 로 나란히 두고, 좁은 창에서도 한 줄을 지키도록 글자 크기를 clamp 로 줄인다.
+           ⚠️ h3 기본값(세리프 20px)을 여기서 덮는다 — 그 크기로는 한 줄에 안 들어간다. -->
+      <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--terracotta-deep)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        <h3 style="margin:0; font-family:var(--font-sans); font-size:clamp(13px,4vw,17px); font-weight:700; letter-spacing:-.01em; white-space:nowrap; color:var(--navy);"><span class="ko">War Room은 로그인 후 열립니다</span><span class="en">War Room opens after you log in</span></h3>
+      </div>
+      <div style="background:var(--terracotta-tint); border:1px solid var(--terracotta-border); border-radius:10px; padding:12px 14px; margin:14px 0 0; text-align:center;">
+        <div style="font-size:11px; font-weight:700; letter-spacing:.08em; color:var(--terracotta-deep); text-transform:uppercase; margin-bottom:4px;">
+          <span class="ko">이 문제의 주제</span><span class="en">This question's topic</span>
+        </div>
+        <div style="font-size:14.5px; font-weight:700; color:var(--navy);">
+          <span class="ko" id="wr-topic-ko"></span><span class="en" id="wr-topic-en"></span>
+        </div>
+      </div>
+      <p style="font-size:13.5px; line-height:1.75; color:var(--text-mid); margin:14px 0 0;">
+        <!-- ⚠️ '30일 무료 체험으로 바로 보실 수 있습니다' 를 넣지 말 것 (2026-08-13 사용자 지적).
+             체험으로 열리는 것은 무료 공개 토픽뿐이라 «다 볼 수 있다»고 약속하면 과장이 된다. -->
+        <span class="ko">이 주제의 규칙·표·주별 차이와 함정을 한자리에 정리해 두었습니다.</span>
+        <span class="en">The rule behind this topic — code sections, forms, figures and the traps — is laid out in one place.</span>
+      </p>
+      <a class="btn btn-primary" href="/re/app?signup=1" onclick="startFree();return false;">
+        <span class="ko">무료로 시작하기</span><span class="en">Start Free</span>
+      </a>
+    </div>
+
+    <div id="modal-signup">
+      <h3><span class="ko su-free">무료로 시작하기</span><span class="en su-free">Start Free</span><span class="ko su-pay" style="display:none">Pro 구독하기</span><span class="en su-pay" style="display:none">Subscribe to Pro</span></h3>
+      <p class="sub">
+        <span class="ko su-free">계정을 만들고 무료로 시작하세요.</span>
+        <span class="en su-free">Create your account to get started.</span>
+        <span class="ko su-pay" style="display:none">계정을 만들면 바로 구독 결제로 이어집니다.</span>
+        <span class="en su-pay" style="display:none">Create your account, then go straight to checkout.</span>
+      </p>
+      <div id="su-subscribe-note" style="display:none; background:rgba(20,50,90,.05); border:1px solid var(--border-clr,#e5e7eb); border-radius:10px; padding:11px 13px; margin-bottom:14px; font-size:12.5px; line-height:1.6; color:var(--text-mid);">
+        <strong style="color:var(--navy);"><span class="ko">Pro 구독 · $29/월 또는 $70/3개월</span><span class="en">Pro subscription · $29/month or $70/3 months</span></strong><br>
+        <span class="ko">먼저 계정을 만들면 결제 화면으로 이어집니다. (이메일 인증 후 자동 연결)</span>
+        <span class="en">Create your account first — you'll be taken to checkout right after (via the email confirmation link).</span>
+      </div>
+      <label for="su-state"><span class="ko">시험 볼 주를 선택하세요</span><span class="en">Select your exam state</span></label>
+      <select id="su-state"></select>
+      <p class="su-consent-note" style="margin-top:6px;">
+        <span class="ko">이 계정은 해당 주에만 적용됩니다. 나중에 변경하시려면 hello@pracexam.com으로 이메일을 보내 주세요.</span>
+        <span class="en">Your account covers this state only. To change it later, email hello@pracexam.com.</span>
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label><span class="ko">이름</span><span class="en">First Name</span></label>
+          <input type="text" id="su-fname" autocomplete="given-name" placeholder="John">
+        </div>
+        <div>
+          <label><span class="ko">성</span><span class="en">Last Name</span></label>
+          <input type="text" id="su-lname" autocomplete="family-name" placeholder="Doe">
+        </div>
+      </div>
+      <label><span class="ko">이메일</span><span class="en">Email</span></label>
+      <input type="email" id="su-email" autocomplete="email" placeholder="you@example.com">
+      <label><span class="ko">비밀번호</span><span class="en">Password</span></label>
+      <div class="pw-wrap">
+        <input type="password" id="su-pw" autocomplete="new-password" placeholder="••••••••">
+        <button type="button" class="pw-toggle" id="su-pw-toggle" onclick="togglePw('su-pw','su-pw-toggle')">
+          <span class="ko">보기</span><span class="en">Show</span>
+        </button>
+      </div>
+      <!-- ═══ 유입 경로 (2026-08-07) — 선택 사항 ═══
+           보기와 첫 줄 문구는 언어에 따라 달라서 JS(_refBuild)가 채운다.
+           옵션 안에는 <span class="ko/en"> 을 쓸 수 없기 때문이다.
+           ⚠️ 첫 줄 문구는 화면이 좁으면 짧은 것으로 바뀐다 — 가입 창이 380px 보다
+              좁아지면 긴 문구가 잘리기 때문(360px 안드로이드에서 글자 자리 217px). -->
+      <select id="su-ref"></select>
+      <input type="text" id="su-ref-other" maxlength="60" style="display:none;">
+      <!-- ═══ 약관 동의 (2026-08-18) — 필수 ═══
+           가입 시 약관 동의가 있어야 한다는 의견을 받아 넣었다.
+           🔴 아래 마케팅(선택) 동의와 «절대 한 칸으로 묶지 말 것».
+           ⚠️ 링크를 누르면 라벨이 체크박스를 토글하므로 event.stopPropagation() 이 필요하다. -->
+      <label for="su-terms" class="su-agree">
+        <input type="checkbox" id="su-terms" onchange="_suTermsSync()">
+        <span>
+          <span class="ko"><a href="/terms.html" target="_blank" rel="noopener" onclick="event.stopPropagation()">이용약관</a>과 <a href="/privacy.html" target="_blank" rel="noopener" onclick="event.stopPropagation()">개인정보처리방침</a>에 동의합니다. <b>(필수)</b></span>
+          <span class="en">I agree to the <a href="/terms.html" target="_blank" rel="noopener" onclick="event.stopPropagation()">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener" onclick="event.stopPropagation()">Privacy Policy</a>. <b>(required)</b></span>
+        </span>
+      </label>
+
+      <!-- 마케팅 수신 (선택). 체크박스에는 한 줄만 두고, 발신 주체·해지 안내는 아래 회색 문단으로
+           내렸다 — 예전에는 이 문구가 전부 체크박스 안에 들어가 답답했다. -->
+      <label for="su-marketing" class="su-agree">
+        <input type="checkbox" id="su-marketing">
+        <span>
+          <span class="ko">학습 팁·할인 코드·시험 정보를 이메일로 받아볼게요. <b>(선택)</b> PracExam에서 발송합니다. 언제든지 수신을 거부할 수 있습니다.</span>
+          <span class="en">Send me study tips, discount codes, and exam updates by email. <b>(optional)</b> Sent by PracExam. You can unsubscribe at any time.</span>
+        </span>
+      </label>
+      <!-- 법인명(dxd investment group LLC)과 개인정보처리방침 링크는 여기에 넣지 않는다 (2026-08-18 사용자 지시).
+           · 법인·DBA 고지는 «푸터»가 한다 — 랜딩·앱 푸터 둘 다 이미 하고 있다.
+             법인명을 반드시 밝혀야 하는 곳은 마케팅 «메일 본문» 이지 가입 폼이 아니다.
+           · 개인정보처리방침 링크는 바로 두 줄 위 약관 체크박스에 이미 있다. -->
+      <p class="su-consent-note">
+        <span class="ko">PracExam은 시험 대비 연습 서비스이며 해당 주에서 요구하는 사전교육(Pre-License) 과정을 대체하지 않습니다. <a href="/re/exam-tips/#school" target="_blank" rel="noopener">자세히 보기</a></span>
+        <span class="en">PracExam is exam practice. It does not replace your state's required pre-license course. <a href="/re/exam-tips/#school" target="_blank" rel="noopener">Learn more</a></span>
+      </p>
+      <button class="btn btn-primary needs-agree" id="su-submit" onclick="doSignup()">
+        <span class="ko">계정 만들기</span><span class="en">Create Account</span>
+      </button>
+      <div class="modal-msg" id="su-msg"></div>
+      <div class="modal-switch">
+        <span class="ko">이미 계정이 있나요?</span><span class="en">Already have an account?</span>
+        <button onclick="switchModal('login')"><span class="ko">로그인</span><span class="en">Log In</span></button>
+      </div>
+    </div>
+
+    <!-- Known account in this browser (2026-10-30): no second sign-up -->
+    <div id="modal-known" style="display:none">
+      <h3 style="padding-right:36px;"><span class="ko">이미 PracExam 계정이 있습니다</span><span class="en">You already have a PracExam account</span></h3>
+      <p class="sub">
+        <span class="ko known-free"><b class="known-email"></b> 계정으로 이 브라우저에서 이미 로그인되어 있습니다. 새로 가입할 필요 없이 같은 계정에 부동산(Real Estate)을 추가하면 30일 무료 체험이 바로 시작됩니다.</span>
+        <span class="en known-free">This browser is already signed in as <b class="known-email"></b>. No new sign-up needed &mdash; add Real Estate to the same account and your 30-day free trial starts right away.</span>
+        <span class="ko known-pay" style="display:none"><b class="known-email"></b> 계정으로 이 브라우저에서 이미 로그인되어 있습니다. 새로 가입할 필요 없이 같은 계정에 부동산(Real Estate)을 추가하신 뒤 바로 결제하시면 됩니다.</span>
+        <span class="en known-pay" style="display:none">This browser is already signed in as <b class="known-email"></b>. No new sign-up needed &mdash; add Real Estate to the same account and complete your payment.</span>
+      </p>
+      <a class="btn btn-primary" id="known-go" href="/re/app?join=1" style="display:flex;width:100%;justify-content:center;box-sizing:border-box;"><span class="ko">부동산(Real Estate) 추가하기</span><span class="en">Add Real Estate</span></a>
+      <p style="text-align:center;margin:.9rem 0 0;font-size:13px;">
+        <a href="#" onclick="_knownOther();return false;" style="color:var(--text-mid);"><span class="ko">다른 이메일로 가입하기</span><span class="en">Sign up with a different email</span></a>
+      </p>
+    </div>
+    <div id="modal-confirm" style="display:none;">
+      <div style="text-align:center;">
+        <div style="font-size:38px; line-height:1; margin-bottom:8px;">✉️</div>
+        <!-- 세 줄을 한 덩어리로 (2026-08-12 사용자 지시).
+             예전에는 제목·주소·안내문이 크기가 제각각이라 "어디로 보냈는지"와
+             "무엇을 해야 하는지"가 따로 놀아 헷갈렸다. 이제 세 줄 모두 같은 크기·같은
+             굵기로 둔다. 폭이 좁으면 세 줄이 함께 줄어들도록 clamp 를 쓴다.
+             2026-08-12 사용자 요청으로 13.5 → 14.5px. 그 크기로 셋째 줄("등록 완료를
+             위해…")이 한 줄에 들어가려면 폭이 330px 넘게 필요해서, 좌우 margin 을 -8px
+             주어 창 안쪽 여백(28px)을 조금 빌려 쓴다. 가운데 정렬이라 눈에 띄지 않는다.
+             ⚠️ 글자를 더 키우려면 셋째 줄이 두 줄로 갈라진다 — 문구부터 줄여야 한다.
+             ⚠️ word-break 을 지정하지 말 것. body 의 keep-all(한국어 어절 단위) +
+             overflow-wrap:break-word 를 그대로 물려받아야 단어 중간이 깨지지 않는다.
+             긴 이메일 주소는 overflow-wrap 이 필요할 때만 알아서 접는다.
+             ⚠️ 이메일 칸(.cf-email)이 한·영 두 벌이다 — 문장 안에서 놓이는 자리가
+             다르기 때문. _cfStart() 가 두 칸을 모두 채운다. -->
+        <h3 style="font-family:var(--font-sans); font-size:clamp(11px,3.2vw,14.5px);
+                   font-weight:700; line-height:1.75; letter-spacing:-.01em;
+                   color:var(--navy); margin:0 -8px 14px;">
+          <span class="ko"><span class="cf-email"></span> 으로<br>확인 이메일을 보내드렸습니다.<br>등록 완료를 위해 이메일에 있는 링크를 눌러주세요.</span>
+          <span class="en">We've sent a confirmation email to<br><span class="cf-email"></span><br>Click the link in it to finish signing up.</span>
+        </h3>
+        <p style="font-size:13.5px; line-height:1.7; color:var(--text-mid); margin:0 0 16px;">
+          <span class="ko">이 창은 그대로 열어두시면 됩니다.<br>이메일이 확인되면 자동으로 로그인됩니다.</span>
+          <span class="en">You can leave this window open.<br>We'll log you in automatically once your email is confirmed.</span>
+        </p>
+        <!-- 상태 줄. 2026-08-12 부터 처음에는 «비워» 둔다 — 예전의 "⏳ 확인을 기다리는 중…" 은
+             바로 윗줄("확인되면 자동으로 로그인됩니다")과 같은 말이라 군더더기였다.
+             칸 자체는 남겨 둔다: 15분이 지나면 _cfGiveUp() 이, 확인되면 _cfEnter() 가
+             여기에 글을 넣는다. 비어 있는 동안은 :empty 규칙으로 자리까지 사라진다. -->
+        <div id="cf-status" style="font-size:13px; color:var(--text-mid); margin-bottom:16px;"></div>
+      </div>
+
+      <div style="background:rgba(20,50,90,.05); border:1px solid var(--border-clr,#e5e7eb); border-radius:10px; padding:12px 14px; font-size:12.5px; line-height:1.75; color:var(--text-mid);">
+        <strong style="color:var(--navy);"><span class="ko">메일이 안 보이시나요?</span><span class="en">Don't see it?</span></strong>
+
+        <!-- 글머리표(·)와 본문을 각각 다른 칸에 둔다. 한 덩어리로 두면 문장이 두 줄로 넘어갈 때
+             둘째 줄이 · 아래(맨 왼쪽)까지 밀려나 문장이 잘린 것처럼 보인다 — 문장이 긴 영어에서 특히.
+             ⚠️ .en/.ko 토글 CSS(178행)는 display:none 만 걸므로, 보이는 쪽 display 는 여기서 직접 준다. -->
+        <div style="display:flex; gap:7px; align-items:flex-start; margin-top:6px;">
+          <span style="flex-shrink:0;">·</span>
+          <span>
+            <span class="ko"><strong>스팸함(정크메일함)</strong>을 확인해 주세요.</span>
+            <span class="en">Check your <strong>spam</strong> or <strong>junk</strong> folder.</span>
+          </span>
+        </div>
+        <div style="display:flex; gap:7px; align-items:flex-start;">
+          <span style="flex-shrink:0;">·</span>
+          <span>
+            <span class="ko">메일함에서 <strong>pracexam</strong> 으로 검색해 보세요.</span>
+            <span class="en">Search your mailbox for <strong>pracexam</strong>.</span>
+          </span>
+        </div>
+        <div class="en" style="display:flex; gap:7px; align-items:flex-start;">
+          <span style="flex-shrink:0;">·</span>
+          <span>In Gmail, also check the <strong>Promotions</strong> tab.</span>
+        </div>
+
+        <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-clr,#e5e7eb);">
+          <span class="ko">보낸사람</span><span class="en">From</span>
+          <div style="margin-top:2px;"><strong style="color:var(--navy);">noreply@mail.pracexam.com</strong></div>
+        </div>
+      </div>
+
+      <!-- 「그래도 안 되나요?」 묶음 (2026-08-12 사용자 지시).
+           새 링크를 받는 것과 메일로 묻는 것은 «막혔을 때 빠져나가는 길» 하나로 묶는다.
+           · 위 안내 상자와는 64px  — 딴 덩어리로 보이게 (14 → 26 → 52 → 64px)
+           · 묶음 안은 10px       — 제목·버튼·메일 줄이 한 덩어리로 붙어 보이게
+           멀고 가까움만으로 묶는다(테두리를 더 그리면 화면이 더 복잡해진다). -->
+      <div style="margin-top:64px; text-align:center;">
+        <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:10px;">
+          <span class="ko">그래도 안 되나요?</span><span class="en">Still have a problem?</span>
+        </div>
+        <!-- 앱(app.html) 로그인 화면의 재발송 버튼과 같은 이름으로 맞춘다 (2026-08-12).
+             ⚠️ .modal .btn 의 margin-top:18px 을 여기서 0 으로 덮는다 — 위 제목과 10px 만 띄운다. -->
+        <button class="btn btn-ghost" id="cf-resend" onclick="doResendSignup()" style="margin-top:0;">
+          <span class="ko">새로운 링크 보내기</span><span class="en">Send new link</span>
+        </button>
+        <div class="modal-msg" id="cf-msg"></div>
+        <!-- 재발송 결과 문구(#cf-msg)보다 «아래» — 메시지가 떠도 이 줄이 맨 밑에 남는다. -->
+        <p style="margin:10px 0 0; font-size:12.5px; line-height:1.7; color:var(--text-muted);">
+          <span class="ko">또는 <a href="mailto:hello@pracexam.com" style="color:var(--navy); font-weight:700;">hello@pracexam.com</a> 으로 메일 주세요.</span>
+          <span class="en">Or email us at <a href="mailto:hello@pracexam.com" style="color:var(--navy); font-weight:700;">hello@pracexam.com</a></span>
+        </p>
+      </div>
+    </div>
+
+    <div id="modal-login" style="display:none;">
+      <h3><span class="ko">로그인</span><span class="en">Log In</span></h3>
+      <p class="sub"><span class="ko">PracExam 앱으로 이동합니다.</span><span class="en">You'll be taken to the PracExam app.</span></p>
+      <p style="font-size:13.5px; color:var(--text-mid);">
+        <span class="ko">로그인은 앱 화면에서 진행됩니다. 아래 버튼을 눌러 이동하세요.</span>
+        <span class="en">Log in happens in the app screen. Click below to continue.</span>
+      </p>
+      <a href="/re/app" class="btn btn-primary" style="margin-top:18px;" onclick="return goApp(event)">
+        <span class="ko">앱으로 이동</span><span class="en">Go to App</span>
+      </a>
+      <div class="modal-switch">
+        <span class="ko">계정이 없나요?</span><span class="en">No account yet?</span>
+        <button onclick="switchModal('signup')"><span class="ko">무료 가입</span><span class="en">Sign Up</span></button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="/_mock/main/exams.js" defer></script>
+<script src="/_mock/main/re-states.js"></script>
+<script src="/_mock/main/site-common.js"></script>
+<script>
+// ════════════════════════════════════════════════════════════════
+// SAMPLE QUESTIONS — App 문제풀이 화면과 동일한 구조로 렌더링
+// 아래 SAMPLE_QUESTIONS 배열만 교체하면 새 문제로 업데이트됩니다.
+// 각 옵션은 { ko, en } 형태이며, options 배열의 인덱스(0=A,1=B,2=C,3=D)가
+// correct 값과 일치해야 합니다.
+// ════════════════════════════════════════════════════════════════
+var SAMPLE_QUESTIONS = [
+ {
+  "badge": {
+   "ko": "NATIONAL · 대리 관계",
+   "en": "NATIONAL · AGENCY"
+  },
+  "question": {
+   "ko": "A seller never signs a listing or says that a broker is hired. Still, the seller hands the broker the house keys, lets the broker show the home to buyers, and forwards the buyers’ questions to the broker. How did an agency relationship MOST likely arise?",
+   "en": "A seller never signs a listing or says that a broker is hired. Still, the seller hands the broker the house keys, lets the broker show the home to buyers, and forwards the buyers’ questions to the broker. How did an agency relationship MOST likely arise?"
+  },
+  "options": [
+   {
+    "ko": "By implication, from the seller’s conduct toward the broker",
+    "en": "By implication, from the seller’s conduct toward the broker"
+   },
+   {
+    "ko": "Expressly, through a signed written listing agreement",
+    "en": "Expressly, through a signed written listing agreement"
+   },
+   {
+    "ko": "By ratification, after the seller approved acts done without authority",
+    "en": "By ratification, after the seller approved acts done without authority"
+   },
+   {
+    "ko": "It did not, because every agency must be created by a signed writing",
+    "en": "It did not, because every agency must be created by a signed writing"
+   }
+  ],
+  "correct": 0,
+  "explanation": {
+   "ko": "정답은 A입니다.\n\n이 문제는 대리관계(agency)가 어떻게 생기는지를 묻습니다. 대리관계는 본인과 대리인의 합의로 생기는데, 그 합의는 말이나 글로 분명히 하는 명시적 대리(express agency)일 수도 있고, 행동을 통해 추정할 수 있는 묵시적 대리(implied agency)일 수도 있습니다. 본인이 상대에게 자기 일을 맡기는 것처럼 행동하고 상대가 그 일을 하도록 두면, 서명된 서류가 없어도 대리관계가 생길 수 있습니다. 다만 대리관계가 생기는 것과 보수를 받을 수 있는 것은 다른 문제입니다. 많은 주에서 수수료를 회수하려면 서면 합의를 요구합니다.\n이 사례의 매도인은 리스팅에 서명하지도, 고용한다고 말하지도 않았습니다. 그러나 열쇠를 건네고, 집을 보여 주게 하고, 매수인의 질문을 넘겼습니다. 이러한 행동은 브로커에게 일을 맡긴다는 뜻으로 해석되므로 대리관계가 묵시적으로 성립한 것입니다.\n\nB: 서명한 리스팅이 없으므로 서면에 의한 명시적 대리가 아닙니다.\nC: 추인(ratification)은 권한 없이 한 일을 본인이 나중에 승인하는 것입니다. 이 사례는 매도인이 처음부터 행동으로 일을 맡긴 경우입니다.\nD: 대리관계는 서면이 없어도 생길 수 있습니다. 서면은 많은 주에서 수수료를 받기 위한 조건이지, 대리관계를 성립시키기 위한 조건이 아닙니다.",
+   "en": "The correct answer is A.\n\nThis question asks how an agency relationship arises. Agency comes from the consent of principal and agent. That consent can be stated in words or writing (express agency), or it can be read from conduct (implied agency). When a principal acts as though handing over its business and lets the other person do the work, an agency can exist without any signed document. Whether an agency exists and whether the agent can collect a commission are separate questions. Many states require a written agreement to recover a commission.\nThe seller here never signed a listing or said the broker was hired. But the seller handed over the keys, let the broker show the home, and forwarded the buyers’ questions. That conduct reads as giving the broker the work, so the agency arose by implication.\n\nB: There is no signed listing, so this is not express agency by a writing.\nC: Ratification is a principal’s later approval of acts done without authority. Here the seller gave the work through conduct from the start.\nD: An agency can arise without a writing. In many states a writing is a condition for collecting a commission, not for creating the agency."
+  },
+  "examTip": {
+   "ko": "대리관계가 어떻게 생겼는지 묻는 문제에서는 명시적(말·글), 묵시적(행동), 추인(나중의 승인)을 나누어 보십시오. 본인이 처음부터 행동으로 일을 맡겼다면 묵시적 대리입니다. 대리관계가 성립하는 것과 보수를 받는 것은 별개의 문제이므로, 보수 청구에 서면 계약이 필요한지는 주법에 따릅니다. 서면이 없으면 대리관계가 없다는 보기가 함정입니다.",
+   "en": "When asked how an agency arose, sort the options into express (words or writing), implied (conduct), and ratification (later approval). If the principal gave the work through conduct from the start, it is implied agency. Creating an agency and collecting a commission are separate questions, so whether a writing is needed for the commission depends on state law. An option saying no writing means no agency is the trap."
+  },
+  "warRoom": {
+   "ko": "대리 관계의 성립 (Creation of Agency)",
+   "en": "Creation of agency (express, implied, ratification, estoppel)"
+  }
+ },
+ {
+  "badge": {
+   "ko": "CALIFORNIA · 공동재산",
+   "en": "CALIFORNIA · COMMUNITY PROPERTY"
+  },
+  "question": {
+   "ko": "A married buyer uses wages earned during marriage in California to buy a home titled only in the buyer's name. The buyer qualifies alone for the purchase loan. To obtain a valid lien on the home, what is the correct lender action regarding the buyer’s spouse?",
+   "en": "A married buyer uses wages earned during marriage in California to buy a home titled only in the buyer's name. The buyer qualifies alone for the purchase loan. To obtain a valid lien on the home, what is the correct lender action regarding the buyer’s spouse?"
+  },
+  "options": [
+   {
+    "ko": "Have the spouse sign the deed of trust, not the note",
+    "en": "Have the spouse sign the deed of trust, not the note"
+   },
+   {
+    "ko": "Have the spouse sign the note, not the deed of trust",
+    "en": "Have the spouse sign the note, not the deed of trust"
+   },
+   {
+    "ko": "Require no spouse signature on either instrument",
+    "en": "Require no spouse signature on either instrument"
+   },
+   {
+    "ko": "Require the spouse to become a joint borrower",
+    "en": "Require the spouse to become a joint borrower"
+   }
+  ],
+  "correct": 0,
+  "explanation": {
+   "ko": "정답은 A입니다.\n\nFamily Code §760에 따라 캘리포니아에 주소를 둔 기혼자가 혼인 중에 얻은 재산은 명의가 배우자 한 사람이어도 공동 재산(community property)으로 추정됩니다. 이 추정은 혼인 전 취득, 상속, 증여처럼 별도 재산(별산)임을 입증하는 사실이나 유효한 재산 성격 변경(transmutation)이 있을 때만 깨집니다. Family Code §1102에 따라 공동 부동산을 팔거나, 넘기거나, 담보로 잡히거나, 1년을 넘게 임대할 때는 두 배우자가 함께 참여해야 합니다. 이와 별개로 Equal Credit Opportunity Act와 Regulation B, 12 C.F.R. §1002.7은 신청인이 혼자 자격을 갖추면 대출 기관이 배우자에게 약속어음 서명을 요구하지 못하게 하지만, 유효한 담보권을 설정하는 데 필요한 조치는 요구할 수 있습니다.\n이 사례에서 혼인 중 임금으로 산 집은 공동 재산으로 추정되므로, 유효한 담보권을 만들려면 배우자가 신탁 증서에 서명해야 하지만, 매수인이 혼자 자격을 갖추었으므로 약속어음에는 서명할 필요가 없습니다.\n\nB: 매수인이 혼자 자격을 갖추었으면 대출 기관은 개인 책임이 생기는 약속어음 서명을 요구할 수 없습니다.\nC: 배우자가 신탁 증서에 서명하지 않으면 공동 재산에 대한 담보권이 유효하지 않을 수 있습니다.\nD: 배우자를 공동 차용인으로 만들라고 요구하면 Regulation B에 어긋날 수 있습니다.",
+   "en": "The correct answer is A.\n\nUnder Family Code §760, property a married person acquires during marriage while domiciled in California is presumed to be community property, even if title is in one spouse's name. The presumption is overcome only by facts showing separate property, such as acquisition before marriage, inheritance or gift, or by a valid transmutation. Under Family Code §1102, both spouses must join in selling, conveying or encumbering community real property, or in leasing it for more than one year. Separately, the Equal Credit Opportunity Act and Regulation B, 12 C.F.R. §1002.7, prohibit a lender from requiring a spouse to sign the note when the applicant qualifies alone, though the lender may require what is needed to create a valid lien.\nHere the home bought with marital wages is presumed community property, so the spouse should sign the deed of trust to create a valid lien, but need not sign the note because the buyer qualifies alone.\n\nB: Signing the note adds personal liability the lender may not require when the buyer qualifies alone.\nC: Without the spouse's signature on the deed of trust, the lien on community property may not be valid.\nD: Requiring the spouse to become a joint borrower may violate Regulation B."
+  },
+  "examTip": {
+   "ko": "담보 서명과 채무 서명을 구별하세요. 공동 재산이면 배우자가 신탁 증서에 서명해야 합니다. 단독으로 자격을 갖춘 차용인에게 배우자의 약속어음 서명을 강요할 수 없습니다. 근거는 Equal Credit Opportunity Act입니다. 이 문제처럼 매수인이 혼자 자격을 갖추었으면 배우자는 신탁 증서에만 서명합니다. 약속어음은 아닙니다.",
+   "en": "Separate the lien signature from the debt signature. Community property needs the spouse on the deed of trust. A borrower who qualifies alone cannot be forced to add the spouse to the note."
+  },
+  "warRoom": {
+   "ko": "캘리포니아 공동재산과 특유재산 (Community Property)",
+   "en": "California Community Property"
+  }
+ },
+ {
+  "badge": {
+   "ko": "TEXAS · 매매 계약",
+   "en": "TEXAS · SALES CONTRACT"
+  },
+  "question": {
+   "ko": "Under a TREC one-to-four family resale contract, a buyer delivers the earnest money and the option fee to the escrow agent on time. The buyer then gives proper notice of termination within the option period. What happens to the two payments?",
+   "en": "Under a TREC one-to-four family resale contract, a buyer delivers the earnest money and the option fee to the escrow agent on time. The buyer then gives proper notice of termination within the option period. What happens to the two payments?"
+  },
+  "options": [
+   {
+    "ko": "The seller gets the option fee, the buyer the earnest money.",
+    "en": "The seller gets the option fee, the buyer the earnest money."
+   },
+   {
+    "ko": "The buyer gets back both the option fee and the earnest money.",
+    "en": "The buyer gets back both the option fee and the earnest money."
+   },
+   {
+    "ko": "The seller keeps both the option fee and the earnest money.",
+    "en": "The seller keeps both the option fee and the earnest money."
+   },
+   {
+    "ko": "The escrow agent holds both until a court order.",
+    "en": "The escrow agent holds both until a court order."
+   }
+  ],
+  "correct": 0,
+  "explanation": {
+   "ko": "정답은 A입니다.\n\n이 문제는 옵션 기간 안에 해지했을 때 옵션 수수료(option fee)와 계약금(earnest money)이 각각 어디로 가는지 묻습니다. 현행 TREC 재판매 계약서(TREC 20-18)에 따라 매수인은 계약금과 옵션 수수료를 모두 수취인을 에스크로 대리인(escrow agent)으로 지정하여 전달합니다. 매수인은 에스크로 대리인이 언제든지 옵션 수수료를 매도인에게 넘겨주도록 허락합니다. 매수인이 기한 안에 해지 통지를 하면 옵션 수수료는 돌려받지 못하고 에스크로 대리인에게 남은 잔액도 매도인에게 귀속되며, 계약금은 매수인에게 반환됩니다. 옵션 수수료는 계약에서 빠져나갈 권리의 대가이므로, 그 권리를 쓴다고 돌아오지 않습니다. 반대로 계약금은 계약 이행을 뒷받침하는 돈이므로, 옵션 기간 안에 해지하면 매수인에게 돌아갑니다.\n이 매수인은 기한 안에 지급하고 옵션 기간 안에 해지했으므로, 매도인은 옵션 수수료를 받고 매수인은 계약금을 돌려받습니다.\n\nB: 두 대금을 모두 보증금으로 간주한 수험생이 고르기 쉽습니다. 해지한 뒤에도 옵션 수수료는 돌려받지 못합니다.\nC: 옵션 기간 안의 해지에서는 계약금이 매수인에게 돌아가므로 매도인이 가질 수 없습니다.\nD: 계약서에서 에스크로 대리인에게 각 대금의 지급처를 지정해 줍니다. 법원 명령은 필요 없습니다.",
+   "en": "The correct answer is A.\n\nThis question asks where the option fee and earnest money end up after a timely option termination. Under the current TREC resale contract (TREC 20-18), the buyer delivers both the earnest money and the option fee to the escrow agent, made payable to the escrow agent. The buyer authorizes the escrow agent to release the option fee to the seller at any time. If the buyer gives notice of termination on time, the option fee is not refunded and any of it left with the escrow agent goes to the seller, while the earnest money is refunded to the buyer. The option fee pays for the right to walk away, so using that right does not bring it back. Earnest money, by contrast, backs the buyer’s performance of the contract, so it goes back to the buyer after a timely option termination.\nThis buyer paid on time and terminated within the option period, so the seller gets the option fee and the buyer gets the earnest money back.\n\nB: Students who treat both payments as deposits pick this. The option fee is not refunded after termination.\nC: A timely option termination returns the earnest money to the buyer, so the seller does not keep it.\nD: The contract tells the escrow agent where each payment goes. No court order is needed."
+  },
+  "examTip": {
+   "ko": "현행 TREC 재판매 계약서에서는 계약금과 옵션 수수료가 모두 에스크로 대리인에게 갑니다. 그 이후에는 두 대금의 처리 방식이 달라집니다. 옵션 수수료는 매도인에게 지급되고 매수인이 기한 내에 해지하더라도 반환되지 않으며, 계약금은 매수인에게 반환됩니다. 거래가 종결되면 옵션 수수료는 매매대금에 산입됩니다. 매수인이 매도인에게 수수료를 직접 지급한다고 되어 있는 보기는 옛 양식을 설명하는 것입니다.",
+   "en": "On the current TREC resale contract, both the earnest money and the option fee go to the escrow agent. After that they part ways. The option fee is released to the seller and is not refunded if the buyer terminates in time, and the earnest money is refunded to the buyer. If the sale closes, the option fee is credited to the sales price. An option that says the buyer pays the fee to the seller describes an older form."
+  },
+  "warRoom": {
+   "ko": "계약금과 손해배상액의 예정 (Earnest Money and Liquidated Damages)",
+   "en": "Earnest money and liquidated damages"
+  }
+ }
+];
+
+// 샘플 문항의 War Room 단추 → 로그인 안내 모달. 누른 문항의 토픽 이름을 모달에 넣는다.
+function showWarRoomLocked(qi){
+  var q = SAMPLE_QUESTIONS[qi];
+  var ko = document.getElementById('wr-topic-ko');
+  var en = document.getElementById('wr-topic-en');
+  if(q && q.warRoom){
+    if(ko) ko.textContent = q.warRoom.ko;
+    if(en) en.textContent = q.warRoom.en;
+  }
+  openModal('warroom');
+}
+
+function renderSampleQuestions(){
+  var mount = document.getElementById('sample-questions-mount');
+  if(!mount) return;
+  var html = '';
+  SAMPLE_QUESTIONS.forEach(function(q, qi){
+    html += '<div class="sample-card" data-qindex="' + qi + '">';
+    html += '<div class="sample-head"><span class="sample-badge"><span class="ko">' + q.badge.ko + '</span><span class="en">' + q.badge.en + '</span></span></div>';
+    html += '<div class="sample-q"><span class="ko">' + q.question.ko + '</span><span class="en">' + q.question.en + '</span></div>';
+    html += '<div class="sample-opts" data-correct="' + q.correct + '">';
+    q.options.forEach(function(opt, oi){
+      var letter = String.fromCharCode(65 + oi);
+      html += '<button class="sample-opt" data-idx="' + oi + '"><span class="dot">' + letter + '</span><span><span class="ko">' + opt.ko + '</span><span class="en">' + opt.en + '</span></span></button>';
+    });
+    html += '</div>';
+    html += '<div class="sample-exp">';
+    // 해설 머리 구역 — 앱 해설 화면(B2·C2)과 같은 모양: 판정 상자(판정만) + War Room 상자 나란히 (2026-08-27)
+    // 앱에서는 War Room 을 눌러 시트로 건너뛰고, 랜딩에서는 로그인 전이라 안내 모달이 뜬다.
+    html += '<div class="smp-exp-head">';
+    html += '<div class="sample-result-banner">';
+    html += '<span class="banner-ok"><span class="ko">✓ 정답입니다!</span><span class="en">✓ Correct!</span></span>';
+    html += '<span class="banner-fail"><span class="ko">✗ 오답입니다</span><span class="en">✗ Incorrect</span></span>';
+    html += '</div>';
+    if(q.warRoom){
+      html += '<button class="sample-wr-btn" type="button" onclick="showWarRoomLocked(' + qi + ')">' +
+              '<svg class="wr-bolt" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>' +
+              '<span class="wr-txt"><b>War Room</b> · <span class="ko">' + q.warRoom.ko + '</span><span class="en">' + q.warRoom.en + '</span></span>' +
+              '<span class="wr-arrow">↗</span></button>';
+    }
+    html += '</div>';
+    html += '<div class="sample-exp-label"><span class="ko">해설</span><span class="en">Explanation</span></div>';
+    html += '<div class="sample-exp-body"><span class="ko">' + q.explanation.ko + '</span><span class="en">' + q.explanation.en + '</span></div>';
+    html += '<div class="tip"><div class="tip-label"><span class="ko">Exam Tip</span><span class="en">Exam Tip</span></div><div class="tip-body"><span class="ko">' + q.examTip.ko + '</span><span class="en">' + q.examTip.en + '</span></div></div>';
+    html += '</div>';
+    html += '</div>';
+  });
+  mount.innerHTML = html;
+
+  document.querySelectorAll('.sample-opts').forEach(function(group){
+    var correctIdx = parseInt(group.getAttribute('data-correct'), 10);
+    var exp = group.parentElement.querySelector('.sample-exp');
+    var banner = exp.querySelector('.sample-result-banner');
+    group.querySelectorAll('.sample-opt').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var idx = parseInt(btn.getAttribute('data-idx'), 10);
+        var isCorrect = (idx === correctIdx);
+        group.querySelectorAll('.sample-opt').forEach(function(b, i){
+          b.setAttribute('disabled', 'true');
+          if (i === correctIdx) b.classList.add('correct');
+          else if (i === idx) b.classList.add('wrong');
+        });
+        banner.className = 'sample-result-banner ' + (isCorrect ? 'ok' : 'fail');
+        exp.classList.add('show');
+      });
+    });
+  });
+}
+renderSampleQuestions();
+renderSampleQuestions();
+// Re-render sample questions when the language changes is not needed: both languages are in the markup.
+
+// State picker (list in /re-states.js): the Start Free button carries the chosen state to /re/app.
+(function(){
+  var sel=document.getElementById('re-state'), go=document.getElementById('re-start');
+  if(!sel||!window.PE_RE_STATES) return;
+  PE_RE_STATES.forEach(function(st){ var o=document.createElement('option'); o.value=st.id; o.textContent=st.name; sel.appendChild(o); });
+  function apply(){ if(go) go.href='/re/app?signup=1&state='+sel.value; }
+  sel.value=PE_RE_STATE.get(); apply();
+  sel.addEventListener('change',function(){ PE_RE_STATE.set(sel.value); apply(); });
+})();
+</script>
+<script src="/_mock/main/videos.js" defer></script>
+<script>
+// ── Featured Short (RE · 2026-10-29): the latest RE short. A failure or 0 videos hides the band. ──
+window.addEventListener('DOMContentLoaded', function(){
+  var sec = document.getElementById('fs-section');
+  function giveUp(){ if(sec) sec.hidden = true; }
+  if(!sec || !window.PXVideos){ giveUp(); return; }
+  PXVideos.init({ url: 'https://ufrhvodruulpgnmudzwh.supabase.co',
+    anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmcmh2b2RydXVscGdubXVkendoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5OTgyOTYsImV4cCI6MjA5NzU3NDI5Nn0.evW9GggJ2saXHgZah1SRQvSdle7AC5esAnrmpbm5jb8',
+    rpc: 'get_re_videos_for_viewer', table: 're_shorts_videos', lockedHref: '/re/?signup=1',
+    partLabel: function(p, l){ return Number(p) === 1 ? 'National' : 'State'; } });
+  PXVideos.fetchRows(1, { playableOnly: true }).then(function(rows){
+    if(!rows.length){ giveUp(); return; }
+    var row = rows[0];
+    var lang = PXVideos.usable(row, PXVideos.siteLang());
+    var frame = document.getElementById('fs-frame');
+    var titleEl = document.getElementById('fs-title');
+    var descEl = document.getElementById('fs-desc');
+    var pillSlot = document.getElementById('fs-pill-slot');
+    var yt = document.getElementById('fs-yt');
+    titleEl.className = ''; titleEl.removeAttribute('style');
+    frame.classList.remove('vx-skel');
+    var pill = document.createElement('span');
+    pill.className = 'vx-pill';
+    pillSlot.appendChild(pill);
+    function draw(l){
+      lang = l;
+      PXVideos.stop();
+      PXVideos.mount(frame, row, l);
+      titleEl.textContent = PXVideos.titleOf(row, l);
+      descEl.textContent = PXVideos.descOf(row, l);
+      pill.textContent = (Number(row.ea_part) === 1 ? 'National' : 'State') + ' · ' + row.topic;
+      yt.href = 'https://www.youtube.com/shorts/' + PXVideos.idOf(row, l);
+      yt.hidden = false;
+    }
+    draw(lang);
+    PXVideos.injectLd([row], 'featured');
+    new MutationObserver(function(){
+      var want = PXVideos.usable(row, PXVideos.siteLang());
+      if(want && want !== lang){ draw(want); }
+    }).observe(document.getElementById('html-root'), { attributes:true, attributeFilter:['class'] });
+  }).catch(giveUp);
+});
+</script>
+<script>
+// ═══ Sign-up pop-up JS — copied from /ea/index.html (2026-10-30); RE changes are marked. ═══
+// ── signup / login modal ──
+// ── 구독 의도(Pro 카드 → 결제) ──────────────────────────
+// 신규 방문자: 가입 모달 재사용 → 이메일 인증 후 app.html?intent=subscribe 착지 → 결제창 자동 오픈.
+// 기존 사용자: 모달의 "로그인" 전환 → goApp()이 ?intent=subscribe 를 붙여 app.html 로 이동.
+window._intent = null;
+// 무료 진입 — 남아있을 수 있는 구독 의도를 지운다.
+function startFree(){
+  window._intent = null;
+  try{ sessionStorage.removeItem('pendingIntent'); }catch(e){}
+  openModal('signup');
+}
+function startSubscribe(plan){
+  window._intent = 'subscribe';
+  try{ if(plan) sessionStorage.setItem('pendingPlan', plan); else sessionStorage.removeItem('pendingPlan'); }catch(e){}   // 3 cards (boss 2026-10-31)
+  // 같은 탭이면 index→app.html 이동 후에도 유지된다(URL 파라미터가 없어도 app이 읽음).
+  try{ sessionStorage.setItem('pendingIntent', 'subscribe'); }catch(e){}
+  openModal('signup');
+}
+// "앱으로 이동" 링크 — 구독 의도면 ?intent=subscribe 를 붙인다.
+function goApp(ev){
+  var url = '/re/app' + (window._intent === 'subscribe' ? '?intent=subscribe' : '');
+  if(ev && ev.preventDefault) ev.preventDefault();
+  window.location.href = url;
+  return false;
+}
+var _SB_KEY = 'sb-ufrhvodruulpgnmudzwh-auth-token';
+function _knownEmail(){
+  try { var s = JSON.parse(localStorage.getItem(_SB_KEY) || 'null'); return (s && s.refresh_token && s.user && s.user.email && (!(s.user.user_metadata && s.user.user_metadata.exam_brand === 're'))) ? s.user.email : ''; } catch(e){ return ''; }   // only a customer of the OTHER exam (2026-10-30)
+}
+// «Sign up with a different email»: forget this browser's session, then show the normal sign-up form.
+function _knownOther(){
+  try { localStorage.removeItem(_SB_KEY); } catch(e){}
+  switchModal('signup');
+}
+function _sameExamSignedIn(){
+  try { var s = JSON.parse(localStorage.getItem(_SB_KEY) || 'null'); return !!(s && s.refresh_token && s.user && s.user.email) && !_knownEmail(); } catch(e){ return false; }
+}
+function openModal(which){
+  which = which || 'signup';
+  // boss 2026-10-31: signed in for this exam already -> no sign-up form; Subscribe goes to the checkout, Start Free to the app
+  if(which === 'signup' && _sameExamSignedIn()){
+    window.location.href = '/re/app' + (window._intent === 'subscribe' ? '?intent=subscribe' : '');
+    return;
+  }
+  document.getElementById('modal-bg').classList.add('open');
+  var em = (which === 'signup') ? _knownEmail() : '';
+  if(em){
+    Array.prototype.forEach.call(document.querySelectorAll('#modal-known .known-email'), function(x){ x.textContent = em; });
+    which = 'known';
+    // Subscribe intent (Pro card): talk about adding the exam and paying, not the free trial (boss 2026-10-31).
+    var pay = (window._intent === 'subscribe');
+    Array.prototype.forEach.call(document.querySelectorAll('#modal-known .known-free'), function(x){ x.style.display = pay ? 'none' : ''; });
+    Array.prototype.forEach.call(document.querySelectorAll('#modal-known .known-pay'), function(x){ x.style.display = pay ? '' : 'none'; });
+    var go = document.getElementById('known-go');
+    if(go) go.href = '/re/app?join=1' + (pay ? '&intent=subscribe' : '');
+  }
+  switchModal(which);
+}
+function closeModal(){
+  document.getElementById('modal-bg').classList.remove('open');
+  _cfStop();   // 창을 닫으면 확인 대기 폴링도 멈춘다
+}
+function switchModal(which){
+  document.getElementById('modal-signup').style.display   = (which === 'signup')   ? 'block' : 'none';
+  document.getElementById('modal-login').style.display    = (which === 'login')    ? 'block' : 'none';
+  var _wl = document.getElementById('modal-waitlist'); if(_wl) _wl.style.display = (which === 'waitlist') ? 'block' : 'none';
+  var _knView = document.getElementById('modal-known');
+  if(_knView) _knView.style.display = (which === 'known') ? 'block' : 'none';
+  var _cfView = document.getElementById('modal-confirm');
+  if(_cfView) _cfView.style.display = (which === 'confirm') ? 'block' : 'none';
+  var _wrView = document.getElementById('modal-warroom');
+  if(_wrView) _wrView.style.display = (which === 'warroom') ? 'block' : 'none';
+  if(which === 'signup') _suTermsSync();   // 약관 체크 상태에 맞춰 버튼 흐림 (2026-08-18)
+  // 확인 대기 화면을 벗어나면 불필요한 인증 요청이 계속 나가지 않도록 멈춘다
+  if(which !== 'confirm') _cfStop();
+  // 구독 의도로 가입 모달을 열면 안내 배너 표시
+  var note = document.getElementById('su-subscribe-note');
+  if(note) note.style.display = (which === 'signup' && window._intent === 'subscribe') ? 'block' : 'none';
+  // Subscribe intent (boss 2026-10-31): the pop-up title must not say «Start Free».
+  var _pay = (window._intent === 'subscribe');
+  Array.prototype.forEach.call(document.querySelectorAll('#modal-signup .su-free'), function(x){ x.style.display = _pay ? 'none' : ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('#modal-signup .su-pay'), function(x){ x.style.display = _pay ? '' : 'none'; });
+}
+
+// popquiz.html 등 외부 페이지에서 ?signup=1 로 들어오면 가입 모달 자동 오픈
+(function(){
+  try{
+    var _q = new URLSearchParams(location.search);
+    if(_q.get('signup') === '1'){ var _pl = _q.get('plan'); if(_pl === 'm' || _pl === 'q') startSubscribe(_pl); else startFree(); }   // plan from state-page pricing (2026-11-09)
+  }catch(e){}
+})();
+
+// ── Supabase signup (direct REST — iOS-safe, no supabase-js) ──
+var SUPABASE_URL  = 'https://ufrhvodruulpgnmudzwh.supabase.co';
+var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmcmh2b2RydXVscGdubXVkendoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5OTgyOTYsImV4cCI6MjA5NzU3NDI5Nn0.evW9GggJ2saXHgZah1SRQvSdle7AC5esAnrmpbm5jb8';
+
+function showMsg(text, ok){
+  var el = document.getElementById('su-msg');
+  el.textContent = text;
+  el.className = 'modal-msg show ' + (ok ? 'ok' : 'err');
+}
+
+
+// ── 이메일 오타 감지 (2026-07-29): gmail.con 류 오타를 가입 전에 잡는다 ──
+//   반환 {fix:"수정제안주소"} 또는 null. 차단이 아니라 '제안'만 — 사용자가 거부하면 그대로 진행.
+var _MAIL_DOMAINS = ["gmail.com","naver.com","hanmail.net","daum.net","nate.com","kakao.com",
+  "hotmail.com","outlook.com","yahoo.com","icloud.com","aol.com","live.com","msn.com","mail.com",
+  "ymail.com","gmx.com","proton.me","protonmail.com","comcast.net","att.net","verizon.net","sbcglobal.net"];
+var _TLD_FIX = {con:"com",cmo:"com",cpm:"com",ocm:"com",vom:"com",xom:"com",comm:"com",coom:"com",
+  cim:"com",conm:"com",cok:"com",cpom:"com",met:"net",nte:"net",ent:"net"};
+function _lev(a,b){
+  var m=a.length,n=b.length,i,j,dp=[];
+  for(i=0;i<=m;i++){dp[i]=[i];}
+  for(j=1;j<=n;j++){dp[0][j]=j;}
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++)
+    dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));
+  return dp[m][n];
+}
+function _emailTypoCheck(email){
+  var m = String(email).toLowerCase().match(/^([^@]+)@([^@\s]+\.[^@\s]+)$/);
+  if(!m) return null;
+  var local=m[1], domain=m[2];
+  if(_MAIL_DOMAINS.indexOf(domain) > -1) return null;          // 정상 도메인
+  var best=null, bestD=3;
+  for(var i=0;i<_MAIL_DOMAINS.length;i++){
+    var d=_lev(domain,_MAIL_DOMAINS[i]);
+    if(d<bestD){bestD=d;best=_MAIL_DOMAINS[i];}
+  }
+  var parts=domain.split("."), tld=parts[parts.length-1];
+  var tldBad = !!_TLD_FIX[tld];                                // _TLD_FIX의 TLD는 전부 실존하지 않음 → 하드 차단 대상
+  if(best && bestD<=2) return {fix: local+"@"+best, hard: (tldBad || bestD<=1)};  // 주요 메일 도메인의 1글자 변형(gmail.co 등)은 사실상 오타 → 하드 차단
+  if(tldBad) return {fix: local+"@"+parts.slice(0,-1).join(".")+"."+_TLD_FIX[tld], hard: true};
+  return null;
+}
+
+// ── 비밀번호 [보기] 토글 (2026-08-18) ──
+function togglePw(inputId, btnId){
+  var i = document.getElementById(inputId), b = document.getElementById(btnId);
+  if(!i || !b) return;
+  var show = (i.type === 'password');
+  i.type = show ? 'text' : 'password';
+  b.innerHTML = show
+    ? '<span class="ko">숨기기</span><span class="en">Hide</span>'
+    : '<span class="ko">보기</span><span class="en">Show</span>';
+  try{ i.focus(); }catch(e){}
+}
+
+// ── 약관 동의 상태 → 버튼 흐림 (2026-08-18) ──
+//    막는 것은 doSignup 이 하고, 여기서는 «눌러도 되는지» 를 눈으로만 알린다.
+//    disabled 를 쓰지 않는 이유 = 눌러도 아무 반응이 없으면 왜 안 되는지 알 수 없다.
+function _suTermsSync(){
+  var c = document.getElementById('su-terms');
+  var b = document.getElementById('su-submit');
+  if(!b) return;
+  if(c && c.checked) b.classList.remove('needs-agree');
+  else               b.classList.add('needs-agree');
+}
+
+function doSignup(){
+  var fname = document.getElementById('su-fname').value.trim();
+  var lname = document.getElementById('su-lname').value.trim();
+  var email = document.getElementById('su-email').value.trim();
+  var pw    = document.getElementById('su-pw').value;
+  var lang  = document.getElementById('html-root').className.indexOf('lang-en') > -1 ? 'en' : 'ko';
+  var mktEl = document.getElementById('su-marketing');
+  var marketingConsent = !!(mktEl && mktEl.checked);
+
+  // ── 유입 경로 (2026-08-07) — 선택 사항이라 없으면 그냥 null 로 보낸다 ──
+  var refEl   = document.getElementById('su-ref');
+  var refOth  = document.getElementById('su-ref-other');
+  var refSrc  = (refEl && refEl.value) ? refEl.value : null;
+  var refNote = (refSrc === 'other' && refOth && refOth.value.trim())
+              ? refOth.value.trim().slice(0, 60) : null;
+  // 광고·검색으로 들어온 흔적. 맨 위 스크립트가 주소에서 거둬 localStorage 에 담아 두는데
+  // 여태 아무 데도 안 쓰이고 있었다 → 가입할 때 같이 올려 보낸다.
+  var refAttrib = null;
+  try { refAttrib = JSON.parse(localStorage.getItem('pe_attrib') || 'null'); } catch(e){}
+
+  var stEl = document.getElementById('su-state');
+  var reState = stEl ? stEl.value : '';
+  if (!reState || !(window.PE_RE_STATES || []).some(function(s){ return s.id === reState; })) {
+    showMsg(lang === 'ko' ? '시험 응시 주를 선택해 주세요.' : 'Please choose your exam state.', false);
+    return;
+  }
+  try { if (window.PE_RE_STATE) PE_RE_STATE.set(reState); localStorage.setItem('pe_re_state', reState); } catch(e){}
+  if (!fname || !lname) {
+    showMsg(lang === 'ko' ? '이름을 입력해주세요.' : 'Please enter your name.', false);
+    return;
+  }
+  if (!email || !pw) {
+    showMsg(lang === 'ko' ? '이메일과 비밀번호를 입력해주세요.' : 'Please enter email and password.', false);
+    return;
+  }
+  if (pw.length < 6) {
+    showMsg(lang === 'ko' ? '비밀번호는 6자 이상이어야 합니다.' : 'Password must be at least 6 characters.', false);
+    return;
+  }
+
+  // 약관 동의 (2026-08-18) — 필수. 화면 순서대로 비밀번호 다음에 본다.
+  var trmEl = document.getElementById('su-terms');
+  if (!(trmEl && trmEl.checked)) {
+    showMsg(lang === 'ko' ? '이용약관과 개인정보처리방침에 동의해주세요.'
+                          : 'Please agree to the Terms of Service and Privacy Policy.', false);
+    try { trmEl.focus(); } catch(e){}
+    return;
+  }
+
+  // 오타 의심 시 수정 제안 (제안일 뿐 강제 아님 — 거부하면 입력한 주소 그대로 가입)
+  var _tc = _emailTypoCheck(email);
+  if (_tc && _tc.hard) {
+    // 실존하지 않는 도메인(.con 등) → 계정 생성 차단. 확인 메일이 반송될 주소로 가입시키지 않는다.
+    showMsg(
+      lang === 'ko'
+        ? '이메일 도메인이 올바르지 않아 가입할 수 없습니다: ' + email + ' — 혹시 ' + _tc.fix + ' 아닌가요? 주소를 수정한 뒤 다시 시도해주세요.'
+        : 'That email domain does not exist: ' + email + '. Did you mean ' + _tc.fix + '? Please correct the address and try again.',
+      false
+    );
+    return;
+  }
+  if (_tc && _tc.fix && _tc.fix !== email.toLowerCase() && window._suDeclined !== email) {
+    var _useFix = window.confirm(
+      lang === 'ko'
+        ? '입력하신 이메일: ' + email + '\n혹시 아래 주소가 맞지 않나요?\n\n' + _tc.fix + '\n\n[확인] 위 주소로 수정해서 가입\n[취소] 가입 중단 (주소 다시 확인)'
+        : 'You entered: ' + email + '\nDid you mean:\n\n' + _tc.fix + '\n\n[OK] Sign up with the suggested address\n[Cancel] Stop and re-check my address'
+    );
+    if (_useFix) { email = _tc.fix; document.getElementById('su-email').value = email; }
+    else {
+      // 취소 = 가입 중단 (계정 미생성). 같은 주소로 한 번 더 가입을 누르면 본인 확인으로 간주하고 진행.
+      window._suDeclined = email;
+      showMsg(
+        lang === 'ko'
+          ? '가입이 진행되지 않았습니다. 이메일 주소를 다시 확인해주세요. 입력하신 주소가 확실히 맞다면 가입 버튼을 한 번 더 눌러주세요.'
+          : 'Sign-up was not completed. Please double-check your email address. If it is definitely correct, press the sign-up button once more.',
+        false
+      );
+      return;
+    }
+  }
+
+  // 확인메일이 돌아올 주소. Supabase(GoTrue)는 redirect_to 를 **쿼리스트링에서만** 읽는다.
+  // (2026-07-27 수정) 예전에는 body 안에 넣어 보내서 무시됐고 → 확인 링크가 사이트 루트로 떨어져
+  // 앱이 실행되지 않았다 = 가입 환영 메일 미발송의 원인.
+  // ⚠️ 이 주소는 Supabase → Authentication → URL Configuration → Redirect URLs 에 등록돼 있어야 한다.
+  var confirmRedirect = window.location.origin + '/re/app' + (window._intent === 'subscribe' ? '?intent=subscribe' : '');
+
+  fetch(SUPABASE_URL + '/auth/v1/signup?redirect_to=' + encodeURIComponent(confirmRedirect), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON },
+    body: JSON.stringify({
+      email: email,
+      password: pw,
+      data: {
+        first_name: fname,
+        last_name: lname,
+        language: lang,
+        marketing_consent: marketingConsent,
+        marketing_consent_at: marketingConsent ? new Date().toISOString() : null,
+        // 약관 동의 기록 (2026-08-18) — 마케팅 동의와 같은 자리(user_metadata)라 SQL 변경이 없다.
+        // 버전은 문서의 'Last updated' 날짜. terms.html·privacy.html 을 고치면 여기도 같이 고칠 것.
+        terms_accepted_at: new Date().toISOString(),
+        terms_version: '2026-07-06',
+        privacy_version: '2026-07-05',
+        referral_source: refSrc,
+        referral_note: refNote,
+        attrib: refAttrib,
+        // RE (2026-10-30): which state, and exam_brand so the shared confirm email shows the RE version
+        re_state: reState,
+        signup_exam: 're-' + reState,
+        exam_brand: 're'
+      }
+    })
+  })
+  .then(function(res){ return res.json().then(function(d){ return {ok: res.ok, data: d}; }); })
+  .then(function(result){
+    // 이미 계정이 있는 이메일(2026-10-29): 서버가 성공처럼 답하지만 identities 가 비어 있고 메일은 안 간다.
+    if (result.ok && result.data && Array.isArray(result.data.identities) && result.data.identities.length === 0) {
+      try { localStorage.removeItem('pe_re_signup'); } catch(e){}
+      showMsg(
+        lang === 'ko'
+          ? '이 이메일로 만든 PracExam 계정이 이미 있습니다. 같은 이메일과 비밀번호로 로그인하시면 부동산(Real Estate)를 한 단계로 추가할 수 있습니다. 비밀번호가 기억나지 않으면 로그인 화면의 “Forgot password?”를 눌러 주세요.'
+          : 'You already have a PracExam account with this email. Log in with the same email and password, and you can add Real Estate in one step. Forgot your password? Use “Forgot password?” on the log-in screen.',
+        false
+      );
+      return;
+    }
+    if (result.ok) {
+      // remembered for the first app visit after confirming, in case the metadata was not saved.
+      // Only for a NEW account, with its email: an existing (EA) account must pass the RE Terms card (2026-10-30).
+      try { localStorage.setItem('pe_re_signup', JSON.stringify({ state: reState, email: String(email).toLowerCase(), at: Date.now() })); } catch(e){}
+      // Google Ads conversion: free sign-up succeeded (2026-11-08)
+      try{ gtag('event','conversion',{ send_to:'AW-18345651711/z9OnCN2y1NUcEP_b8atE' }); }catch(e){}
+      // 확인 대기 화면으로 전환 + 확인 여부 감지 시작.
+      // 만에 하나 그 화면이 깨지더라도 가입 자체는 성공했으므로, 예전 안내 문구로 물러선다.
+      try {
+        _cfStart(email, pw, confirmRedirect);
+      } catch(e) {
+        showMsg(
+          lang === 'ko'
+            ? '가입 완료! ' + email + ' 주소로 확인 이메일을 발송했습니다. 받은 편지함에 없으면 스팸함(정크메일함)도 꼭 확인해주세요.'
+            : "Account created! We've sent a confirmation email to " + email + " — if it's not in your inbox, please check your spam/junk folder.",
+          true
+        );
+      }
+    } else {
+      var msg = (result.data && result.data.msg)
+             || (result.data && result.data.error_description)
+             || 'Sign up failed.';
+      showMsg(msg, false);
+    }
+  })
+  .catch(function(){
+    showMsg(lang === 'ko' ? '네트워크 오류가 발생했습니다. 다시 시도해주세요.' : 'Network error. Please try again.', false);
+  });
+}
+
+// ── 확인 대기 + 자동 진입 (2026-08-03) ──────────────────────────────
+// 가입 직후 모달을 '확인 대기' 화면으로 바꾸고, 백그라운드에서 확인 여부를 감지한다.
+//
+// 감지 방법 = 방금 입력받은 이메일·비밀번호로 조용히 로그인을 시도해 본다.
+//   · 아직 미확인 → GoTrue 가 400(email_not_confirmed)으로 거절 → 계속 대기
+//   · 확인 완료   → 200 + 토큰 → 그 토큰째로 app.html 에 넘겨 로그인된 상태로 진입
+// 서버 쪽 작업이 전혀 필요 없다(SQL·Edge Function·Supabase 설정 변경 0건).
+//
+// app.html 로 넘길 때는 확인메일 링크가 쓰는 것과 **같은 형식**(#access_token=…)을 만든다.
+// app.html 은 이미 그 해시를 처리하고 있으므로(SESSION 초기화 ①) 앱 쪽은 고칠 것이 없다.
+//
+// ⚠️ 폴링 간격: 인증 엔드포인트를 너무 자주 때리면 GoTrue 레이트리밋에 걸린다.
+//    처음 2분은 6초, 이후 15초. 15분이 지나면 멈추고 안내 문구를 바꾼다.
+//    (총 요청 수 ~70회. 창을 닫거나 다른 화면으로 가면 즉시 멈춘다.)
+var _cfTimer = null, _cfEmail = '', _cfPw = '', _cfRedirect = '', _cfStartedAt = 0, _cfDone = false;
+
+function _cfLang(){
+  return document.getElementById('html-root').className.indexOf('lang-en') > -1 ? 'en' : 'ko';
+}
+
+function _cfStart(email, pw, redirect){
+  _cfEmail = email; _cfPw = pw; _cfRedirect = redirect || '';
+  _cfDone = false; _cfStartedAt = Date.now();
+  // 이메일 칸은 한글용·영문용 두 벌이다(문장 안 자리가 다르다). 둘 다 채운다.
+  var els = document.querySelectorAll('.cf-email');
+  for (var i = 0; i < els.length; i++) els[i].textContent = email;
+  var m = document.getElementById('cf-msg');
+  if(m){ m.textContent = ''; m.className = 'modal-msg'; }
+  // 상태 줄은 비워서 시작한다 — 앞서 15분이 지나 남아 있던 안내가 새 화면에 묻어오지 않도록.
+  var st = document.getElementById('cf-status');
+  if(st){ st.innerHTML = ''; }
+  switchModal('confirm');
+  _cfSchedule();
+}
+
+function _cfStop(){
+  if(_cfTimer){ clearTimeout(_cfTimer); _cfTimer = null; }
+}
+
+function _cfSchedule(){
+  _cfStop();
+  if(_cfDone) return;
+  var elapsed = Date.now() - _cfStartedAt;
+  if(elapsed > 15 * 60 * 1000){ _cfGiveUp(); return; }
+  _cfTimer = setTimeout(_cfPoll, (elapsed < 2 * 60 * 1000) ? 6000 : 15000);
+}
+
+function _cfGiveUp(){
+  _cfStop();
+  var el = document.getElementById('cf-status');
+  if(!el) return;
+  el.innerHTML = (_cfLang() === 'ko')
+    ? '메일을 확인하신 뒤 <strong>로그인</strong>해 주세요.'
+    : 'Once you have confirmed, please <strong>log in</strong>.';
+}
+
+function _cfPoll(){
+  if(_cfDone) return;
+  fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON },
+    body: JSON.stringify({ email: _cfEmail, password: _cfPw })
+  })
+  .then(function(res){ return res.json().then(function(d){ return {ok: res.ok, data: d}; }); })
+  .then(function(r){
+    if(r.ok && r.data && r.data.access_token){ _cfEnter(r.data); return; }
+    _cfSchedule();   // 아직 미확인(또는 일시적 오류) → 계속 기다린다
+  })
+  .catch(function(){ _cfSchedule(); });
+}
+
+function _cfEnter(d){
+  _cfDone = true;
+  _cfStop();
+  var el = document.getElementById('cf-status');
+  if(el){
+    el.innerHTML = (_cfLang() === 'ko') ? '✅ 확인되었습니다. 이동 중…' : '✅ Confirmed. Taking you in…';
+  }
+  // 확인메일 링크가 돌아올 때와 동일한 해시 형식 → app.html 의 supabase-js 가 그대로 세션을 잡는다.
+  var hash = '#access_token=' + encodeURIComponent(d.access_token)
+           + '&expires_in=' + (d.expires_in || 3600)
+           + '&refresh_token=' + encodeURIComponent(d.refresh_token || '')
+           + '&token_type=bearer&type=signup';
+  var url = '/re/app' + (window._intent === 'subscribe' ? '?intent=subscribe' : '') + hash;
+  _cfPw = '';   // 비밀번호는 메모리에서 지운다
+  setTimeout(function(){ window.location.href = url; }, 600);
+}
+
+// 확인 메일 재발송 — app.html 의 재발송 화면과 같은 GoTrue 엔드포인트를 쓴다.
+// ⚠️ redirect_to 는 쿼리스트링으로만 전달된다(body 에 넣으면 무시됨 — 2026-07-27 사고 원인).
+function doResendSignup(){
+  var btn = document.getElementById('cf-resend');
+  var ko  = (_cfLang() === 'ko');
+  if(btn) btn.disabled = true;
+  showMsgEl('cf-msg', ko ? '보내는 중…' : 'Sending…', true);
+  fetch(SUPABASE_URL + '/auth/v1/resend?redirect_to=' + encodeURIComponent(_cfRedirect), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON },
+    body: JSON.stringify({ type: 'signup', email: _cfEmail })
+  })
+  .then(function(res){ return res.json().then(function(d){ return {ok: res.ok, data: d}; }); })
+  .then(function(r){
+    if(btn) btn.disabled = false;
+    if(r.ok){
+      showMsgEl('cf-msg', ko
+        ? '새 확인 메일을 보냈습니다. 스팸함도 함께 확인해 주세요.'
+        : 'New confirmation email sent. Please check your spam folder too.', true);
+      return;
+    }
+    var m = (r.data && (r.data.msg || r.data.error_description || r.data.message)) || '';
+    if(m.toLowerCase().indexOf('security purposes') > -1 || m.toLowerCase().indexOf('rate') > -1){
+      m = ko ? '잠시 후 다시 시도해 주세요.' : 'Please wait a moment before trying again.';
+    }
+    showMsgEl('cf-msg', m || (ko ? '발송에 실패했습니다.' : 'Could not send. Please try again.'), false);
+  })
+  .catch(function(){
+    if(btn) btn.disabled = false;
+    showMsgEl('cf-msg', ko ? '네트워크 오류가 발생했습니다.' : 'Network error. Please try again.', false);
+  });
+}
+
+// 범용 메시지 헬퍼 (su-msg / wl-msg 공용)
+function showMsgEl(id, text, ok){
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = text;
+  el.className = 'modal-msg show ' + (ok ? 'ok' : 'err');
+}
+
+
+var _REF_OPTS = {
+  ko: [['google','Google'],['facebook','Facebook'],['instagram','Instagram'],
+       ['naver','네이버'],['friend','친구'],['class','강의'],['other','기타']],
+  // 영어 화면에는 네이버를 빼둔다 (영어권 고객에게는 없는 경로)
+  en: [['google','Google'],['facebook','Facebook'],['instagram','Instagram'],
+       ['friend','Friend'],['class','Class'],['other','Other']]
+};
+// 첫 줄 문구 — 화면이 좁으면 짧은 쪽을 쓴다.
+// 기준 420px = 가입 창(max-width 380px)이 더 이상 제 폭을 못 갖는 지점.
+var _REF_Q = {
+  ko: { wide:'PracExam을 어디서 알고 오셨나요?', narrow:'PracExam을 어디서 알고 오셨나요?' },
+  en: { wide:'How did you hear about PracExam?', narrow:"How'd you hear about PracExam?" }
+};
+var _REF_ARIA  = { ko:'PracExam을 어디서 알고 오셨나요? (선택)', en:'How did you hear about PracExam? (optional)' };
+var _REF_OTHER = { ko:'PracExam을 어디서 알고 오셨는지 적어 주세요', en:'Tell us where you heard about PracExam' };
+
+function _curLang(){
+  return document.getElementById('html-root').className.indexOf('lang-en') > -1 ? 'en' : 'ko';
+}
+
+function _refBuild(){
+  var sel = document.getElementById('su-ref');
+  if (!sel) return;
+  var lang = _curLang();
+  var keep = sel.value;                       // 다시 그려도 고른 값은 지킨다
+  var q    = _REF_Q[lang][window.innerWidth < 420 ? 'narrow' : 'wide'];
+
+  sel.innerHTML = '';
+  var ph = document.createElement('option');
+  ph.value = ''; ph.textContent = q;
+  sel.appendChild(ph);
+  _REF_OPTS[lang].forEach(function(o){
+    var el = document.createElement('option');
+    el.value = o[0]; el.textContent = o[1];
+    sel.appendChild(el);
+  });
+
+  // 언어를 영어로 바꾸면 'naver' 가 목록에서 사라지므로 고른 값을 비운다
+  sel.value = keep;
+  if (sel.selectedIndex < 0) sel.value = '';
+
+  // 화면에 보이는 첫 줄이 폭에 따라 바뀌므로, 낭독기에는 언제나 같은 말을 준다
+  sel.setAttribute('aria-label', _REF_ARIA[lang]);
+  _refSync();
+}
+
+function _refSync(){
+  var sel   = document.getElementById('su-ref');
+  var other = document.getElementById('su-ref-other');
+  if (!sel || !other) return;
+  sel.classList.toggle('is-empty', !sel.value);
+  var isOther = (sel.value === 'other');
+  other.style.display = isOther ? 'block' : 'none';
+  other.placeholder = _REF_OTHER[_curLang()];
+  if (!isOther) other.value = '';
+}
+
+(function(){
+  var sel = document.getElementById('su-ref');
+  if (!sel) return;
+  sel.addEventListener('change', _refSync);
+  // 화면을 돌리거나 크기를 바꾸면 첫 줄 문구를 다시 고른다
+  window.addEventListener('resize', function(){ try { _refBuild(); } catch(e){} });
+  _refBuild();
+})();
+
+// ── RE exam-state select in the sign-up pop-up (list = /re-states.js) ──
+(function(){
+  var sel = document.getElementById('su-state');
+  if (!sel || !window.PE_RE_STATES) return;
+  PE_RE_STATES.forEach(function(st){ var o = document.createElement('option'); o.value = st.id; o.textContent = st.name; sel.appendChild(o); });
+  try { var q = new URLSearchParams(location.search).get('state'); sel.value = q || (window.PE_RE_STATE ? PE_RE_STATE.get() : ''); } catch(e){}
+  if (sel.selectedIndex < 0 && sel.options.length) sel.selectedIndex = 0;
+})();
+// site-common.js switches the language by class on #html-root — redraw the referral box when it changes (EA does it inside setLang)
+try { new MutationObserver(function(){ try { _refBuild(); } catch(e){} })
+        .observe(document.getElementById('html-root'), { attributes:true, attributeFilter:['class'] }); } catch(e){}
+</script>
+<script>
+// Copied from /ea/ (2026-10-30, boss: RE hero rotates like EA)
+// ── 히어로 사진 로테이션 (2026-09-13) ──────────────────────
+// ⚠️ 나머지 4장은 페이지 load 이벤트 «뒤»에만 받아온다 — 첫 화면 로딩 속도(LCP)에 영향 없게.
+// 🔴 prefers-reduced-motion 분기는 넣었다가 뺐다 — 브라우저마다(같은 기기의 크롬·엣지끼리도)
+// 그 설정 감지가 달라 fade 유무가 들쭉날쭉했다(사용자 실측). 이제 항상 돈다.
+(function(){
+  var root = document.getElementById('hero-rot');
+  if(!root) return;
+  var slides = Array.prototype.slice.call(root.querySelectorAll('.hero-photo'));
+  if(slides.length < 2) return;
+
+  function loadDeferred(){
+    slides.forEach(function(img){
+      if(img.dataset.src){
+        img.src = img.dataset.src;
+        if(img.dataset.srcset) img.srcset = img.dataset.srcset;
+      }
+    });
+  }
+  if(document.readyState === 'complete'){
+    setTimeout(loadDeferred, 300);
+  } else {
+    window.addEventListener('load', function(){
+      setTimeout(loadDeferred, 300);   // load 직후도 한 박자 늦춰 «정말 한가할 때» 받아온다
+    });
+  }
+
+  var i = 0;
+  setInterval(function(){
+    slides[i].classList.remove('rot-active');
+    i = (i + 1) % slides.length;
+    slides[i].classList.add('rot-active');
+  }, 15000);
+})();
+</script>
+<div class="mock-flag">MOCKUP · 부트캠프 랜딩 시안</div>
+</body>
+</html>
