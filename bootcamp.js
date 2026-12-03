@@ -365,12 +365,13 @@
   }
 
   // ── one day: ① read the theory → ② questions → ③ results ──
-  async function sheetBody(code){
+  async function sheetBody(code, lang){
     var res = (typeof _reWrBody === 'function') ? await _reWrBody(code, false) : await sb.rpc('get_war_room_topic', { p_code: code });
     if (res.error) throw res.error;
     var d = Array.isArray(res.data) ? res.data[0] : res.data;
     if (!d) return null;
-    return en() ? (d.body_en || d.body_ko) : (d.body_ko || d.body_en);
+    var wantEn = lang ? lang === 'en' : en();
+    return wantEn ? (d.body_en || d.body_ko) : (d.body_ko || d.body_en);
   }
   function dayOfCode(code, course){
     var c = OV && courseOf(course || (VIEW ? VIEW.course : curCourse())), d = null;
@@ -395,7 +396,12 @@
     var close = function(){ try { ov.remove(); } catch(e){} document.removeEventListener('keydown', onKey); };
     ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
     document.addEventListener('keydown', onKey);
-    ov.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd"><b>' + esc(titleOf(code) || '') + '</b></div>'
+    // boss 2026-12-03: the popup has its own KO / EN switch (read the English wording while studying in Korean, or the reverse)
+    var ovLang = en() ? 'en' : 'ko';
+    ov.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd" style="display:flex;align-items:center;gap:10px;"><b style="flex:1;min-width:0;">' + esc(titleOf(code) || '') + '</b>'
+      + '<span class="bc-ovlang" style="display:inline-flex;border:1px solid var(--bc-bd);border-radius:8px;overflow:hidden;flex:none;">'
+      + '<button type="button" data-l="ko" style="border:0;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">KO</button>'
+      + '<button type="button" data-l="en" style="border:0;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">EN</button></span></div>'
       + (d ? '<span class="tag">' + esc(d === CURDAY ? L('오늘(Day ' + d + ') 공부하는 이론', 'Today\'s theory (Day ' + d + ')')
                                   : (CURDAY && d < CURDAY) ? L('Day ' + d + '에서 공부한 이론', 'You studied this on Day ' + d)
                                   : L('Day ' + d + '에서 자세히 배웁니다', 'You study this on Day ' + d)) + '</span>' : '')
@@ -403,12 +409,26 @@
       + '<div class="ft"><button class="bc-b" id="bc-ov-close">' + esc(L('닫고 계속 공부', 'Close and keep studying')) + '</button></div></div>';
     document.body.appendChild(ov);
     ov.querySelector('#bc-ov-close').onclick = close;
-    sheetBody(code).then(function(body){
-      var b = ov.querySelector('#bc-ov-body'); if (!b) return;
-      if (!body){ b.textContent = L('지금은 이 이론을 열 수 없습니다.', 'This theory cannot be opened right now.'); return; }
-      b.innerHTML = _wrNbspJoin(body); try { _wrPostProcess(b); } catch(e){}
-      labelXrefs(b);
-    }, function(){ var b = ov.querySelector('#bc-ov-body'); if (b) b.textContent = L('불러오지 못했습니다.', 'Could not load.'); });
+    var paint = function(){
+      ov.querySelectorAll('.bc-ovlang button').forEach(function(x){
+        var on = x.getAttribute('data-l') === ovLang;
+        x.style.background = on ? 'var(--bc-main)' : 'transparent'; x.style.color = on ? '#fff' : 'var(--bc-main)';
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+    var load = function(){
+      paint();
+      sheetBody(code, ovLang).then(function(body){
+        var b = ov.querySelector('#bc-ov-body'); if (!b) return;
+        if (!body){ b.textContent = L('지금은 이 이론을 열 수 없습니다.', 'This theory cannot be opened right now.'); return; }
+        b.innerHTML = _wrNbspJoin(body); try { _wrPostProcess(b); } catch(e){}
+        labelXrefs(b);
+      }, function(){ var b = ov.querySelector('#bc-ov-body'); if (b) b.textContent = L('불러오지 못했습니다.', 'Could not load.'); });
+    };
+    ov.querySelectorAll('.bc-ovlang button').forEach(function(x){
+      x.onclick = function(e){ e.stopPropagation(); var l = x.getAttribute('data-l'); if (l === ovLang) return; ovLang = l; load(); };
+    });
+    load();
   }
   function stepsHtml(day, qn, doneQ, rr){
     var s = function(i, cls, title, sub){
