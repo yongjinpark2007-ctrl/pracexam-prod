@@ -64,6 +64,20 @@
     + '.bc-sub{color:var(--text-muted);font-size:14px;margin:-4px 0 16px;line-height:1.55;}'
     + '.bc-card{background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:16px 18px;margin-bottom:12px;}'
     + '.bc-card h3{font-size:15px;margin:0 0 10px;}'
+    // dashboard box = the live site's prem-card language (icon square · title · sub · progress ring on the right), in bootcamp green (boss 2026-12-03)
+    + '.bc-pc{position:relative;background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;box-shadow:var(--card-shadow);margin:0 0 1.25rem;transition:transform .15s,box-shadow .15s;}'
+    + '@media(hover:hover){.bc-pc:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.08);}}'
+    + '.bc-pc .ico{width:34px;height:34px;border-radius:9px;background:rgba(31,107,78,.14);display:flex;align-items:center;justify-content:center;flex:none;color:var(--bc-main);}'
+    + '.bc-pc .ico svg{width:19px;height:19px;}'
+    + '.bc-pc .bd{padding-right:96px;min-width:0;}'
+    + '.bc-pc .tt{font-size:16px;font-weight:800;color:var(--text-main);}'
+    + '.bc-pc .tt small{font-size:12px;font-weight:600;color:var(--text-muted);margin-left:6px;}'
+    + '.bc-pc .sub{font-size:13.5px;color:#4d6b5f;margin-top:3px;line-height:1.5;}'
+    + '.bc-ring{position:absolute;right:24px;top:50%;transform:translateY(-50%);width:66px;height:66px;border-radius:50%;pointer-events:none;}'
+    + '.bc-ring::before{content:"";position:absolute;inset:7px;background:var(--bc-tint);border-radius:50%;}'
+    + '.bc-ring .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--text-main);line-height:1.05;}'
+    + '.bc-ring .n small{font-size:9.5px;font-weight:700;color:var(--text-muted);}'
+    + '@media(max-width:640px){.bc-ring{width:52px;height:52px;right:12px;}.bc-ring::before{inset:5px;}.bc-ring .n{font-size:12.5px;}.bc-pc .bd{padding-right:62px;}.bc-pc .ico{width:30px;height:30px;border-radius:8px;}.bc-pc .ico svg{width:17px;height:17px;}}'
     + '.bc-hero{background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:16px;padding:16px 18px;margin-bottom:12px;box-shadow:var(--card-shadow);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;color:var(--text-main);}'
     + '.bc-hero .ic{color:var(--bc-main);display:flex;}.bc-hero .ic svg{width:34px;height:34px;}'
     + '.bc-hero .t{font-weight:800;font-size:17px;color:var(--bc-main);}'
@@ -219,11 +233,31 @@
     }, true);
     refreshDash();
   }
+  // dashboard box: click = open the bootcamp page; the day starts there (boss 2026-12-03 «부트 버튼을 누르면 부트 페이지로 들어가서 거기서 시작»)
+  function dashCardHtml(){
+    var e = OV && OV.enrollment, code = curCourse(), c = code && courseOf(code);
+    var pct = 0, sub;
+    if (!e || !c){
+      sub = L('하루 90분, 90일이면 시험 범위 완성 · 이론 학습과 문제 풀이를 한 코스로', '90 minutes a day, 90 days for the whole exam · theory and practice in one course');
+    } else {
+      var nd = nextDay(code), done = c.done, p = part(code, nd), qn = dayQ(code, nd);
+      pct = Math.round(100 * done / c.days);
+      sub = done >= c.days ? L('시험 범위 한 바퀴 완성! 다음 단계를 확인하세요', 'One full lap done! See your next steps')
+        : 'Day ' + nd + ' / ' + c.days + ' · ' + L('오늘: ', 'Today: ') + (dayTopics(code, nd) || ('Day ' + nd))
+          + (p.ids.length > 0 && p.ids.length < qn ? L(' · 이어서 ' + p.ids.length + '/' + qn, ' · continue ' + p.ids.length + '/' + qn) : ' · ' + L(qn + '문제', qn + ' questions'));
+    }
+    var ring = '<div class="bc-ring" style="background:conic-gradient(var(--bc-main) 0 ' + pct + '%,var(--ring-track,#e6ebec) ' + pct + '% 100%);"><div class="n">' + pct + '%<small>' + esc(L('진도', 'done')) + '</small></div></div>';
+    return '<div class="bc-pc" role="button" tabindex="0" onclick="showScreen(\'bootcamp\')" onkeydown="if(event.key===\'Enter\')showScreen(\'bootcamp\')">'
+      + '<div class="ico">' + ICON_LINE.replace('class="nav-ico"', '') + '</div>'
+      + '<div class="bd"><div class="tt">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + (en() ? '' : '<small>90-Day Exam Crash Course</small>') + '</div>'
+      + '<div class="sub">' + esc(sub) + '</div>' + (trialUser() ? '<div class="sub">🎁 ' + esc(L('무료 체험 중에도 이용 · 하루 10문제까지', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
+      + ring + '</div>';
+  }
   function refreshDash(){
     var box = document.getElementById('bc-dash-card'); if (!box) return;
     loadOV(false).then(function(){
       if (!OV || !(OV.courses || []).length || OV.access === 'none'){ box.innerHTML = ''; return; }
-      return loadTitles().then(function(){ box.innerHTML = heroHtml('dash'); });
+      return loadTitles().then(function(){ box.innerHTML = dashCardHtml(); });
     }, function(){ box.innerHTML = ''; });
   }
 
