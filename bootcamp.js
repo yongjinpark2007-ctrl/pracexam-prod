@@ -100,12 +100,12 @@
     var el = root(); if (!el) return;
     if (VIEW) return renderDay(VIEW.course, VIEW.day);
     el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div><div class="bc-sub">' + esc(L('불러오는 중…', 'Loading…')) + '</div>';
-    try { OV = await rpc('bootcamp_overview', { p_track: TRACK }); }
+    try { OV = await rpc('bootcamp_overview', { p_track: TRACK }); await loadTitles(); }
     catch(e){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div><div class="bc-card">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>'; return; }
     var head = '<div class="section-title">' + esc(NAME()) + '</div>'
       + (en() ? '' : '<div class="bc-note" style="margin:-8px 0 8px;">90-Day Exam Crash Course</div>')   // boss 2026-12-03: KO shows the English name once
-      + '<div class="bc-sub">' + esc(L('이론 학습과 문제 풀이를 한 코스로. 하루 90분: 그날의 이론 시트를 30분 읽고, 그 시트의 문제를 60분 풉니다.',
-          'Theory and practice in one course. 90 minutes a day: read the day\'s theory sheet (30 min), then answer that sheet\'s questions (60 min).')) + '</div>';
+      + '<div class="bc-sub">' + esc(L('이론 학습과 문제 풀이를 한 코스로. 하루 90분, 90일이면 시험 범위 한 바퀴 완성. 그날 주제의 이론을 30분 읽고, 그 주제의 문제를 60분 풉니다.',
+          'Theory and practice in one course. 90 minutes a day, one full lap of the exam in 90 days: read the day\'s theory (30 min), then answer that topic\'s questions (60 min).')) + '</div>';
     var courses = OV.courses || [];
     if (!courses.length){ el.innerHTML = head + '<div class="bc-card">' + esc(L('곧 열립니다.', 'Opening soon.')) + '</div>'; return; }
     if (OV.access === 'none'){
@@ -120,7 +120,7 @@
 
   function startHtml(courses){
     if (IS_RE){
-      return '<div class="bc-card"><b>' + esc(L('90일 동안 매일 시트 → 문제. 내셔널을 먼저, 주법을 나중에 공부합니다.', 'Every day: sheet, then questions. National first, then your state\'s law.')) + '</b>'
+      return '<div class="bc-card"><b>' + esc(L('90일 동안 매일 이론 → 문제. 내셔널을 먼저, 주법을 나중에 공부합니다.', 'Every day: theory, then questions. National first, then your state\'s law.')) + '</b>'
         + '<div class="bc-btns"><button class="btn-primary" onclick="PXBootcamp.start([\'' + esc(courses[0].code) + '\'])">' + esc(L('Day 1 시작하기', 'Start Day 1')) + '</button></div></div>';
     }
     return '<div class="bc-card" style="margin-bottom:14px;"><b>' + esc(L('먼저 Part 순서를 골라 주세요.', 'First, choose your Part order.')) + '</b>'
@@ -154,21 +154,34 @@
     var days = (c.day_sheets || []).map(function(row){
       var d = row[0], cls = done[d] ? 'done' : (d === next ? 'open' : 'lock');
       var click = (cls === 'lock') ? '' : ' onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')"';
-      return '<button class="bc-d ' + cls + '"' + click + ' title="' + esc((row[1] || []).join(', ')) + (row[2] ? ' (re-read)' : '') + ' · ' + row[3] + 'Q">' + d + '</button>';
+      // tooltip = topic titles (never codes, boss rule) + question count
+      var tt = (row[1] || []).map(function(code){ return titleOf(code); }).filter(Boolean).join(' · ');
+      return '<button class="bc-d ' + cls + '"' + click + ' title="' + esc(tt + (row[2] ? L(' (다시 읽기)', ' (re-read)') : '') + ' · ' + row[3] + L('문제', ' questions')) + '">' + d + '</button>';
     }).join('');
+    // boss via 창6: always pair the course's question count with the whole bank, and nudge to keep practicing
+    var rest = Math.max(0, (c.bank_q || 0) - (c.course_q || 0));
+    var scope = c.bank_q ? '<div class="bc-note">' + esc(L('부트캠프는 전체 ' + c.bank_q.toLocaleString() + '문제 가운데 약 ' + c.course_q.toLocaleString() + '문제로 시험 범위를 한 바퀴 돕니다. 나머지 ' + rest.toLocaleString() + '문제는 연습문제에서 계속 풀며 다져 주세요.',
+        'The course takes about ' + c.course_q.toLocaleString() + ' of our ' + c.bank_q.toLocaleString() + ' questions for one full lap. Keep practicing the other ' + rest.toLocaleString() + ' in Practice.')) + '</div>' : '';
     var trial = OV.access === 'trial' ? '<div class="bc-note">' + esc(L('체험 중에는 Day 1의 10문제까지 풀 수 있습니다.', 'During the trial you can do Day 1, up to 10 questions.')) + '</div>' : '';
-    var finished = c.done >= c.days ? '<div class="bc-card"><b>' + esc(L('이 코스를 마쳤습니다! 🎉', 'Course complete! 🎉')) + '</b><div class="bc-note">'
-      + esc(L('90일은 끝이 아니라 첫 바퀴입니다. 모의고사로 실력을 확인하고, 연습문제에서 아직 안 푼 문제와 틀린 문제를 이어서 풀며 그 주제의 이론 시트를 다시 보세요. 합격은 반복에서 나옵니다.',
-              'Day 90 is the first lap, not the finish. Check yourself with a mock exam, then keep going in Practice with unseen and missed questions, rereading each topic\'s sheet. Passing comes from repetition.')) + '</div>'
+    var finished = c.done >= c.days ? '<div class="bc-card"><b>' + esc(L('시험 범위 한 바퀴 완성! 🎉', 'One full lap of the exam complete! 🎉')) + '</b><div class="bc-note">'
+      + esc(L('이제 반복입니다. 모의고사로 실력을 확인하고, 연습문제에 남은 ' + rest.toLocaleString() + '문제와 틀린 문제를 풀며 그 주제의 이론을 다시 보세요. 합격은 반복에서 나옵니다.',
+              'Now comes repetition. Check yourself with a mock exam, then work through the other ' + rest.toLocaleString() + ' questions and your missed ones in Practice, rereading each topic\'s theory. Passing comes from repetition.')) + '</div>'
       + '<div class="bc-btns"><button class="btn-primary" onclick="showScreen(\'mock\')">' + esc(L('모의고사 보기', 'Take a mock exam')) + '</button>'
       + '<button class="btn-navy" onclick="showScreen(\'quiz-setup\')">' + esc(L('연습문제로 되풀이', 'Repeat in Practice')) + '</button></div></div>' : '';
     return tabs + finished + '<div class="bc-card"><b>' + esc(L(c.title_ko, c.title_en)) + '</b>'
       + '<div class="bc-bar"><i style="width:' + pct + '%"></i></div>'
-      + '<div class="bc-note">' + esc(L(c.done + '일 완료 · ' + (c.days - c.done) + '일 남음', c.done + ' days done · ' + (c.days - c.done) + ' to go')) + '</div>' + trial
+      + '<div class="bc-note">' + esc(L(c.done + '일 완료 · ' + (c.days - c.done) + '일 남음', c.done + ' days done · ' + (c.days - c.done) + ' to go')) + '</div>' + trial + scope
       + (next <= c.days ? '<div class="bc-btns"><button class="btn-primary" onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + next + ')">' + esc(L('Day ' + next + ' 시작', 'Start Day ' + next)) + '</button></div>' : '')
       + '</div><div class="bc-card"><div class="bc-grid">' + days + '</div></div>';
   }
   var VIEW_COURSE = null;
+  var TITLES = {};   // outline_code -> customer title (never show codes)
+  function titleOf(code){ return TITLES[code] || ''; }
+  function loadTitles(){
+    return Promise.resolve(typeof _wrTitlesLoad === 'function' ? _wrTitlesLoad() : null).then(function(tm){
+      if (tm) Object.keys(tm).forEach(function(k){ TITLES[k] = en() ? (tm[k].title_en || tm[k].title_ko) : (tm[k].title_ko || tm[k].title_en); });
+    }, function(){});
+  }
 
   // ── one day: Step 1 read, Step 2 questions ──
   async function sheetBody(code){
@@ -210,11 +223,11 @@
     try { var tm = await _wrTitlesLoad(); if (tm) Object.keys(tm).forEach(function(k){ titles[k] = en() ? (tm[k].title_en || tm[k].title_ko) : (tm[k].title_ko || tm[k].title_en); }); } catch(e){}
     var ids = d.question_ids || [];
     var html = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div>' + back
-      + '<div class="bc-step">① ' + esc(L(d.reread ? '시트 다시 읽기 (약 30분)' : '시트 읽기 (약 30분)', d.reread ? 'Re-read the sheet (about 30 min)' : 'Read the sheet (about 30 min)')) + '</div>'
-      + (d.reread ? '<div class="bc-note">' + esc(L('이 시트는 문제가 많아 이틀에 나눠 풉니다. 오늘은 다시 읽고 나머지 문제를 풉니다.', 'This sheet has many questions, so it spans two days. Re-read it today and do the rest of its questions.')) + '</div>' : '')
-      + (d.sheets || []).map(function(code, i){ return '<div class="bc-card bc-sheet" id="bc-sheet-' + i + '"><div class="wr-title">' + esc(titles[code] || code) + '</div><div class="wr-loading">' + esc(L('불러오는 중…', 'Loading…')) + '</div></div>'; }).join('')
+      + '<div class="bc-step">① ' + esc(L(d.reread ? '이론 다시 읽기 (약 30분)' : '이론 읽기 (약 30분)', d.reread ? 'Re-read the theory (about 30 min)' : 'Read the theory (about 30 min)')) + '</div>'
+      + (d.reread ? '<div class="bc-note">' + esc(L('이 주제는 문제가 많아 이틀에 나눠 풉니다. 오늘은 이론을 다시 읽고 나머지 문제를 풉니다.', 'This topic has many questions, so it spans two days. Re-read the theory today and do the rest of its questions.')) + '</div>' : '')
+      + (d.sheets || []).map(function(code, i){ return '<div class="bc-card bc-sheet" id="bc-sheet-' + i + '"><div class="wr-title">' + esc(titles[code] || '') + '</div><div class="wr-loading">' + esc(L('불러오는 중…', 'Loading…')) + '</div></div>'; }).join('')
       + '<div id="bc-videos"></div>'
-      + '<div class="bc-step">② ' + esc(L('이 시트의 문제 풀기 (' + ids.length + '문제, 약 60분)', 'Answer this sheet\'s questions (' + ids.length + ', about 60 min)')) + '</div>'
+      + '<div class="bc-step">② ' + esc(L('이 주제의 문제 풀기 (' + ids.length + '문제, 약 60분)', 'Answer this topic\'s questions (' + ids.length + ', about 60 min)')) + '</div>'
       + (d.trial_cut ? '<div class="bc-note">' + esc(L('체험은 오늘 ' + d.total + '문제 가운데 10문제까지입니다.', 'Trial: 10 of today\'s ' + d.total + ' questions.')) + '</div>' : '')
       + '<div class="bc-btns"><button class="btn-primary" id="bc-go" onclick="PXBootcamp.go(\'' + esc(course) + '\',' + day + ')">' + esc(L('다 읽었습니다 → 문제 풀기', 'Done reading → Start questions')) + '</button></div>';
     el.innerHTML = html;
@@ -233,13 +246,13 @@
     (d.sheets || []).forEach(function(code, i){
       sheetBody(code).then(function(body){
         var box = document.getElementById('bc-sheet-' + i); if (!box) return;
-        if (!body){ box.innerHTML = '<div class="wr-title">' + esc(titles[code] || code) + '</div><div class="wr-empty">' + esc(L('오늘 열람 한도를 넘었거나 열 수 없는 시트입니다.', 'This sheet cannot be opened right now.')) + '</div>'; return; }
-        box.innerHTML = '<div class="wr-title">' + esc(titles[code] || code) + '</div><div class="wr-body">' + _wrNbspJoin(body) + '</div>';
+        if (!body){ box.innerHTML = '<div class="wr-title">' + esc(titles[code] || '') + '</div><div class="wr-empty">' + esc(L('지금은 이 이론을 열 수 없습니다.', 'This theory cannot be opened right now.')) + '</div>'; return; }
+        box.innerHTML = '<div class="wr-title">' + esc(titles[code] || '') + '</div><div class="wr-body">' + _wrNbspJoin(body) + '</div>';
         try { _wrPostProcess(box); } catch(e){}
         labelXrefs(box, course);
         try { sb.rpc('log_war_room_view', { p_code: code }).then(function(){}, function(){}); } catch(e){}
       }, function(){
-        var box = document.getElementById('bc-sheet-' + i); if (box) box.innerHTML = '<div class="wr-title">' + esc(titles[code] || code) + '</div><div class="wr-empty">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>';
+        var box = document.getElementById('bc-sheet-' + i); if (box) box.innerHTML = '<div class="wr-title">' + esc(titles[code] || '') + '</div><div class="wr-empty">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>';
       });
     });
   }
@@ -329,4 +342,16 @@
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureDom); else ensureDom();
+
+  // Direct link for the landing / intro pages (창6): /re/app?bootcamp=1 opens the bootcamp once the app is ready.
+  // A page can also set localStorage px_open_bootcamp = {"t": Date.now()} before sending a new user to sign-up;
+  // the flag lives 24 hours, so the bootcamp opens on the first app load after sign-up.
+  try { if (new URLSearchParams(location.search).get('bootcamp') === '1') localStorage.setItem('px_open_bootcamp', JSON.stringify({ t: Date.now() })); } catch(e){}
+  (function waitOpen(n){
+    var f = null; try { f = JSON.parse(localStorage.getItem('px_open_bootcamp') || 'null'); } catch(e){}
+    if (!f || !f.t || Date.now() - f.t > 86400000){ try { localStorage.removeItem('px_open_bootcamp'); } catch(e){} return; }
+    var ready = false; try { ready = !!(SB_USER && S && S.questions && S.questions.length); } catch(e){}
+    if (ready){ try { localStorage.removeItem('px_open_bootcamp'); } catch(e){} showScreen('bootcamp'); return; }
+    if (n < 120) setTimeout(function(){ waitOpen(n + 1); }, 500);   // about 60 s; not signed in yet = the flag waits for after sign-up
+  })(0);
 })();
