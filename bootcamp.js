@@ -278,7 +278,7 @@
       head = done >= c.days ? L('90일 완주!', 'All 90 days done!') : 'Day ' + nd + ' / ' + c.days + ' · ' + L('남은 날 ' + (c.days - done) + '일', (c.days - done) + ' days left');
     }
     var v = Math.max(0, Math.min(100, pct));
-    var ring = '<div class="bc-ring' + (v >= 100 ? ' pr-full' : '') + '" role="img" aria-label="' + v + '%" style="background:conic-gradient(var(--bc-main) 0 ' + v + '%,var(--ring-track) ' + v + '% 100%);">'
+    var ring = '<div class="bc-ring' + (v >= 100 ? ' pr-full' : '') + '" role="img" aria-label="' + v + '%" style="background:conic-gradient(var(--bc-main) 0 ' + v + '%,#F6D6B8 ' + v + '% 100%);">'
       + (v > 0 ? '<span class="pr-cap"></span><span class="pr-cap" style="transform:rotate(' + (v * 3.6) + 'deg);"></span>' : '')
       + '<span class="pr-n"><b>' + v + '<i>%</i></b></span></div>';
     return '<div class="sts-section-title">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + '</div>'
