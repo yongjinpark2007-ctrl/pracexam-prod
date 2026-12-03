@@ -103,6 +103,7 @@
     try { OV = await rpc('bootcamp_overview', { p_track: TRACK }); }
     catch(e){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div><div class="bc-card">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>'; return; }
     var head = '<div class="section-title">' + esc(NAME()) + '</div>'
+      + (en() ? '' : '<div class="bc-note" style="margin:-8px 0 8px;">90-Day Exam Crash Course</div>')   // boss 2026-12-03: KO shows the English name once
       + '<div class="bc-sub">' + esc(L('이론 학습과 문제 풀이를 한 코스로. 하루 90분: 그날의 이론 시트를 30분 읽고, 그 시트의 문제를 60분 풉니다.',
           'Theory and practice in one course. 90 minutes a day: read the day\'s theory sheet (30 min), then answer that sheet\'s questions (60 min).')) + '</div>';
     var courses = OV.courses || [];
