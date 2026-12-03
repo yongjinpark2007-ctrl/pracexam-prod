@@ -12157,5 +12157,16 @@ document.addEventListener('keydown', function(e){
 })();
 </script>
 <script src="/app-reviews.js?v=20261130c" defer></script>
+<script>
+/* War Room sheet links (boss 2026-12-03): a sheet names another sheet by its title, and the code sits only in
+   data-code (customers never see codes). A click opens that sheet in War Room. The bootcamp adds the day label. */
+document.addEventListener('click', function(ev){
+  var a = (ev.target && ev.target.closest) ? ev.target.closest('a.wr-xref') : null;
+  if (!a) return;
+  ev.preventDefault();
+  var code = a.getAttribute('data-code');
+  if (code) { try { openWarRoomTopic(code); } catch(e){} }
+});
+</script>
 </body>
 </html>
