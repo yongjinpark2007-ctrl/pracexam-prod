@@ -60,7 +60,8 @@
     + '.bc-note{font-size:13px;color:var(--text-muted);margin-top:6px;}'
     + '.bc-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}'
     + '.bc-dash{cursor:pointer;display:flex;align-items:center;gap:12px;}'
-    + '.bc-dash b{font-size:15px;}';
+    + '.bc-dash b{font-size:15px;}'
+    + '.bc-xday{font-size:.9em;color:var(--text-muted);}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   // ── DOM: screen, nav button, dashboard card ──
@@ -173,6 +174,18 @@
     if (!d) return null;
     return en() ? (d.body_en || d.body_ko) : (d.body_ko || d.body_en);
   }
+  // a sheet names another sheet by title (a.wr-xref, code in data-code): show the day it is read in THIS course
+  function labelXrefs(box, course){
+    var c = OV && courseOf(course); if (!c) return;
+    box.querySelectorAll('a.wr-xref').forEach(function(a){
+      var code = a.getAttribute('data-code'), d = null;
+      (c.day_sheets || []).some(function(row){ if ((row[1] || []).indexOf(code) >= 0){ d = row[0]; return true; } return false; });
+      if (d && !(a.nextSibling && a.nextSibling.className === 'bc-xday')){
+        var s = document.createElement('span'); s.className = 'bc-xday'; s.textContent = ' (Day ' + d + ')';
+        a.parentNode.insertBefore(s, a.nextSibling);
+      }
+    });
+  }
   async function renderDay(course, day){
     var el = root(); if (!el) return;
     el.innerHTML = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div><div class="bc-sub">' + esc(L('불러오는 중…', 'Loading…')) + '</div>';
@@ -208,6 +221,7 @@
         if (!body){ box.innerHTML = '<div class="wr-title">' + esc(titles[code] || code) + '</div><div class="wr-empty">' + esc(L('오늘 열람 한도를 넘었거나 열 수 없는 시트입니다.', 'This sheet cannot be opened right now.')) + '</div>'; return; }
         box.innerHTML = '<div class="wr-title">' + esc(titles[code] || code) + '</div><div class="wr-body">' + _wrNbspJoin(body) + '</div>';
         try { _wrPostProcess(box); } catch(e){}
+        labelXrefs(box, course);
         try { sb.rpc('log_war_room_view', { p_code: code }).then(function(){}, function(){}); } catch(e){}
       }, function(){
         var box = document.getElementById('bc-sheet-' + i); if (box) box.innerHTML = '<div class="wr-title">' + esc(titles[code] || code) + '</div><div class="wr-empty">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>';
