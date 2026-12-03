@@ -20,7 +20,7 @@ const KO_DESC  = "차세대 시험 준비 플랫폼. 미국 세무사, Enrolled 
 const KO_HUB_TITLE = "PracExam | 미국 세무사 · EA, 부동산 시험 준비의 새로운 기준";
 const KO_HUB_DESC  = "차세대 시험 준비 플랫폼. 미국 세무사, Enrolled Agent · EA 시험과 미국 부동산 중개인, 라이센스, 에이전트, Real Estate License 시험 실전 문제은행. 시험을 고르고 바로 연습하세요.";
 const KO_RE_TITLE  = "미국 부동산 중개인, 라이센스, 에이전트 시험 준비의 새로운 기준 | PracExam";
-const KO_RE_DESC   = "차세대 시험 준비 플랫폼. 미국 부동산 중개인, 라이센스, 에이전트, Real Estate License, Broker 시험 실전 문제. National과 주별 문제, 캘리포니아·워싱턴주·텍사스·일리노이·조지아·플로리다·버지니아·뉴저지·뉴욕. California, Washington, Texas, Illinois, Georgia, Florida, Virginia, New Jersey, New York. 문항별 해설과 시험 팁.";
+const KO_RE_DESC   = "차세대 시험 준비 플랫폼. 미국 부동산 중개인, 라이센스, 에이전트, Real Estate License 시험 실전 문제. National과 주별 문제, 캘리포니아·워싱턴주·텍사스·일리노이·조지아·플로리다·버지니아·뉴저지·뉴욕. California, Washington, Texas, Illinois, Georgia, Florida, Virginia, New Jersey, New York. 문항별 해설과 시험 팁.";
 
 // 경로 → 한글 제목·설명
 function koCopy(url) {
