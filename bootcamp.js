@@ -628,6 +628,9 @@
         if (b && bootcampQuizLive() && !(window._wrFromQuiz && document.getElementById('screen-warroom') && document.getElementById('screen-warroom').classList.contains('active'))){
           b.style.background = 'linear-gradient(135deg,#C2561A,#EE8A2C)';
           b.style.boxShadow = '0 4px 14px rgba(194,86,26,.45)';
+          // boss 2026-12-03: say «부트캠프 계속», not «학습 재개»
+          var lab = document.getElementById('resume-badge-label');
+          if (lab) lab.innerHTML = '▶ ' + esc(L('부트캠프 계속', 'Continue Crash Course')) + ' <span style="opacity:.85;font-weight:500;">(' + ((S.quizIdx || 0) + 1) + '/' + (S.quizQueue || []).length + ')</span>';
         }
       } catch(e){}
       return r;
