@@ -618,6 +618,22 @@
       return !!(live && (S.quizQueue || []).join(',') === live.key);
     } catch(e){ return false; }
   }
+  // boss 2026-12-03: during a bootcamp session the floating «학습 재개» button is bootcamp orange, not the practice green
+  if (typeof window.updateResumeBadge === 'function' && !window.updateResumeBadge._bc){
+    var _urb = window.updateResumeBadge;
+    window.updateResumeBadge = function(){
+      var r = _urb.apply(this, arguments);
+      try {
+        var b = document.getElementById('resume-badge');
+        if (b && bootcampQuizLive() && !(window._wrFromQuiz && document.getElementById('screen-warroom') && document.getElementById('screen-warroom').classList.contains('active'))){
+          b.style.background = 'linear-gradient(135deg,#C2561A,#EE8A2C)';
+          b.style.boxShadow = '0 4px 14px rgba(194,86,26,.45)';
+        }
+      } catch(e){}
+      return r;
+    };
+    window.updateResumeBadge._bc = true;
+  }
   var _openWr = window.openWarRoomTopic;
   if (typeof _openWr === 'function'){
     window.openWarRoomTopic = function(code, q){
