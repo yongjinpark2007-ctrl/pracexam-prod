@@ -78,7 +78,7 @@
     + '.bc-ring{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:66px;height:66px;border-radius:50%;pointer-events:none;}'
     + '.bc-ring::before{content:"";position:absolute;inset:7px;background:var(--bc-tint);border-radius:50%;z-index:2;}'
     + '.bc-ring .pr-cap{position:absolute;inset:0;z-index:1;}'
-    + '.bc-ring .pr-cap::before{content:"";position:absolute;top:0;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--progress-bar);}'
+    + '.bc-ring .pr-cap::before{content:"";position:absolute;top:0;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--bc-main);}'
     + '.bc-ring .pr-n{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:var(--text-main);line-height:1;}'
     + '.bc-ring .pr-n b{position:relative;font-weight:800;}'
     + '.bc-ring .pr-n i{position:absolute;left:100%;bottom:1px;font-style:normal;font-size:10px;font-weight:700;margin-left:1px;}'
@@ -271,7 +271,7 @@
       head = done >= c.days ? L('90일 완주!', 'All 90 days done!') : 'Day ' + nd + ' / ' + c.days + ' · ' + L('남은 날 ' + (c.days - done) + '일', (c.days - done) + ' days left');
     }
     var v = Math.max(0, Math.min(100, pct));
-    var ring = '<div class="bc-ring' + (v >= 100 ? ' pr-full' : '') + '" role="img" aria-label="' + v + '%" style="background:conic-gradient(var(--progress-bar) 0 ' + v + '%,var(--ring-track) ' + v + '% 100%);">'
+    var ring = '<div class="bc-ring' + (v >= 100 ? ' pr-full' : '') + '" role="img" aria-label="' + v + '%" style="background:conic-gradient(var(--bc-main) 0 ' + v + '%,var(--ring-track) ' + v + '% 100%);">'
       + (v > 0 ? '<span class="pr-cap"></span><span class="pr-cap" style="transform:rotate(' + (v * 3.6) + 'deg);"></span>' : '')
       + '<span class="pr-n"><b>' + v + '<i>%</i></b></span></div>';
     return '<div class="sts-section-title">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + '</div>'
