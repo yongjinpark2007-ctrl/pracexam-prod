@@ -444,8 +444,13 @@
           'The free trial allows 10 questions a day. Today you can answer ' + tl + '; the other ' + (left.length - tl) + ' continue tomorrow. Upgrade to Pro to finish them all today.')) + '</div>' : '';
     var html = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div>' + back
       + stepsHtml(day, ids.length, p.ids.length)
-      + '<div class="bc-step">📖 ' + esc(L(d.reread ? '이론 다시 읽기 · 약 30분' : '이론 읽기 · 약 30분', d.reread ? 'Re-read the theory · about 30 min' : 'Read the theory · about 30 min')) + '</div>'
-      + (d.reread ? '<div class="bc-note" style="margin:-4px 0 10px;">' + esc(L('이 주제는 문제가 많아 이틀에 나눠 풉니다. 오늘은 이론을 다시 읽고 나머지 문제를 풉니다.', 'This topic has many questions, so it spans two days. Re-read the theory today and do the rest of its questions.')) + '</div>' : '')
+      // boss 2026-12-03: on a «다시 읽기» day say WHY the same theory comes again — an important topic that needs more practice; review the theory, then solve new questions
+      + (d.reread ? '<div style="background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.6;">'
+          + '<b style="color:var(--bc-main);">🔁 ' + esc(L('오늘은 복습하는 날입니다', 'Today is a review day')) + '</b><br>'
+          + esc(L('Day ' + (Number(day) - 1) + '와 같은 주제입니다. 시험에 자주 나오는 중요한 주제라 문제를 더 풀어 보도록 하루를 더 넣었습니다. 이론을 한 번 더 가볍게 복습하고, 아직 풀지 않은 새 문제를 풉니다.',
+                  'Same topic as Day ' + (Number(day) - 1) + '. It is an important topic that shows up often on the exam, so it gets one more day of practice. Review the theory once more, then solve new questions you have not seen yet.'))
+          + '</div>' : '')
+      + '<div class="bc-step">📖 ' + esc(L(d.reread ? '이론 복습 · 가볍게' : '이론 읽기 · 약 30분', d.reread ? 'Review the theory · a quick read' : 'Read the theory · about 30 min')) + '</div>'
       + (d.sheets || []).map(function(code, i){ return '<div class="bc-card bc-sheet" id="bc-sheet-' + i + '"><div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-loading">' + esc(L('불러오는 중…', 'Loading…')) + '</div></div>'; }).join('')
       + '<div id="bc-videos"></div>'
       + '<div class="bc-step">✍️ ' + esc(L('같은 주제의 문제 ' + ids.length + '개 · 약 60분', ids.length + ' questions on the same topic · about 60 min')) + '</div>'
