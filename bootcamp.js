@@ -191,8 +191,9 @@
     var open = '<div class="bc-hero' + (dash ? ' dash' : '') + '"' + (dash ? ' onclick="showScreen(\'bootcamp\')"' : '') + '><div class="ic">' + ICON_LINE.replace('class="nav-ico"', '') + '</div><div>';
     var title = '<div class="t">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + '</div>';
     if (!e || !c){
+      if (!dash && stateName()) title = '<div class="t">' + esc(L(stateName() + ' 코스', stateName() + ' course')) + '</div>';
       return open + title
-        + '<div class="s">' + esc(L('하루 90분, 90일이면 시험 범위 완성. 이론 학습과 문제 풀이를 한 코스로.', '90 minutes a day, 90 days to cover the whole exam. Theory and practice in one course.')) + '</div>'
+        + '<div class="s">' + esc(L('이론 학습과 문제 풀이를 한 코스로 · 하루 90분, 90일이면 시험 범위 완성', 'Theory and practice in one course · 90 minutes a day, 90 days for the whole exam')) + '</div>'
         + trialLine() + '</div>'
         + '<button class="bc-b go" onclick="event.stopPropagation();' + (dash ? 'showScreen(\'bootcamp\')' : 'PXBootcamp.startDefault()') + '">' + esc(L('부트캠프 시작하기', 'Start the course')) + ' →</button></div>';
     }
@@ -303,16 +304,17 @@
         + '<div class="bc-btns"><button class="btn-primary" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div></div>';
       return;
     }
-    if (!OV.enrollment){ el.innerHTML = head + (IS_RE ? heroHtml('map') : '') + startHtml(courses); return; }
+    // boss 2026-12-03 «중복내용이 너무 많아요»: the start view says each thing once — no page subtitle here, the card and the 3 steps carry it
+    if (!OV.enrollment){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div>' + (IS_RE ? heroHtml('map') : '') + startHtml(courses); return; }
     el.innerHTML = head + mapHtml();
   }
 
   function startHtml(courses){
     if (IS_RE){
       return '<div class="bc-card"><h3>' + esc(L('이렇게 진행합니다', 'How it works')) + '</h3>'
-        + '<div class="bc-stat"><span>📖 ' + esc(L('하루 약 30분 이론', 'About 30 min of theory a day')) + '</span><b>' + esc(L('내셔널 먼저, 주법은 뒤에', 'National first, then state law')) + '</b></div>'
-        + '<div class="bc-stat"><span>✍️ ' + esc(L('같은 주제의 문제', 'Questions on the same topic')) + '</span><b>' + esc(L('하루 약 20문제', 'About 20 a day')) + '</b></div>'
-        + '<div class="bc-stat"><span>📈 ' + esc(L('다 풀면 다음 날이 열립니다', 'Finish a day to open the next')) + '</span><b>Day 1 → 90</b></div></div>';
+        + '<div class="bc-stat"><span>📖 ' + esc(L('① 이론 30분', '① Theory · 30 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
+        + '<div class="bc-stat"><span>✍️ ' + esc(L('② 문제 60분', '② Questions · 60 min')) + '</span><b>' + esc(L('같은 주제의 문제 · 하루 약 20문제', 'Same topic · about 20 a day')) + '</b></div>'
+        + '<div class="bc-stat"><span>🏁 ' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(L('내셔널 먼저, 주법은 뒤에 · 다 풀면 다음 날이 열립니다', 'National first, then state law · finish a day to open the next')) + '</b></div></div>';
     }
     return '<div class="bc-card" style="margin-bottom:14px;"><b>' + esc(L('먼저 Part 순서를 골라 주세요.', 'First, choose your Part order.')) + '</b>'
       + '<div class="bc-note">' + esc(L('Part마다 90일 코스입니다. 한 Part가 끝나면 그 Part 모의고사를 보고 다음 Part로 넘어갑니다.', 'Each Part is a 90-day course. After a Part, take its mock exam, then move to the next Part.')) + '</div></div>'
