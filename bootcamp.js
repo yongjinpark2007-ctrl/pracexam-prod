@@ -1,4 +1,4 @@
-/* 90-Day Exam Crash Bootcamp / 90일 단기 완성 부트캠프 — shared by the EA app (/app) and the RE app (/re/app).
+/* 90-Day Exam Crash Course / 90일 단기 완성 부트캠프 — shared by the EA app (/app) and the RE app (/re/app).
    Boss 2026-12-03 (review_app p90d-decisions, decisions2):
      a day = read the War Room sheet(s) first (about 30 min), then answer ONLY those sheets' questions (about 60 min)
      next day opens when today is done · no review days · subscribers of that exam · trial = Day 1, 10 questions
@@ -22,7 +22,7 @@
   function L(ko, e){ return en() ? e : ko; }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function toast(m){ try { showToast(m); } catch(e){} }
-  function NAME(){ return L('90일 단기 완성 부트캠프', '90-Day Exam Crash Bootcamp'); }
+  function NAME(){ return L('90일 단기 완성 부트캠프', '90-Day Exam Crash Course'); }
 
   var ORDERS = [
     { o: ['EA-P1','EA-P2','EA-P3'], ko: '정통 코스', ko2: '세무 경험이 있고 1년 안에 취득을 목표로 하는 분', en: 'Standard track', en2: 'Tax experience, aiming to pass within a year' },
@@ -81,7 +81,7 @@
     if (an && an.parentNode){
       var b = document.createElement('button'); b.className = 'nav-btn'; b.id = 'nav-bootcamp';
       b.onclick = function(){ showScreen('bootcamp'); try { closeDrawer(); } catch(e){} };
-      b.textContent = '🏕 ' + L('부트캠프', 'Bootcamp');
+      b.textContent = '🏕 ' + L('부트캠프', 'Crash Course');
       an.parentNode.insertBefore(b, an.nextSibling);
     }
     var card = document.createElement('div'); card.className = 'bc-card bc-dash'; card.id = 'bc-dash-card';
@@ -293,7 +293,7 @@
     var setBtns = function(html){ if (btns) btns.innerHTML = html; };
     if (!allDone){
       setBtns('<button class="btn-primary" style="flex:1;" onclick="PXBootcamp.open(\'' + esc(live.course) + '\',' + live.day + ')">' + esc(L('Day ' + live.day + ' 다시 하기', 'Redo Day ' + live.day)) + '</button>'
-        + '<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('부트캠프', 'Bootcamp')) + '</button>');
+        + '<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('부트캠프', 'Crash Course')) + '</button>');
       return r;
     }
     rpc('bootcamp_mark', { p_course: live.course, p_day: live.day, p_what: 'done', p_answered: answered, p_correct: correct }).then(function(ov){
@@ -304,12 +304,12 @@
         ? '<button class="btn-primary" style="flex:1;" onclick="showPricingModal()">' + esc(L('Day 1 완료! Pro로 90일 이어 가기', 'Day 1 done! Go Pro for all 90 days')) + '</button>'
         : last
           ? '<button class="btn-primary" style="flex:1;" onclick="showScreen(\'mock\')">' + esc(L('코스 완료! 모의고사 보기', 'Course done! Take a mock exam')) + '</button>'
-            + '<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('부트캠프', 'Bootcamp')) + '</button>'
+            + '<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('부트캠프', 'Crash Course')) + '</button>'
           : '<button class="btn-primary" style="flex:1;" onclick="PXBootcamp.open(\'' + esc(live.course) + '\',' + (live.day + 1) + ')">' + esc(L('Day ' + (live.day + 1) + ' 시작 →', 'Start Day ' + (live.day + 1) + ' →')) + '</button>'
-            + '<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('부트캠프', 'Bootcamp')) + '</button>');
+            + '<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('부트캠프', 'Crash Course')) + '</button>');
       toast('🏕 ' + L('Day ' + live.day + ' 완료', 'Day ' + live.day + ' complete'));
     }, function(){
-      setBtns('<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('부트캠프', 'Bootcamp')) + '</button>');
+      setBtns('<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('부트캠프', 'Crash Course')) + '</button>');
     });
     return r;
   };
