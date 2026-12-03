@@ -61,7 +61,10 @@
     + '.bc-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}'
     + '.bc-dash{cursor:pointer;display:flex;align-items:center;gap:12px;}'
     + '.bc-dash b{font-size:15px;}'
-    + '.bc-xday{font-size:.9em;color:var(--text-muted);}';
+    + '.bc-xday{font-size:.9em;color:var(--text-muted);}'
+    + '.bc-vids{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:6px;}'
+    + '.bc-vid{width:260px;max-width:100%;}'
+    + '.bc-vid iframe{width:100%;aspect-ratio:9/16;border:0;border-radius:12px;background:#000;}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   // ── DOM: screen, nav button, dashboard card ──
@@ -209,12 +212,23 @@
       + '<div class="bc-step">① ' + esc(L(d.reread ? '시트 다시 읽기 (약 30분)' : '시트 읽기 (약 30분)', d.reread ? 'Re-read the sheet (about 30 min)' : 'Read the sheet (about 30 min)')) + '</div>'
       + (d.reread ? '<div class="bc-note">' + esc(L('이 시트는 문제가 많아 이틀에 나눠 풉니다. 오늘은 다시 읽고 나머지 문제를 풉니다.', 'This sheet has many questions, so it spans two days. Re-read it today and do the rest of its questions.')) + '</div>' : '')
       + (d.sheets || []).map(function(code, i){ return '<div class="bc-card bc-sheet" id="bc-sheet-' + i + '"><div class="wr-title">' + esc(titles[code] || code) + '</div><div class="wr-loading">' + esc(L('불러오는 중…', 'Loading…')) + '</div></div>'; }).join('')
+      + '<div id="bc-videos"></div>'
       + '<div class="bc-step">② ' + esc(L('이 시트의 문제 풀기 (' + ids.length + '문제, 약 60분)', 'Answer this sheet\'s questions (' + ids.length + ', about 60 min)')) + '</div>'
       + (d.trial_cut ? '<div class="bc-note">' + esc(L('체험은 오늘 ' + d.total + '문제 가운데 10문제까지입니다.', 'Trial: 10 of today\'s ' + d.total + ' questions.')) + '</div>' : '')
       + '<div class="bc-btns"><button class="btn-primary" id="bc-go" onclick="PXBootcamp.go(\'' + esc(course) + '\',' + day + ')">' + esc(L('다 읽었습니다 → 문제 풀기', 'Done reading → Start questions')) + '</button></div>';
     el.innerHTML = html;
     PXBootcamp._ids = ids;
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){}
+    // related Shorts for today's sheets (boss 2026-12-03: «쇼츠도 관련이 있으면 관련 영상으로 넣어야»)
+    rpc('bootcamp_videos', { p_track: TRACK, p_sheets: d.sheets || [] }).then(function(vs){
+      var box = document.getElementById('bc-videos'); if (!box || !vs || !vs.length) return;
+      box.innerHTML = '<div class="bc-step">🎬 ' + esc(L('관련 영상', 'Related video')) + '</div><div class="bc-vids">' + vs.map(function(v){
+        var id = en() ? (v.youtube_id_en || v.youtube_id_ko) : (v.youtube_id_ko || v.youtube_id_en);
+        var title = en() ? (v.title_en || v.title_ko) : (v.title_ko || v.title_en);
+        if (!id) return '<div class="bc-card">🔒 ' + esc(title || '') + '</div>';
+        return '<div class="bc-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0" title="' + esc(title || '') + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="bc-note">' + esc(title || '') + '</div></div>';
+      }).join('') + '</div>';
+    }, function(){});
     (d.sheets || []).forEach(function(code, i){
       sheetBody(code).then(function(body){
         var box = document.getElementById('bc-sheet-' + i); if (!box) return;
