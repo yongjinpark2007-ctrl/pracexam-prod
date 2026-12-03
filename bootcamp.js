@@ -410,12 +410,12 @@
       labelXrefs(b);
     }, function(){ var b = ov.querySelector('#bc-ov-body'); if (b) b.textContent = L('불러오지 못했습니다.', 'Could not load.'); });
   }
-  function stepsHtml(day, qn, doneQ){
+  function stepsHtml(day, qn, doneQ, rr){
     var s = function(i, cls, title, sub){
       return '<div class="bc-s ' + cls + '"><div class="k">' + (cls === 'done' ? '✓' : i) + '</div><div><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div></div>'; };
     var tomorrow = dayTopics(VIEW ? VIEW.course : curCourse(), day + 1);
     return '<div class="bc-steps">'
-      + s(1, doneQ ? 'done' : 'now', L('이론 읽기', 'Read the theory'), L('약 30분', 'about 30 min'))
+      + s(1, doneQ ? 'done' : 'now', rr ? L('이론 복습', 'Review the theory') : L('이론 읽기', 'Read the theory'), rr ? L('가볍게', 'a quick read') : L('약 30분', 'about 30 min'))
       + s(2, doneQ ? 'now' : '', L('오늘의 문제 ' + qn + '개', 'Today\'s ' + qn + ' questions'), doneQ ? L(doneQ + ' / ' + qn + ' 풀었음', doneQ + ' / ' + qn + ' done') : L('약 60분', 'about 60 min'))
       + s(3, '', L('결과 · 내일 미리보기', 'Results · tomorrow'), tomorrow ? 'Day ' + (day + 1) : '')
       + '</div>';
@@ -443,7 +443,7 @@
       ? '<div class="bc-warn">🎁 ' + esc(L('무료 체험은 하루 10문제까지입니다. 오늘은 ' + tl + '문제를 풀고, 나머지 ' + (left.length - tl) + '문제는 내일 이어서 풀 수 있습니다. Pro로 업그레이드하면 오늘 바로 모두 풀 수 있습니다.',
           'The free trial allows 10 questions a day. Today you can answer ' + tl + '; the other ' + (left.length - tl) + ' continue tomorrow. Upgrade to Pro to finish them all today.')) + '</div>' : '';
     var html = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div>' + back
-      + stepsHtml(day, ids.length, p.ids.length)
+      + stepsHtml(day, ids.length, p.ids.length, !!(d && d.reread))
       // boss 2026-12-03: on a «다시 읽기» day say WHY the same theory comes again — an important topic that needs more practice; review the theory, then solve new questions
       + (d.reread ? '<div style="background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.6;">'
           + '<b style="color:var(--bc-main);">🔁 ' + esc(L('오늘은 복습하는 날입니다', 'Today is a review day')) + '</b><br>'
