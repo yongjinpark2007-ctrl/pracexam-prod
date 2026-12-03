@@ -56,8 +56,8 @@
 
   // ── styles (design: mockups_창6/app.html) ──
   // boss 2026-12-03 «부트 캠프는 컬러 스킴을 기존과 조금 다르게 … 연습문제와 성격을 달리» → palette A, forest green
-  var css = ':root{--bc-main:#1F6B4E;--bc-main2:#2F8F66;--bc-tint:#EEF7F2;--bc-bd:#CFE7DA;}'
-    + '.bc-b{background:var(--bc-main);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;}'
+  var css = ':root{--bc-main:#C2561A;--bc-main2:#EE8A2C;--bc-tint:#FFF6EC;--bc-bd:#F6D6B8;}'   // boss 2026-12-03: orange like the Thanksgiving button (#C2561A → #EE8A2C)
+    + '.bc-b{background:linear-gradient(135deg,var(--bc-main),var(--bc-main2));color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;}'
     + '.bc-b:hover{background:var(--bc-main2);}'
     + '.bc-o{background:#fff;color:var(--bc-main);border:1.5px solid var(--bc-main);border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;}'
     + '.bc-o:hover{background:var(--bc-tint);}'
@@ -68,12 +68,12 @@
     // dashboard box = the live site's prem-card language (icon square · title · sub · progress ring on the right), in bootcamp green (boss 2026-12-03)
     + '.bc-pc{position:relative;background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;box-shadow:var(--card-shadow);margin:0 0 1.25rem;transition:transform .15s,box-shadow .15s;}'
     + '@media(hover:hover){.bc-pc:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.08);}}'
-    + '.bc-pc .ico{width:34px;height:34px;border-radius:9px;background:rgba(31,107,78,.14);display:flex;align-items:center;justify-content:center;flex:none;color:var(--bc-main);}'
+    + '.bc-pc .ico{width:34px;height:34px;border-radius:9px;background:rgba(194,86,26,.13);display:flex;align-items:center;justify-content:center;flex:none;color:var(--bc-main);}'
     + '.bc-pc .ico svg{width:19px;height:19px;}'
     + '.bc-pc .bd{padding-right:104px;min-width:0;}'
     + '.bc-pc .tt{font-size:17px;font-weight:800;color:var(--bc-main);}'
     + '.bc-pc .tt small{font-size:12px;font-weight:600;color:var(--text-muted);margin-left:6px;}'
-    + '.bc-pc .sub{font-size:15px;color:#4d6b5f;margin-top:4px;line-height:1.5;}'
+    + '.bc-pc .sub{font-size:15px;color:#6b4a36;margin-top:4px;line-height:1.5;}'
     // ring = exact copy of the live site's .prem-ring (re/app.html «진도 원그래프 2026-11-25»): 66px, 7px track, round caps, number + small % only
     + '.bc-ring{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:66px;height:66px;border-radius:50%;pointer-events:none;}'
     + '.bc-ring::before{content:"";position:absolute;inset:7px;background:var(--bc-tint);border-radius:50%;z-index:2;}'
