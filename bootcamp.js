@@ -8,7 +8,7 @@
        trial limit still applies, so when a bootcamp day has more than the questions left today, tell them and resume tomorrow
      customer words «이론» / «주제» — never «시트», never codes · always pair the course count with the whole bank
      topic links inside a day open as an overlay (no jump to the full War Room) · «오늘은 여기까지» + resume at the same question
-     icon = calendar (menu: line icon like the other menu items; cards: coloured calendar with «90»)
+     icon = mountain + summit flag (boss 2026-12-03: climbing / conquering; line icon like the other menu items)
      EA: pick a Part order first (P1-P2-P3 / P1-P3-P2 / P3-P1-P2); RE: one course per state (national first, then state)
      answers go through the normal graded path (check_answer), so the practice dashboard updates as usual
    Server: bootcamp_overview / bootcamp_start / bootcamp_day / bootcamp_mark / bootcamp_videos (창1).
@@ -44,7 +44,8 @@
   }
 
   // icons — menu: line calendar (same stroke as the other menu icons); cards: coloured calendar with «90»
-  var ICON_LINE = '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/><circle cx="8" cy="14.5" r=".6" fill="currentColor"/><circle cx="12" cy="14.5" r=".6" fill="currentColor"/><circle cx="16" cy="14.5" r=".6" fill="currentColor"/><circle cx="8" cy="18" r=".6" fill="currentColor"/><circle cx="12" cy="18" r=".6" fill="currentColor"/></svg>';
+  // icon (boss 2026-12-03): mountain + summit flag = climbing / conquering (the calendar read like a scheduler). Line icon, same stroke as the other menu icons.
+  var ICON_LINE = '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21h20"/><path d="M3.5 21l7-11.5 3.6 5.6 2.4-3.3L21 21"/><path d="M10.5 9.5V2.8"/><path d="M10.5 2.8l5.2 1.7-5.2 1.8"/></svg>';
   function ICON_CAL(size){ return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="48" rx="9" fill="#fff"/><path d="M6 19a9 9 0 0 1 9-9h34a9 9 0 0 1 9 9v5H6z" fill="#D9822B"/><rect x="18" y="5" width="5" height="11" rx="2.5" fill="#14303A"/><rect x="41" y="5" width="5" height="11" rx="2.5" fill="#14303A"/><text x="32" y="50" text-anchor="middle" font-family="Poppins,Inter,Arial,sans-serif" font-weight="800" font-size="22" fill="#14303A">90</text></svg>'; }
 
   var ORDERS = [
