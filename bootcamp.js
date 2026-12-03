@@ -58,44 +58,45 @@
     + '.bc-sub{color:var(--text-muted);font-size:14px;margin:-4px 0 16px;line-height:1.55;}'
     + '.bc-card{background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:16px 18px;margin-bottom:12px;}'
     + '.bc-card h3{font-size:15px;margin:0 0 10px;}'
-    + '.bc-hero{background:linear-gradient(135deg,#14303A 0%,#1F4A57 65%,#2A5F6B 100%);color:#fff;border-radius:18px;padding:18px 20px;margin-bottom:14px;box-shadow:0 8px 22px rgba(20,48,58,.22);}'
-    + '.bc-hero .t{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:#F3C26B;letter-spacing:.02em;}'
-    + '.bc-hero .d{font-size:30px;font-weight:800;margin:6px 0 0;line-height:1.15;}.bc-hero .d small{font-size:16px;color:#9FB6BB;font-weight:700;}'
-    + '.bc-hero .s{font-size:13.5px;color:#C9D9DC;margin:4px 0 10px;}'
-    + '.bc-hero .pb{height:8px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin-bottom:12px;}.bc-hero .pb i{display:block;height:100%;background:#F3C26B;border-radius:99px;}'
-    + '.bc-hero .today{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6;}'
-    + '.bc-hero .go{display:block;width:100%;text-align:center;background:#F3C26B;color:#14303A;font-weight:800;padding:12px;border-radius:12px;margin-top:12px;font-size:15.5px;border:0;cursor:pointer;font-family:inherit;}'
-    + '.bc-hero .en-name{font-size:12px;color:#9FB6BB;font-weight:600;margin-top:2px;}'
-    + '.bc-hero .tr{font-size:12.5px;color:#F3C26B;margin-top:8px;}'
+    + '.bc-hero{background:var(--card-bg,#FAFDFD);border:1px solid var(--border-clr,rgba(16,48,76,.14));border-left:3px solid var(--navy,#10304C);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--card-shadow);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;color:var(--text-main);}'
+    + '.bc-hero .ic{color:var(--navy,#10304C);display:flex;}.bc-hero .ic svg{width:30px;height:30px;}'
+    + '.bc-hero .t{font-weight:800;font-size:14.5px;color:var(--navy,#10304C);}'
+    + '.bc-hero .t small{font-weight:600;font-size:12px;color:var(--text-muted);margin-left:6px;}'
+    + '.bc-hero .s{font-size:13px;color:var(--text-mid);margin:3px 0 6px;}.bc-hero .s b{color:var(--navy,#10304C);}'
+    + '.bc-hero .pb{height:6px;background:var(--ring-track,#e6ebec);border-radius:99px;overflow:hidden;max-width:360px;}.bc-hero .pb i{display:block;height:100%;background:var(--progress-bar,#2F5F8F);border-radius:99px;}'
+    + '.bc-hero .today{font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.5;}'
+    + '.bc-hero .go{white-space:nowrap;}'
+    + '.bc-hero .tr{font-size:12px;color:var(--text-muted);margin-top:4px;}'
     + '.bc-hero.dash{cursor:pointer;}'
+    + '@media(max-width:640px){.bc-hero{grid-template-columns:auto 1fr;}.bc-hero .go{grid-column:1 / -1;width:100%;}}'
     + '.bc-orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}'
     + '@media(max-width:760px){.bc-orders{grid-template-columns:1fr;}}'
     + '.bc-order{cursor:pointer;text-align:left;background:var(--card-bg,#fff);border:1.5px solid var(--border,#e5e7eb);border-radius:14px;padding:16px;font:inherit;color:inherit;}'
-    + '.bc-order:hover{border-color:#D9822B;}'
+    + '.bc-order:hover{border-color:var(--sel-border,#4F7CAC);}'
     + '.bc-order b{display:block;font-size:16px;margin-bottom:4px;}'
-    + '.bc-order .bc-path{font-weight:700;color:#D9822B;margin:6px 0;font-size:14px;}'
+    + '.bc-order .bc-path{font-weight:700;color:var(--navy,#10304C);margin:6px 0;font-size:14px;}'
     + '.bc-order span{font-size:13px;color:var(--text-muted);}'
     + '.bc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}'
     + '.bc-tab{border:1px solid var(--border,#e5e7eb);background:var(--card-bg,#fff);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:inherit;}'
-    + '.bc-tab.on{background:#1F4A57;color:#fff;border-color:#1F4A57;}'
+    + '.bc-tab.on{background:var(--navy,#10304C);color:#fff;border-color:var(--navy,#10304C);}'
     + '.bc-tab[disabled]{opacity:.45;cursor:not-allowed;}'
     + '.bc-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;}'
     + '@media(max-width:600px){.bc-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}'
-    + '.bc-d{border:0;border-radius:8px;padding:8px 0;text-align:center;font-size:13px;background:#E8EEF0;color:#8A9A9E;cursor:default;font-family:inherit;font-weight:600;}'
-    + '.bc-d.done{background:#2E9E6B;color:#fff;cursor:pointer;}'
-    + '.bc-d.open{background:#D9822B;color:#fff;cursor:pointer;font-weight:800;box-shadow:0 0 0 3px rgba(217,130,43,.25);}'
+    + '.bc-d{border:0;border-radius:8px;padding:8px 0;text-align:center;font-size:13px;background:var(--ring-track,#e6ebec);color:var(--text-muted);cursor:default;font-family:inherit;font-weight:600;}'
+    + '.bc-d.done{background:var(--progress-bar,#2F5F8F);color:#fff;cursor:pointer;}'
+    + '.bc-d.open{background:var(--card-bg,#fff);color:var(--navy,#10304C);cursor:pointer;font-weight:800;box-shadow:inset 0 0 0 2px var(--navy,#10304C);}'
     + '.bc-leg{font-size:12.5px;color:var(--text-muted);margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;}'
     + '.bc-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;}'
     + '.bc-stat{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-bottom:1px solid var(--border,#eef2f3);}'
     + '.bc-stat:last-child{border-bottom:0;}.bc-stat b{text-align:right;}'
-    + '.bc-next{border:2px solid #E9B44C;background:#FFFBF2;}'
-    + '.bc-next .bc-stat a{color:#1F4A57;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}'
+    + '.bc-next{border:1px solid var(--accent-border,#EFD0C1);background:var(--accent-tint,#FBF1EC);}'
+    + '.bc-next .bc-stat a{color:var(--navy,#10304C);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}'
     + '.bc-note{font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.55;}'
-    + '.bc-warn{background:#FFF4DE;border:1px solid #E9B44C;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin:8px 0;}'
+    + '.bc-warn{background:var(--accent-tint,#FBF1EC);border:1px solid var(--accent-border,#EFD0C1);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin:8px 0;}'
     + '.bc-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;}'
     + '.bc-s{display:flex;gap:8px;align-items:center;background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:9px 10px;font-size:13px;line-height:1.35;}'
-    + '.bc-s .k{width:24px;height:24px;border-radius:50%;background:#C9D5D8;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:12.5px;}'
-    + '.bc-s.done .k{background:#2E9E6B;}.bc-s.now{border:2px solid #D9822B;}.bc-s.now .k{background:#D9822B;}'
+    + '.bc-s .k{width:24px;height:24px;border-radius:50%;background:var(--ring-track,#e6ebec);color:var(--text-muted);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:12.5px;}'
+    + '.bc-s.done .k{background:var(--progress-bar,#2F5F8F);}.bc-s.now{border:2px solid var(--navy,#10304C);}.bc-s.now .k{background:var(--navy,#10304C);}'
     + '.bc-s b{display:block;font-size:13.5px;}.bc-s span{color:var(--text-muted);font-size:12px;}'
     + '@media(max-width:600px){.bc-s span{display:none;}}'
     + '.bc-step{font-weight:800;font-size:15px;margin:18px 0 8px;}'
@@ -113,7 +114,7 @@
     + '@media(min-width:700px){.bc-ov{align-items:center;}}'
     + '.bc-ov .box{background:var(--card-bg,#fff);width:min(760px,100%);max-height:86vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 0;}'
     + '@media(min-width:700px){.bc-ov .box{border-radius:18px;}}'
-    + '.bc-ov .hd b{font-size:17px;}.bc-ov .tag{display:inline-block;background:#FFF4DE;color:#8a5a12;font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 8px;margin:6px 0 8px;}'
+    + '.bc-ov .hd b{font-size:17px;}.bc-ov .tag{display:inline-block;background:var(--accent-tint,#FBF1EC);color:var(--text-mid);font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 8px;margin:6px 0 8px;}'
     + '.bc-ov .ft{position:sticky;bottom:0;background:var(--card-bg,#fff);padding:12px 0 14px;border-top:1px solid var(--border,#eef2f3);margin-top:10px;}'
     + '.bc-ov .ft button{width:100%;}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -155,37 +156,31 @@
   function part(code, day){ try { return JSON.parse(localStorage.getItem(partKey(code, day)) || 'null') || { ids: [], correct: 0 }; } catch(e){ return { ids: [], correct: 0 }; } }
   function savePart(code, day, p){ try { localStorage.setItem(partKey(code, day), JSON.stringify(p)); } catch(e){} }
   function clearPart(code, day){ try { localStorage.removeItem(partKey(code, day)); } catch(e){} }
-  function trialLine(){ return trialUser() ? '<div class="tr">🎁 ' + esc(L('무료 체험 중에도 부트캠프를 그대로 이용할 수 있습니다. 문제는 하루 10문제까지 풀 수 있습니다.', 'You can follow the course during your free trial too, up to 10 questions a day.')) + '</div>' : ''; }
+  function trialLine(){ return trialUser() ? '<div class="tr">🎁 ' + esc(L('무료 체험 중에도 이용할 수 있습니다 · 하루 10문제까지', 'Included in your free trial · up to 10 questions a day')) + '</div>' : ''; }
 
   // ── the dark card (dashboard + top of the course map) ──
   function heroHtml(where){
     var e = OV && OV.enrollment, code = curCourse(), c = code && courseOf(code);
     var dash = where === 'dash';
-    var open = '<div class="bc-hero' + (dash ? ' dash' : '') + '"' + (dash ? ' onclick="showScreen(\'bootcamp\')"' : '') + '>';
-    var head = '<div class="t">' + ICON_CAL(22) + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + '</div>'
-      + (en() ? '' : '<div class="en-name">90-Day Exam Crash Course</div>');
+    var open = '<div class="bc-hero' + (dash ? ' dash' : '') + '"' + (dash ? ' onclick="showScreen(\'bootcamp\')"' : '') + '><div class="ic">' + ICON_LINE.replace('class="nav-ico"', '') + '</div><div>';
+    var title = '<div class="t">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + (en() ? '' : '<small>90-Day Exam Crash Course</small>') + '</div>';
     if (!e || !c){
-      return open + head
-        + '<div class="d" style="font-size:22px;margin-top:10px;">' + esc(L('하루 90분, 90일이면 시험 범위 완성.', '90 minutes a day, 90 days to cover the whole exam.')) + '</div>'
-        + '<div class="s">' + esc(L('이론 학습과 문제 풀이를 한 코스로.', 'Theory and practice in one course.')) + '</div>'
-        + '<button class="go" onclick="event.stopPropagation();' + (dash ? 'showScreen(\'bootcamp\')' : 'PXBootcamp.startDefault()') + '">' + esc(L('부트캠프 시작하기', 'Start the course')) + ' →</button>'
-        + trialLine() + '</div>';
+      return open + title
+        + '<div class="s">' + esc(L('하루 90분, 90일이면 시험 범위 완성. 이론 학습과 문제 풀이를 한 코스로.', '90 minutes a day, 90 days to cover the whole exam. Theory and practice in one course.')) + '</div>'
+        + trialLine() + '</div>'
+        + '<button class="btn-navy go" onclick="event.stopPropagation();' + (dash ? 'showScreen(\'bootcamp\')' : 'PXBootcamp.startDefault()') + '">' + esc(L('부트캠프 시작하기', 'Start the course')) + ' →</button></div>';
     }
     var nd = nextDay(code), done = c.done, pct = Math.round(100 * done / c.days), sk = streak(code);
     var p = part(code, nd), qn = dayQ(code, nd), resume = p.ids.length > 0 && p.ids.length < qn;
     var finished = done >= c.days;
-    var line = (sk ? '🔥 ' + L(sk + '일 연속 학습 · ', sk + '-day streak · ') : '') + L('남은 날 ' + (c.days - done) + '일', (c.days - done) + ' days left');
-    var today = finished ? '' : '<div class="today">📖 ' + esc(L('오늘의 이론: ', 'Today\'s theory: ')) + esc(dayTopics(code, nd) || ('Day ' + nd))
-      + '<br>✍️ ' + esc(L('같은 주제 문제 ' + qn + '개 · 약 90분', qn + ' questions on the same topic · about 90 min')) + '</div>';
+    var line = '<b>Day ' + (finished ? c.days : nd) + ' / ' + c.days + '</b> · ' + esc(L('남은 날 ' + (c.days - done) + '일', (c.days - done) + ' days left')) + (sk ? ' · 🔥 ' + esc(L(sk + '일 연속', sk + '-day streak')) : '');
+    var today = finished ? '' : '<div class="today">📖 ' + esc(L('오늘: ', 'Today: ')) + esc(dayTopics(code, nd) || ('Day ' + nd)) + ' · ' + esc(L(qn + '문제', qn + ' questions')) + '</div>';
     var btn = finished
-      ? '<button class="go" onclick="event.stopPropagation();showScreen(\'bootcamp\')">' + esc(L('시험 범위 한 바퀴 완성! 다음 단계 보기 →', 'One full lap done! See next steps →')) + '</button>'
+      ? '<button class="btn-navy go" onclick="event.stopPropagation();showScreen(\'bootcamp\')">' + esc(L('다음 단계 보기', 'Next steps')) + ' →</button>'
       : resume
-        ? '<button class="go" onclick="event.stopPropagation();PXBootcamp.resume(\'' + esc(code) + '\',' + nd + ')">' + esc(L('이어서 하기 · Day ' + nd + ' · ' + p.ids.length + '/' + qn + '문제', 'Continue · Day ' + nd + ' · ' + p.ids.length + '/' + qn)) + ' →</button>'
-        : '<button class="go" onclick="event.stopPropagation();PXBootcamp.open(\'' + esc(code) + '\',' + nd + ')">' + esc(L('오늘 공부 시작', 'Start today\'s study')) + ' →</button>';
-    return open + head
-      + '<div class="d">Day ' + (finished ? c.days : nd) + ' <small>/ ' + c.days + '</small></div>'
-      + '<div class="s">' + esc(line) + '</div>'
-      + '<div class="pb"><i style="width:' + pct + '%"></i></div>' + today + btn + trialLine() + '</div>';
+        ? '<button class="btn-navy go" onclick="event.stopPropagation();PXBootcamp.resume(\'' + esc(code) + '\',' + nd + ')">' + esc(L('이어서 하기 · ' + p.ids.length + '/' + qn, 'Continue · ' + p.ids.length + '/' + qn)) + ' →</button>'
+        : '<button class="btn-navy go" onclick="event.stopPropagation();PXBootcamp.open(\'' + esc(code) + '\',' + nd + ')">' + esc(L('오늘 공부 시작', 'Start today\'s study')) + ' →</button>';
+    return open + title + '<div class="s">' + line + '</div><div class="pb"><i style="width:' + pct + '%"></i></div>' + today + trialLine() + '</div>' + btn + '</div>';
   }
 
   // ── DOM: screen, nav button, dashboard card ──
@@ -297,7 +292,7 @@
           'The course takes about ' + n(c.course_q) + ' of our ' + n(c.bank_q) + ' questions for one full lap. Keep practicing the other ' + n(rest) + ' in Practice.')) + '</div>' : '') + '</div>';
     return tabs + heroHtml('map')
       + '<div class="bc-card"><h3>' + esc(L('90일 진도', '90-day plan')) + '</h3><div class="bc-grid">' + tiles + '</div>'
-      + '<div class="bc-leg"><span><i style="background:#2E9E6B"></i>' + esc(L('끝낸 날', 'Done')) + '</span><span><i style="background:#D9822B"></i>' + esc(L('오늘', 'Today')) + '</span><span><i style="background:#E8EEF0"></i>' + esc(L('남은 날', 'Ahead')) + '</span>'
+      + '<div class="bc-leg"><span><i style="background:var(--progress-bar,#2F5F8F)"></i>' + esc(L('끝낸 날', 'Done')) + '</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px var(--navy,#10304C)"></i>' + esc(L('오늘', 'Today')) + '</span><span><i style="background:var(--ring-track,#e6ebec)"></i>' + esc(L('남은 날', 'Ahead')) + '</span>'
       + (IS_RE ? '<span>' + esc(L('내셔널 먼저, 주법은 뒤에', 'National first, then state law')) + '</span>' : '') + '</div></div>'
       + so + nx;
   }
@@ -386,7 +381,7 @@
       + '<div class="bc-step">✍️ ' + esc(L('같은 주제의 문제 ' + ids.length + '개 · 약 60분', ids.length + ' questions on the same topic · about 60 min')) + '</div>'
       + (p.ids.length ? '<div class="bc-note">' + esc(L('이미 ' + p.ids.length + '문제를 풀었습니다. 남은 ' + left.length + '문제부터 이어서 풉니다.', p.ids.length + ' done already. You continue with the other ' + left.length + '.')) + '</div>' : '')
       + trialNote
-      + '<div class="bc-dock"><div class="in"><button class="btn-navy" onclick="PXBootcamp.exit()">' + esc(L('오늘은 여기까지', 'Stop for today')) + '</button>'
+      + '<div class="bc-dock"><div class="in"><button class="btn-navy" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>'
       + '<button class="btn-primary" onclick="PXBootcamp.go(\'' + esc(course) + '\',' + day + ')">' + esc(p.ids.length ? L('이어서 문제 풀기 →', 'Continue questions →') : L('다 읽었습니다 → 문제 풀기', 'Done reading → Start questions')) + '</button></div></div>';
     el.innerHTML = html;
     PXBootcamp._ids = ids;
@@ -498,7 +493,7 @@
         return r;
       }
       setBtns('<button class="btn-primary" style="flex:1;" onclick="PXBootcamp.resume(\'' + esc(live.course) + '\',' + live.day + ')">' + esc(L('이어서 하기 · ' + p.ids.length + '/' + total + '문제', 'Continue · ' + p.ids.length + '/' + total)) + '</button>'
-        + '<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('오늘은 여기까지', 'Stop for today')) + '</button>');
+        + '<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>');
       return r;
     }
     rpc('bootcamp_mark', { p_course: live.course, p_day: live.day, p_what: 'done', p_answered: p.ids.length, p_correct: p.correct }).then(function(ov){
@@ -508,7 +503,7 @@
       setBtns(last
           ? '<button class="btn-primary" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('시험 범위 한 바퀴 완성! 다음 단계 보기', 'One full lap done! See next steps')) + '</button>'
           : '<button class="btn-primary" style="flex:1;" onclick="PXBootcamp.open(\'' + esc(live.course) + '\',' + (live.day + 1) + ')">' + esc(L('Day ' + (live.day + 1) + ' 시작 →', 'Start Day ' + (live.day + 1) + ' →')) + '</button>'
-            + '<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('오늘은 여기까지', 'Stop for today')) + '</button>');
+            + '<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>');
       if (tomorrow && !last && btns) btns.insertAdjacentHTML('beforebegin', '<div class="bc-note" style="text-align:center;margin:8px 0;">' + esc(L('Day ' + live.day + ' 완료 · 내일 미리보기 Day ' + (live.day + 1) + ': ' + tomorrow, 'Day ' + live.day + ' complete · Tomorrow, Day ' + (live.day + 1) + ': ' + tomorrow)) + '</div>');
       toast(L('Day ' + live.day + ' 완료', 'Day ' + live.day + ' complete'));
     }, function(){
