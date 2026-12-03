@@ -247,7 +247,7 @@
 @media (max-width:640px){ .ea-ticker{height:34px; font-size:12.5px;} .ea-ticker .rt-label{padding:0 10px;} }
 </style>
 <div class="ea-ticker" id="ea-ticker" hidden>
-  <a class="rt-label ko" id="et-label-ko" href="/ea/irs-news/ko/">IRS 주간 Tax Tip &rsaquo;</a><a class="rt-label en" id="et-label-en" href="/ea/irs-news/">IRS Weekly Tax Tips &rsaquo;</a>
+  <a class="rt-label ko" id="et-label-ko" href="/ea/irs-news/ko/">IRS 소식 &rsaquo;</a><a class="rt-label en" id="et-label-en" href="/ea/irs-news/">IRS News &rsaquo;</a>
   <div class="rt-view"><div class="rt-track ko" id="et-ko"></div><div class="rt-track en" id="et-en"></div></div>
 </div>
 <script>
@@ -262,30 +262,39 @@
     while((m = re.exec(html || ''))) out.push(txt(m[1]));
     return out;
   }
-  function fill(id, rows, lang){
+  function fill(id, rows, irs, lang){
     var box = document.getElementById(id); if(!box) return false;
     var list = [];
+    // 1) IRS official announcements (table irs_ticker_items, filled daily from irs.gov) — newest first, up to 6
+    (irs || []).slice(0, 6).forEach(function(r){
+      var t = (lang === 'ko' && r.title_ko) ? r.title_ko : r.title_en;
+      list.push({ t: t, href: r.url, ext: true, tag: (lang === 'ko' ? 'IRS 발표 ' : 'IRS ') + r.release_date.slice(5).replace('-', '/') });
+    });
+    // 2) our weekly Tax Tips — up to 3
+    var tips = 0;
     rows.filter(function(r){ return r.lang === lang; }).forEach(function(r){
       titles(r.html).forEach(function(t){
-        if(t && list.length < 6) list.push({ t: t, href: '/ea/irs-news/' + (lang === 'ko' ? 'ko/' : '') + r.slug + '/', d: r.slug.slice(5).replace('-', '/') });
+        if(t && tips < 3){ tips++; list.push({ t: t, href: '/ea/irs-news/' + (lang === 'ko' ? 'ko/' : '') + r.slug + '/', tag: 'Tax Tip ' + r.slug.slice(5).replace('-', '/') }); }
       });
     });
     if(!list.length) return false;
     var one = list.map(function(x){
-      return '<a class="rt-item" href="' + x.href + '"><span class="rt-sec">' + esc(x.d) + '</span>' + esc(x.t) + '</a><span class="rt-dot" aria-hidden="true">•</span>';
+      return '<a class="rt-item" href="' + esc(x.href) + '"' + (x.ext ? ' target="_blank" rel="noopener"' : '') + '><span class="rt-sec">' + esc(x.tag) + '</span>' + esc(x.t) + '</a><span class="rt-dot" aria-hidden="true">•</span>';
     }).join('');
     box.innerHTML = one + '<span aria-hidden="true" style="display:inline-flex">' + one + '</span>';
-    box.style.setProperty('--rt-dur', Math.max(35, list.length * 8) + 's');
-    return list[0].href;
+    box.style.setProperty('--rt-dur', Math.max(40, list.length * 8) + 's');
+    return true;
   }
-  fetch(URL_, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
-    .then(function(r){ return r.ok ? r.json() : []; })
-    .then(function(rows){
-      rows = rows || [];
-      var hk = fill('et-ko', rows, 'ko'), he = fill('et-en', rows, 'en');
-      if(!hk && !he) return;
-      document.getElementById('ea-ticker').hidden = false;
-    }).catch(function(){});
+  var IRS_URL = 'https://ufrhvodruulpgnmudzwh.supabase.co/rest/v1/public_irs_ticker?select=ir_number,release_date,title_en,title_ko,url';
+  var H = { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } };
+  Promise.all([
+    fetch(URL_, H).then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; }),
+    fetch(IRS_URL, H).then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; })
+  ]).then(function(res){
+    var rows = res[0] || [], irs = res[1] || [];
+    var hk = fill('et-ko', rows, irs, 'ko'), he = fill('et-en', rows, irs, 'en');
+    if(hk || he) document.getElementById('ea-ticker').hidden = false;
+  });
 })();
 </script>
 
