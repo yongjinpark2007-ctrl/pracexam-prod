@@ -549,7 +549,56 @@
       toast(capped ? L('체험: 오늘 ' + use.length + '문제 · 나머지는 내일', 'Trial: ' + use.length + ' today · the rest tomorrow')
                    : L('Day ' + day + ' · ' + use.length + '문제', 'Day ' + day + ' · ' + use.length + ' questions'));
     };
-    if (typeof confirmDiscardStudyThen === 'function') confirmDiscardStudyThen(startIt); else startIt();
+    if (typeof confirmDiscardStudyThen === 'function'){
+      var wasBootcamp = bootcampQuizLive();
+      if (wasBootcamp){ try { mergeLive(JSON.parse(localStorage.getItem(LIVE_KEY) || 'null')); } catch(e){} startIt(); return; }   // bootcamp → bootcamp: the old day is saved, no question needed
+      confirmDiscardStudyThen(startIt);
+      try { if (window._pendingReviewGo === startIt || (typeof _pendingReviewGo !== 'undefined' && _pendingReviewGo === startIt)) relabelDiscard('toBootcamp'); } catch(e){}
+    } else startIt();
+  }
+
+  // boss 2026-12-03 «연습문제 ↔ 부트캠프 잘 구분하고 정리가 되나요?»:
+  //   every answered bootcamp question is kept right away (not only at the results screen), so switching to Practice never loses bootcamp work
+  function mergeLive(live){
+    var p = part(live.course, live.day);
+    (S.sessionAnswers || []).forEach(function(a, i){
+      var id = (S.quizQueue || [])[i];
+      if (a && a.submitted && a.selected >= 0 && id != null && p.ids.indexOf(id) < 0){ p.ids.push(id); if (a.isCorrect) p.correct = (p.correct || 0) + 1; }
+    });
+    savePart(live.course, live.day, p);
+    return p;
+  }
+  if (typeof window.save === 'function' && !window.save._bc){
+    var _save = window.save;
+    window.save = function(){
+      var r = _save.apply(this, arguments);
+      try {
+        var live = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null');
+        if (live){
+          if ((S.quizQueue || []).join(',') === live.key && !S.reviewMode) mergeLive(live);
+          else if ((S.quizQueue || []).length){
+            // another session (Practice, review …) took over: the bootcamp day is already saved, say where to continue
+            localStorage.removeItem(LIVE_KEY);
+            toast(L('부트캠프 Day ' + live.day + ' 진도는 저장되었습니다. 부트캠프에서 이어서 풀 수 있습니다.', 'Your Crash Course Day ' + live.day + ' progress is saved. Continue it any time from the Crash Course.'));
+          }
+        }
+      } catch(e){}
+      return r;
+    };
+    window.save._bc = true;
+  }
+  // the app's «session in progress» box talks about «review»; when the bootcamp starts over another session (or another session over the bootcamp) say what really happens
+  function relabelDiscard(kind, live){
+    var box = document.getElementById('modal-content'); if (!box) return;
+    var t = box.querySelectorAll('div'), btn = box.querySelector('button.btn-navy');
+    var pos = (S.quizIdx + 1) + '/' + (S.quizQueue || []).length;
+    var title = box.querySelector('div[style*="font-size:18px"]'), body = box.querySelector('div[style*="line-height:1.7"]'), note = box.querySelector('div[style*="font-size:12px"]');
+    if (kind === 'toBootcamp'){
+      if (title) title.textContent = L('진행 중인 연습문제 세션', 'Practice session in progress');
+      if (body) body.innerHTML = L('진행 중인 연습문제 세션(<strong>' + pos + '</strong>)이 있습니다.<br>부트캠프를 시작하면 이 연습문제 세션은 끝납니다.', 'You have a practice session in progress (<strong>' + pos + '</strong>).<br>Starting the Crash Course ends that practice session.');
+      if (note) note.textContent = L('💡 이미 제출한 답은 모두 저장되어 있습니다.', '💡 Answers you already submitted are saved.');
+      if (btn) btn.textContent = L('연습문제 세션 끝내고 부트캠프 시작', 'End practice and start the Crash Course');
+    }
   }
 
   // ── hooks into the app: showScreen and showResults ──
@@ -565,19 +614,13 @@
   };
   var _results = window.showResults;
   window.showResults = function(){
-    var live = null, match = false, newIds = [], newCorrect = 0;
+    var live = null, match = false;
     try { live = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); } catch(e){}
-    try {
-      match = !!(live && !S.reviewMode && (S.quizQueue || []).join(',') === live.key);
-      if (match) (S.sessionAnswers || []).forEach(function(a, i){ if (a && a.submitted && a.selected >= 0){ newIds.push(S.quizQueue[i]); if (a.isCorrect) newCorrect++; } });
-    } catch(e){}
+    try { match = !!(live && !S.reviewMode && (S.quizQueue || []).join(',') === live.key); } catch(e){}
+    var p = match ? mergeLive(live) : null;
     var r = _results.apply(this, arguments);
     if (!match) return r;
     try { localStorage.removeItem(LIVE_KEY); } catch(e){}
-    // keep what was answered so a stopped day resumes at the next question
-    var p = part(live.course, live.day);
-    newIds.forEach(function(id){ if (p.ids.indexOf(id) < 0) p.ids.push(id); });
-    p.correct = (p.correct || 0) + newCorrect;
     var total = live.total || p.ids.length;
     var btns = document.getElementById('result-btns-area');
     var setBtns = function(html){ if (btns) btns.innerHTML = html; };
