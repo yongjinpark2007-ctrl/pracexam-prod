@@ -250,8 +250,7 @@
       pct = Math.round(100 * done / c.days);
       sub = done >= c.days ? L('시험 범위 한 바퀴 완성! 다음 단계를 확인하세요', 'One full lap done! See your next steps')
         : 'Day ' + nd + ' / ' + c.days + ' · ' + L('남은 날 ' + (c.days - done) + '일', (c.days - done) + ' days left')
-          + '\n📖 ' + L('오늘: ', 'Today: ') + (dayTopics(code, nd) || ('Day ' + nd))
-          + (p.ids.length > 0 && p.ids.length < qn ? L(' · 이어서 ' + p.ids.length + '/' + qn, ' · continue ' + p.ids.length + '/' + qn) : ' · ' + L(qn + '문제', qn + ' questions'));
+          + ' · 📖 ' + L('오늘: ', 'Today: ') + (dayTopics(code, nd) || ('Day ' + nd));   // boss 2026-12-03: one line, no «이어서 x/y» / question count
     }
     var v = Math.max(0, Math.min(100, pct));
     var ring = '<div class="bc-ring' + (v >= 100 ? ' pr-full' : '') + '" role="img" aria-label="' + v + '%" style="background:conic-gradient(var(--progress-bar) 0 ' + v + '%,var(--ring-track) ' + v + '% 100%);">'
