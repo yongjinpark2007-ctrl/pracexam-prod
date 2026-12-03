@@ -60,12 +60,11 @@
     + '.bc-b:hover{background:var(--bc-main2);}'
     + '.bc-o{background:#fff;color:var(--bc-main);border:1.5px solid var(--bc-main);border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;}'
     + '.bc-o:hover{background:var(--bc-tint);}'
-    + '#nav-bootcamp.active{box-shadow:inset 0 -3px 0 #6FCF9F;}'
     + '.bc-wrap{max-width:980px;margin:0 auto;padding-bottom:90px;}'
     + '.bc-sub{color:var(--text-muted);font-size:14px;margin:-4px 0 16px;line-height:1.55;}'
     + '.bc-card{background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:16px 18px;margin-bottom:12px;}'
     + '.bc-card h3{font-size:15px;margin:0 0 10px;}'
-    + '.bc-hero{background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:4px solid var(--bc-main);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--card-shadow);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;color:var(--text-main);}'
+    + '.bc-hero{background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--card-shadow);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;color:var(--text-main);}'
     + '.bc-hero .ic{color:var(--bc-main);display:flex;}.bc-hero .ic svg{width:30px;height:30px;}'
     + '.bc-hero .t{font-weight:800;font-size:14.5px;color:var(--bc-main);}'
     + '.bc-hero .t small{font-weight:600;font-size:12px;color:var(--text-muted);margin-left:6px;}'
@@ -207,8 +206,10 @@
       b.innerHTML = ICON_LINE + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
       an.parentNode.insertBefore(b, an.nextSibling);
     }
+    // boss 2026-12-03: the bootcamp box sits BELOW the practice box («연습문제 세션 밑으로»), so the two study modes read as separate
     var card = document.createElement('div'); card.id = 'bc-dash-card';
-    dash.insertBefore(card, dash.firstChild);
+    var hero = document.getElementById('dash-hero');
+    if (hero && hero.parentNode === dash) dash.insertBefore(card, hero.nextSibling); else dash.insertBefore(card, dash.firstChild);
     // topic links inside the bootcamp open as an overlay (boss «1번 동의»): catch them before the War Room handler
     scr.addEventListener('click', function(ev){
       var a = ev.target && ev.target.closest && ev.target.closest('a.wr-xref');
