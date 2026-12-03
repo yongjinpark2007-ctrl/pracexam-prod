@@ -312,9 +312,9 @@
   function startHtml(courses){
     if (IS_RE){
       return '<div class="bc-card"><h3>' + esc(L('이렇게 진행합니다', 'How it works')) + '</h3>'
-        + '<div class="bc-stat"><span>📖 ' + esc(L('① 이론 30분', '① Theory · 30 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
-        + '<div class="bc-stat"><span>✍️ ' + esc(L('② 문제 60분', '② Questions · 60 min')) + '</span><b>' + esc(L('같은 주제의 문제 · 하루 약 20문제', 'Same topic · about 20 a day')) + '</b></div>'
-        + '<div class="bc-stat"><span>🏁 ' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(L('내셔널 먼저, 주법은 뒤에 · 다 풀면 다음 날이 열립니다', 'National first, then state law · finish a day to open the next')) + '</b></div></div>';
+        + '<div class="bc-stat"><span>' + esc(L('① 이론 30분', '① Theory · 30 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
+        + '<div class="bc-stat"><span>' + esc(L('② 문제 60분', '② Questions · 60 min')) + '</span><b>' + esc(L('같은 주제의 문제 · 하루 약 20문제', 'Same topic · about 20 a day')) + '</b></div>'
+        + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(L('내셔널 먼저, 주법은 뒤에 · 다 풀면 다음 날이 열립니다', 'National first, then state law · finish a day to open the next')) + '</b></div></div>';
     }
     return '<div class="bc-card" style="margin-bottom:14px;"><b>' + esc(L('먼저 Part 순서를 골라 주세요.', 'First, choose your Part order.')) + '</b>'
       + '<div class="bc-note">' + esc(L('Part마다 90일 코스입니다. 한 Part가 끝나면 그 Part 모의고사를 보고 다음 Part로 넘어갑니다.', 'Each Part is a 90-day course. After a Part, take its mock exam, then move to the next Part.')) + '</div></div>'
