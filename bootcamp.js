@@ -70,7 +70,8 @@
     if (!dash || !dash.parentNode) return;
     var scr = document.createElement('div'); scr.id = 'screen-bootcamp'; scr.className = 'screen';
     scr.innerHTML = '<div class="bc-wrap" id="bc-root"></div>';
-    dash.parentNode.appendChild(scr);
+    var all = document.querySelectorAll('.screen'), lastScr = all[all.length - 1];   // next to the other screens, before the footer
+    lastScr.parentNode.insertBefore(scr, lastScr.nextSibling);
     // nav: appended at the END, so the index map in showScreen() keeps its numbers
     var an = document.getElementById('nav-anomaly');
     if (an && an.parentNode){
