@@ -184,7 +184,7 @@
   function part(code, day){ try { return JSON.parse(localStorage.getItem(partKey(code, day)) || 'null') || { ids: [], correct: 0 }; } catch(e){ return { ids: [], correct: 0 }; } }
   function savePart(code, day, p){ try { localStorage.setItem(partKey(code, day), JSON.stringify(p)); } catch(e){} }
   function clearPart(code, day){ try { localStorage.removeItem(partKey(code, day)); } catch(e){} }
-  function trialLine(){ return trialUser() ? '<div class="tr">🎁 ' + esc(L('무료 체험 중에도 이용할 수 있습니다 · 하루 10문제까지', 'Included in your free trial · up to 10 questions a day')) + '</div>' : ''; }
+  function trialLine(){ return trialUser() ? '<div class="tr">🎁 ' + esc(L('무료 체험 중에도 이용할 수 있습니다 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : ''; }
 
   // ── the dark card (dashboard + top of the course map) ──
   function heroHtml(where){
@@ -208,7 +208,7 @@
       ? '<button class="bc-b go" onclick="event.stopPropagation();showScreen(\'bootcamp\')">' + esc(L('다음 단계 보기', 'Next steps')) + ' →</button>'
       : resume
         ? '<button class="bc-b go" onclick="event.stopPropagation();PXBootcamp.resume(\'' + esc(code) + '\',' + nd + ')">' + esc(L('이어서 하기 · ' + p.ids.length + '/' + qn, 'Continue · ' + p.ids.length + '/' + qn)) + ' →</button>'
-        : '<button class="bc-b go" onclick="event.stopPropagation();PXBootcamp.open(\'' + esc(code) + '\',' + nd + ')">' + esc(L('오늘 공부 시작', 'Start today\'s study')) + ' →</button>';
+        : '<button class="bc-b go" onclick="event.stopPropagation();PXBootcamp.open(\'' + esc(code) + '\',' + nd + ')">' + esc(L('오늘 공부 시작하기', 'Start today\'s study')) + ' →</button>';
     return open + title + '<div class="s">' + line + '</div><div class="pb"><i style="width:' + pct + '%"></i></div>' + today + trialLine() + '</div>' + btn + '</div>';
   }
 
@@ -285,7 +285,7 @@
       + '<div class="bc-pc" role="button" tabindex="0" onclick="showScreen(\'bootcamp\')" onkeydown="if(event.key===\'Enter\')showScreen(\'bootcamp\')">'
       + '<div class="ico">' + ICON_LINE.replace('class="nav-ico"', '') + '</div>'
       + '<div class="bd"><div class="tt">' + esc(head) + '</div>'
-      + esc(sub).split('\n').map(function(x){ return '<div class="sub">' + x + '</div>'; }).join('') + (trialUser() ? '<div class="sub">🎁 ' + esc(L('무료 체험 중에도 이용 · 하루 10문제까지', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
+      + esc(sub).split('\n').map(function(x){ return '<div class="sub">' + x + '</div>'; }).join('') + (trialUser() ? '<div class="sub">🎁 ' + esc(L('무료 체험 중에도 이용 가능 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
       + ring + '</div>';
   }
   function refreshDash(){
@@ -308,9 +308,9 @@
       + '<div class="bc-sub">' + esc(L('이론 학습과 문제 풀이를 한 코스로. 하루 90분: 그날 주제의 이론을 30분 읽고, 같은 주제의 문제를 60분 풉니다.',
           'Theory and practice in one course. 90 minutes a day: read the day\'s theory (30 min), then answer questions on the same topic (60 min).')) + '</div>';
     var courses = OV.courses || [];
-    if (!courses.length){ el.innerHTML = head + '<div class="bc-card">' + esc(L('곧 열립니다.', 'Opening soon.')) + '</div>'; return; }
+    if (!courses.length){ el.innerHTML = head + '<div class="bc-card">' + esc(L('곧 공개됩니다.', 'Opening soon.')) + '</div>'; return; }
     if (OV.access === 'none'){
-      el.innerHTML = head + '<div class="bc-card">' + esc(L('부트캠프는 회원용입니다.', 'The course is for members.'))
+      el.innerHTML = head + '<div class="bc-card">' + esc(L('부트캠프는 회원 전용입니다.', 'The course is for members.'))
         + '<div class="bc-btns"><button class="btn-primary" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div></div>';
       return;
     }
@@ -326,8 +326,8 @@
         + '<div class="bc-stat"><span>' + esc(L('② 문제 60분', '② Questions · 60 min')) + '</span><b>' + esc(L('같은 주제의 문제 · 하루 약 20문제', 'Same topic · about 20 a day')) + '</b></div>'
         + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(L('내셔널과 주법을 함께, 이론과 실전 문제로 · 다 풀면 다음 날이 열립니다', 'National and state topics together, with theory and practice · finish a day to open the next')) + '</b></div></div>';
     }
-    return '<div class="bc-card" style="margin-bottom:14px;"><b>' + esc(L('먼저 Part 순서를 골라 주세요.', 'First, choose your Part order.')) + '</b>'
-      + '<div class="bc-note">' + esc(L('Part마다 90일 코스입니다. 한 Part가 끝나면 그 Part 모의고사를 보고 다음 Part로 넘어갑니다.', 'Each Part is a 90-day course. After a Part, take its mock exam, then move to the next Part.')) + '</div></div>'
+    return '<div class="bc-card" style="margin-bottom:14px;"><b>' + esc(L('먼저 Part 순서를 선택해 주세요.', 'First, choose your Part order.')) + '</b>'
+      + '<div class="bc-note">' + esc(L('각 Part는 90일 코스입니다. 한 Part를 마친 후 모의고사를 보고 다음 Part로 넘어갑니다.', 'Each Part is a 90-day course. After a Part, take its mock exam, then move to the next Part.')) + '</div></div>'
       + '<div class="bc-orders">' + ORDERS.map(function(x, i){
           return '<button class="bc-order" onclick="PXBootcamp.start(' + i + ')"><b>' + esc(L(x.ko, x.en)) + '</b>'
             + '<div class="bc-path">' + x.o.map(function(c){ return c.replace('EA-P', 'Part '); }).join(' → ') + '</div>'
@@ -357,19 +357,19 @@
     (c.day_sheets || []).forEach(function(r){ (r[1] || []).forEach(function(s){ allTopics[s] = 1; if (done[r[0]]) topics[s] = 1; }); });
     var acc = ans ? Math.round(100 * cor / ans) : 0, rest = Math.max(0, (c.bank_q || 0) - (c.course_q || 0));
     var so = '<div class="bc-card"><h3>' + esc(L('지금까지', 'So far')) + '</h3>'
-      + '<div class="bc-stat"><span>' + esc(L('공부한 이론 주제', 'Topics studied')) + '</span><b>' + Object.keys(topics).length + ' / ' + Object.keys(allTopics).length + L('개', '') + '</b></div>'
+      + '<div class="bc-stat"><span>' + esc(L('학습한 이론 주제', 'Topics studied')) + '</span><b>' + Object.keys(topics).length + ' / ' + Object.keys(allTopics).length + L('개', '') + '</b></div>'
       + '<div class="bc-stat"><span>' + esc(L('푼 문제 · 정답률', 'Questions answered · accuracy')) + '</span><b>' + n(ans) + L('문제', '') + ' · ' + acc + '%</b></div>'
-      + '<div class="bc-stat"><span>' + esc(L('틀린 문제', 'Missed')) + '</span><b>' + n(ans - cor) + L('문제 → 연습문제에서 복습', ' → review in Practice') + '</b></div>'
-      + '<div class="bc-stat"><span>' + esc(L('이 코스에서 남은 문제', 'Left in this course')) + '</span><b>' + n(Math.max(0, (c.course_q || 0) - ans)) + L('문제', '') + '</b></div></div>';
-    var nx = '<div class="bc-card bc-next"><h3>🔁 ' + esc(L('90일 뒤 다음 단계 — 합격은 반복에서 나옵니다', 'After day 90 — passing comes from repetition')) + '</h3>'
-      + '<div class="bc-stat"><span>① <a onclick="showScreen(\'quiz-setup\')">' + esc(L('연습문제로 이어서', 'Keep going in Practice')) + '</a></span><b>' + esc(L('남은 약 ' + n(rest) + '문제', 'about ' + n(rest) + ' more')) + '</b></div>'
+      + '<div class="bc-stat"><span>' + esc(L('틀린 문제', 'Missed')) + '</span><b>' + n(ans - cor) + L('문제 → 연습문제에서 복습하기', ' → review in Practice') + '</b></div>'
+      + '<div class="bc-stat"><span>' + esc(L('이 코스의 남은 문제', 'Left in this course')) + '</span><b>' + n(Math.max(0, (c.course_q || 0) - ans)) + L('문제', '') + '</b></div></div>';
+    var nx = '<div class="bc-card bc-next"><h3>🔁 ' + esc(L('90일 완주 후 다음 단계 — 합격은 반복에서 나옵니다', 'After day 90 — passing comes from repetition')) + '</h3>'
+      + '<div class="bc-stat"><span>① <a onclick="showScreen(\'quiz-setup\')">' + esc(L('연습문제 이어서 풀기', 'Keep going in Practice')) + '</a></span><b>' + esc(L('남은 약 ' + n(rest) + '문제', 'about ' + n(rest) + ' more')) + '</b></div>'
       + '<div class="bc-stat"><span>② <a onclick="showScreen(\'quiz-setup\')">' + esc(L('틀린 문제 다시 풀기', 'Redo missed questions')) + '</a></span><b>' + esc(L('오답 복습', 'Review')) + '</b></div>'
       + '<div class="bc-stat"><span>③ <a onclick="showScreen(\'mock\')">' + esc(L('모의고사', 'Mock exam')) + '</a></span><b>' + esc(L('실전 점검', 'Exam check')) + '</b></div>'
             + (c.bank_q ? '<div class="bc-note">' + esc(L('부트캠프는 전체 ' + n(c.bank_q) + '문제 가운데 약 ' + n(c.course_q) + '문제로 시험 범위를 한 바퀴 돕니다. 나머지 ' + n(rest) + '문제는 연습문제에서 계속 풀며 다져 주세요.',
           'The course takes about ' + n(c.course_q) + ' of our ' + n(c.bank_q) + ' questions for one full lap. Keep practicing the other ' + n(rest) + ' in Practice.')) + '</div>' : '') + '</div>';
     return tabs + heroHtml('map')
-      + '<div class="bc-card"><h3>' + esc(L('90일 진도', '90-day plan')) + '</h3><div class="bc-grid">' + tiles + '</div>'
-      + '<div class="bc-leg"><span><i style="background:var(--bc-main)"></i>' + esc(L('끝낸 날', 'Done')) + '</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px var(--bc-main)"></i>' + esc(L('오늘', 'Today')) + '</span><span><i style="background:var(--ring-track,#e6ebec)"></i>' + esc(L('남은 날', 'Ahead')) + '</span>'
+      + '<div class="bc-card"><h3>' + esc(L('90일 학습 진도', '90-day plan')) + '</h3><div class="bc-grid">' + tiles + '</div>'
+      + '<div class="bc-leg"><span><i style="background:var(--bc-main)"></i>' + esc(L('완료한 날', 'Done')) + '</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px var(--bc-main)"></i>' + esc(L('오늘', 'Today')) + '</span><span><i style="background:var(--ring-track,#e6ebec)"></i>' + esc(L('남은 날', 'Ahead')) + '</span>'
       + (IS_RE ? '<span>' + esc(L('내셔널과 주법을 함께, 이론과 실전 문제로', 'National and state topics together, with theory and practice')) + '</span>' : '') + '</div></div>'
       + so + nx;
   }
@@ -416,7 +416,7 @@
                                   : (CURDAY && d < CURDAY) ? L('Day ' + d + '에서 공부한 이론', 'You studied this on Day ' + d)
                                   : L('Day ' + d + '에서 자세히 배웁니다', 'You study this on Day ' + d)) + '</span>' : '')
       + '<div class="wr-body" id="bc-ov-body">' + esc(L('불러오는 중…', 'Loading…')) + '</div>'
-      + '<div class="ft"><button class="bc-b" id="bc-ov-close">' + esc(L('닫고 계속 공부', 'Close and keep studying')) + '</button></div></div>';
+      + '<div class="ft"><button class="bc-b" id="bc-ov-close">' + esc(L('닫고 계속 공부하기', 'Close and keep studying')) + '</button></div></div>';
     document.body.appendChild(ov);
     ov.querySelector('#bc-ov-close').onclick = close;
     var paint = function(){
@@ -457,12 +457,12 @@
     var d;
     try { d = await rpc('bootcamp_day', { p_course: course, p_day: day }); if (!OV) await loadOV(true); await loadTitles(); }
     catch(e){ el.innerHTML += '<div class="bc-card">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>'; return; }
-    var back = '<div class="bc-btns" style="margin:0 0 12px;"><button class="bc-o" onclick="PXBootcamp.back()">← ' + esc(L('90일 진도', '90-day plan')) + '</button></div>';
+    var back = '<div class="bc-btns" style="margin:0 0 12px;"><button class="bc-o" onclick="PXBootcamp.back()">← ' + esc(L('90일 학습 진도', '90-day plan')) + '</button></div>';
     if (d.locked){
       var why = { trial: L('이 날은 아직 열 수 없습니다.', 'This day is not open yet.'),
-                  previous_day: L('앞 날을 먼저 마쳐 주세요.', 'Finish the previous day first.'),
-                  previous_course: L('앞 Part 코스를 먼저 마쳐 주세요.', 'Finish the previous Part first.'),
-                  no_access: L('회원용입니다.', 'For members.') }[d.locked] || L('아직 열리지 않았습니다.', 'Not open yet.');
+                  previous_day: L('이전 날의 학습을 먼저 완료해 주세요.', 'Finish the previous day first.'),
+                  previous_course: L('이전 Part 코스를 먼저 완료해 주세요.', 'Finish the previous Part first.'),
+                  no_access: L('회원 전용입니다.', 'For members.') }[d.locked] || L('아직 열리지 않았습니다.', 'Not open yet.');
       el.innerHTML = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div>' + back + '<div class="bc-card">' + esc(why)
         + (d.locked === 'no_access' ? '<div class="bc-btns"><button class="btn-primary" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div>' : '') + '</div>';
       return;
@@ -524,7 +524,7 @@
         + '<div style="font-size:17px;font-weight:700;margin-bottom:.5rem;">' + esc(L('오늘 체험 문제 10개를 다 풀었습니다', 'You used today\'s 10 trial questions')) + '</div>'
         + '<div style="font-size:14px;color:var(--text-mid);line-height:1.7;margin-bottom:1.2rem;">' + esc(L('부트캠프는 내일 이 자리에서 이어서 풀 수 있습니다. Pro로 업그레이드하면 하루 문제 수 제한 없이 오늘 바로 이어 갈 수 있습니다.',
             'You can continue the course from here tomorrow. Upgrade to Pro to keep going today with no daily limit.')) + '</div>'
-        + '<button class="btn-navy" style="width:100%;margin-bottom:8px;" onclick="showPricingModal()">' + esc(L('Pro로 업그레이드', 'Upgrade to Pro')) + '</button>'
+        + '<button class="btn-navy" style="width:100%;margin-bottom:8px;" onclick="showPricingModal()">' + esc(L('Pro로 업그레이드하기', 'Upgrade to Pro')) + '</button>'
         + '<button class="btn-ghost" style="width:100%;" onclick="closeModal()">' + esc(L('내일 이어서 하기', 'Continue tomorrow')) + '</button></div>';
       document.getElementById('modal-bg').classList.add('open');
     } catch(e){ try { showDailyQuotaModal(); } catch(e2){} }
@@ -538,7 +538,7 @@
     var p = part(course, day);
     var have = {}; (S.questions || []).forEach(function(q){ have[q.id] = true; });
     var use = ids.filter(function(id){ return have[id] && p.ids.indexOf(id) < 0; });
-    if (!use.length){ toast(L('⚠️ 이 코스의 문제가 아직 이 판에 열리지 않았습니다.', '⚠️ This course\'s questions are not open in this edition yet.')); return; }
+    if (!use.length){ toast(L('⚠️ 이 코스의 문제가 아직 이 버전에서는 열리지 않았습니다.', '⚠️ This course\'s questions are not open in this edition yet.')); return; }
     var capped = false;
     if (trialUser() && use.length > trialLeft()){ use = use.slice(0, trialLeft()); capped = true; }   // trial: today's questions left, the rest tomorrow
     try { await rpc('bootcamp_mark', { p_course: course, p_day: day, p_what: 'read' }); } catch(e){}
@@ -546,7 +546,7 @@
       clearInterval(S.timerInt);
       S.quizQueue = use;
       var ok = await prefetchPayloads(S.quizQueue);
-      if (!ok){ toast(L('⚠️ 문제 본문을 불러오지 못했습니다. 다시 시도해 주세요.', '⚠️ Could not load the questions. Please try again.')); return; }
+      if (!ok){ toast(L('⚠️ 문제를 불러오지 못했습니다. 다시 시도해 주세요.', '⚠️ Could not load the questions. Please try again.')); return; }
       S.quizIdx = 0; S.submitted = false; S.selected = null;
       S.reviewMode = false; S.adminQcMode = false; S.retryFlaggedMode = false; S.mode = 'normal';
       S.sessionAnswers = new Array(S.quizQueue.length).fill(null);
@@ -603,8 +603,8 @@
     if (kind === 'toBootcamp'){
       if (title) title.textContent = L('진행 중인 연습문제 세션', 'Practice session in progress');
       if (body) body.innerHTML = L('진행 중인 연습문제 세션(<strong>' + pos + '</strong>)이 있습니다.<br>부트캠프를 시작하면 이 연습문제 세션은 끝납니다.', 'You have a practice session in progress (<strong>' + pos + '</strong>).<br>Starting the Crash Course ends that practice session.');
-      if (note) note.textContent = L('💡 이미 제출한 답은 모두 저장되어 있습니다.', '💡 Answers you already submitted are saved.');
-      if (btn) btn.textContent = L('연습문제 세션 끝내고 부트캠프 시작', 'End practice and start the Crash Course');
+      if (note) note.textContent = L('💡 이미 제출하신 답변은 모두 저장되어 있습니다.', '💡 Answers you already submitted are saved.');
+      if (btn) btn.textContent = L('연습문제 세션을 종료하고 부트캠프 시작하기', 'End practice and start the Crash Course');
     }
   }
 
@@ -639,7 +639,7 @@
     if (p.ids.length < total){
       savePart(live.course, live.day, p);
       if (trialUser() && trialLeft() <= 0){
-        setBtns('<button class="btn-primary" style="flex:1;" onclick="showPricingModal()">' + esc(L('Pro로 오늘 바로 이어 가기', 'Go Pro and continue today')) + '</button>'
+        setBtns('<button class="btn-primary" style="flex:1;" onclick="showPricingModal()">' + esc(L('Pro로 오늘 바로 이어서 학습하기', 'Go Pro and continue today')) + '</button>'
           + '<button class="bc-o" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('내일 이어서 하기', 'Continue tomorrow')) + '</button>');
         if (btns) btns.insertAdjacentHTML('beforebegin', '<div class="bc-warn" style="margin:10px 0;">🎁 ' + esc(L('오늘 체험 문제 10개를 다 풀었습니다. Day ' + live.day + '의 나머지 ' + (total - p.ids.length) + '문제는 내일 이 자리에서 이어서 풀 수 있습니다.',
           'You used today\'s 10 trial questions. The other ' + (total - p.ids.length) + ' questions of Day ' + live.day + ' continue here tomorrow.')) + '</div>');
@@ -661,7 +661,7 @@
       toast(L('Day ' + live.day + ' 완료', 'Day ' + live.day + ' complete'));
     }, function(){
       savePart(live.course, live.day, p);
-      setBtns('<button class="bc-o" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('90일 진도', '90-day plan')) + '</button>');
+      setBtns('<button class="bc-o" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('90일 학습 진도', '90-day plan')) + '</button>');
     });
     return r;
   };
@@ -724,7 +724,7 @@
       try { var d = await rpc('bootcamp_day', { p_course: course, p_day: day }); if (d && !d.locked) return go(course, day, d.question_ids || []); } catch(e){}
       PXBootcamp.open(course, day);
     },
-    exit: function(){ VIEW = null; showScreen('dashboard'); toast(L('저장했습니다. 다음에 이어서 하세요.', 'Saved. Continue next time.')); },
+    exit: function(){ VIEW = null; showScreen('dashboard'); toast(L('저장되었습니다. 다음에 이어서 학습해 보세요.', 'Saved. Continue next time.')); },
     back: function(){ VIEW = null; if (!document.getElementById('screen-bootcamp').classList.contains('active')) showScreen('bootcamp'); else render(); },
     go: function(course, day){ return go(course, day); }
   };
