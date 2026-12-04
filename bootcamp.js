@@ -459,15 +459,23 @@
     }
     return pts;
   }
+  // boss 2026-12-04 «소개페이지 이미지로»: the same mountain as the intro page (HERO_ART, viewBox 520x270, peak at 330,44),
+  // scaled about its peak so the peak sits right above the trail's summit
+  function introMountain(top){
+    var k = 1.95, px = top[0], py = top[1] - 34;
+    var T = function(x, y){ return Math.round(px + (x - 330) * k) + ' ' + Math.round(py + (y - 44) * k); };
+    var P = function(list){ return 'M' + list.map(function(q){ return T(q[0], q[1]); }).join(' L') + 'Z'; };
+    return '<path class="bc-mtn" d="' + P([[40, 270], [330, 44], [420, 124], [455, 100], [560, 270]]) + '" fill="#FBE7D6"/>'
+      + '<path class="bc-mtn" d="' + P([[300, 270], [430, 154], [470, 190], [490, 176], [560, 270]]) + '" fill="#F6D6B8" opacity=".8"/>'
+      + '<path d="' + P([[330, 44], [356, 64], [344, 66], [360, 82], [330, 70], [316, 76]]) + '" fill="#fff" opacity=".9"/>';
+  }
   function trailSvg(cur, days, done, nd){
     var pts = trailPts(days), top = pts[pts.length - 1];
     var path = pts.map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ');
     var lastDone = 0; for (var d = 1; d <= days; d++) if (done[d]) lastDone = d;
     var donePath = lastDone > 1 ? pts.slice(0, Math.min(lastDone, nd) ).map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ') : '';
     var out = '<div class="bc-trail"><svg viewBox="0 0 1000 450" role="img" aria-label="' + esc(L('90일 등산로 진도', '90-day trail')) + '">'
-      + '<path d="M-250 445 L' + top[0] + ' ' + (top[1] - 42) + ' L1250 445Z" fill="#FBE7D6"/>'
-      + '<path d="M620 445 L820 250 L870 290 L900 270 L1000 445Z" fill="#F6D6B8" opacity=".6"/>'
-      + '<path d="M' + top[0] + ' ' + (top[1] - 42) + ' l34 32 l-20 -2 l8 22 l-32 -18 l-20 8Z" fill="#fff" opacity=".9"/>'
+      + introMountain(top)
       + '<path d="' + path + '" fill="none" stroke="#EFB98C" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" stroke-linejoin="round"/>'
       + (donePath ? '<path d="' + donePath + '" fill="none" stroke="var(--bc-main)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : '');
     pts.forEach(function(q, i){
