@@ -50,7 +50,7 @@ For serious EA candidates preparing for exam day.
 
 * **Price:** $29 / Month (Auto-renews monthly · Cancel anytime · 14-day refund)
 * Unlimited access to all study modes & the War Room
-* 5,000+ questions & 3 full mock exams per part
+* 5,000+ questions & 2 full mock exams per part
 * Adaptive practice & comprehensive performance stats
 * Weak-area analysis & targeted review
 
