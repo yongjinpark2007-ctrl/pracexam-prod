@@ -19,8 +19,8 @@
   var IS_TEST = /^test\.pracexam\.com$/i.test(host) || /\.pages\.dev$/i.test(host) || host === 'localhost' || host === '127.0.0.1';
   var TRACK = (typeof RE_STATE !== 'undefined' && RE_STATE) ? ('re-' + RE_STATE) : 'ea';
   var IS_RE = TRACK !== 'ea';
-  // OPEN 2026-12-03 (boss «오픈»): live for the Real Estate app; the EA app keeps it on test hosts only until EA opens (March 2027)
-  if (!IS_RE && !IS_TEST) return;
+  // OPEN 2026-12-03: Real Estate (all 9 states) and EA Part 3 (boss «오픈»). EA Parts 1·2 come in March 2027 (D).
+  // EA Part 3 opened 2026-12-03 (boss «오픈»): the guard is gone; which EA courses show is EA_ONLY below
   var LIVE_KEY = 'px_bootcamp_live_' + TRACK;
   var OV = null, OV_AT = 0;   // last bootcamp_overview and when
   var VIEW = null;            // null = map, {course, day} = a day
@@ -296,11 +296,18 @@
       + esc(sub).split('\n').map(function(x){ return '<div class="sub">' + x + '</div>'; }).join('') + (trialUser() ? '<div class="sub">🎁 ' + esc(L('무료 체험 중에도 이용 가능 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
       + ring + '</div>';
   }
+  // boss 2026-12-03 «부트 박스 두께도 … 모의고사 워룸박스와 통일»: same padding as .prem-card, and at least as tall as the mock / War Room tiles
+  function syncDashHeight(){
+    var pc = document.querySelector('#bc-dash-card .bc-pc'); if (!pc) return;
+    var t = 0; [].forEach.call(document.querySelectorAll('.prem-card'), function(e){ if (e.offsetHeight > t) t = e.offsetHeight; });
+    pc.style.minHeight = t ? t + 'px' : '';
+  }
+  window.addEventListener('resize', function(){ syncDashHeight(); });
   function refreshDash(){
     var box = document.getElementById('bc-dash-card'); if (!box) return;
     loadOV(false).then(function(){
       if (!OV || !(OV.courses || []).length || OV.access === 'none'){ box.innerHTML = ''; return; }
-      return loadTitles().then(function(){ box.innerHTML = dashCardHtml(); });
+      return loadTitles().then(function(){ box.innerHTML = dashCardHtml(); syncDashHeight(); setTimeout(syncDashHeight, 900); });
     }, function(){ box.innerHTML = ''; });
   }
 
