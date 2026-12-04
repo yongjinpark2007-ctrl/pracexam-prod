@@ -446,8 +446,9 @@
     // boss 2026-12-04: back to this look; amplitude curve 0.6 keeps the closest two dots ~16.6 apart (dots are r=7, so none overlap)
     var N = 3000, cur = [], len = [0];
     for (var j = 0; j <= N; j++){
-      var t = j / N, amp = 380 * Math.pow(1 - t, 0.6);
-      cur.push([500 - amp * Math.cos(Math.PI * 5.5 * t), 425 - t * 365]);
+      var t = j / N, y = 425 - t * 365, slope = (y - 40) / 405 * 470 - 12;   // stay 12 inside the mountain's slopes
+      var amp = Math.min(380 * Math.pow(1 - t, 0.6), Math.max(0, slope));
+      cur.push([500 - amp * Math.cos(Math.PI * 5.5 * t), y]);
       if (j) len.push(len[j - 1] + Math.hypot(cur[j][0] - cur[j - 1][0], cur[j][1] - cur[j - 1][1]));
     }
     var total = len[N], pts = [], k = 0;
@@ -475,7 +476,9 @@
     var lastDone = 0; for (var d = 1; d <= days; d++) if (done[d]) lastDone = d;
     var donePath = lastDone > 1 ? pts.slice(0, Math.min(lastDone, nd) ).map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ') : '';
     var out = '<div class="bc-trail"><svg viewBox="0 0 1000 450" role="img" aria-label="' + esc(L('90일 등산로 진도', '90-day trail')) + '">'
-      + introMountain(top)
+      + '<path class="bc-mtn" d="M30 445 L500 40 L970 445Z" fill="#FBE7D6"/>'
+      + '<path class="bc-mtn" d="M560 445 L780 230 L840 280 L870 255 L990 445Z" fill="#F6D6B8" opacity=".75"/>'
+      + '<path d="M500 40 L534 72 L514 70 L522 92 L490 74 L470 82Z" fill="#fff" opacity=".9"/>'
       + '<path d="' + path + '" fill="none" stroke="#EFB98C" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" stroke-linejoin="round"/>'
       + (donePath ? '<path d="' + donePath + '" fill="none" stroke="var(--bc-main)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : '');
     pts.forEach(function(q, i){
@@ -514,7 +517,7 @@
     // boss 2026-12-04 «위 박스에 있는 중복 정보»: today's topics are already in the top box — the card shows only a hint for today
     var body = st === 'now'
       ? '<div class="bc-sel-hint">' + esc(L('지도의 점이나 화살표로 다른 날의 주제를 볼 수 있습니다.', 'Tap a dot or use the arrows to see other days.')) + '</div>'
-      : '<div class="bc-sel-body"><div class="bc-sel-meta">' + esc(meta) + '</div><div class="bc-sel-tt" title="' + esc(titles.join(' · ')) + '">' + esc(titles.join(' · ')) + '</div>' + foot + '</div>';
+      : '<div class="bc-sel-body"><div class="bc-sel-tt" title="' + esc(titles.join(' · ')) + '">📖 ' + esc(titles.join(' · ') + ' · ' + meta) + '</div>' + foot + '</div>';
     return '<div class="bc-sel ' + st + '">'
       + '<button class="bc-sel-nav" aria-label="prev"' + (d <= 1 ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d - 1) + ')">‹</button>'
       + '<div class="bc-sel-main"><div class="bc-sel-hd"><b>Day ' + d + '</b><span class="bc-chip ' + st + '">' + esc(chip) + '</span></div>' + body + '</div>'
