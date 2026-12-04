@@ -201,7 +201,7 @@
     if (!e || !c){
       if (!dash && courseLabel()) title = '<div class="t">' + esc(L(courseLabel() + ' 코스', courseLabel() + ' course')) + '</div>';
       return open + title
-        + '<div class="s">' + esc(L('이론 학습과 문제 풀이를 한 코스로 · 하루 90분, 90일이면 시험 범위 완성', 'Theory and practice in one course · 90 minutes a day, 90 days for the whole exam')) + '</div>'
+        + '<div class="s">' + esc(L('이론 학습과 문제 풀이를 한 코스로 · 하루 90분, 90일이면 시험 범위 완성', 'Study notes and practice questions in one course · 90 minutes a day, 90 days for the whole exam')) + '</div>'
         + trialLine() + '</div>'
         + '<button class="bc-b go" onclick="event.stopPropagation();' + (dash ? 'showScreen(\'bootcamp\')' : 'PXBootcamp.startDefault()') + '">' + esc(L('부트캠프 시작하기', 'Start the course')) + ' →</button></div>';
     }
@@ -275,7 +275,7 @@
     var e = OV && OV.enrollment, code = curCourse(), c = code && courseOf(code);
     var pct = 0, sub, head = L('하루 90분, 90일 코스', '90 minutes a day for 90 days');
     if (!e || !c){
-      sub = L('하루 90분, 90일이면 시험 범위 완성 · 이론 학습과 문제 풀이를 한 코스로', '90 minutes a day, 90 days for the whole exam · theory and practice in one course');
+      sub = L('하루 90분, 90일이면 시험 범위 완성 · 이론 학습과 문제 풀이를 한 코스로', '90 minutes a day, 90 days for the whole exam · study notes and practice questions in one course');
     } else {
       var nd = nextDay(code), done = c.done, p = part(code, nd), qn = dayQ(code, nd);
       pct = Math.round(100 * done / c.days);
@@ -312,7 +312,7 @@
     catch(e){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div><div class="bc-card">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>'; return; }
     var head = '<div class="section-title">' + esc(NAME()) + '</div>'
       + '<div class="bc-sub">' + esc(L('이론 학습과 문제 풀이를 한 코스로. 하루 90분: 그날 주제의 이론을 30분 읽고, 같은 주제의 문제를 60분 풉니다.',
-          'Theory and practice in one course. 90 minutes a day: read the day\'s theory (30 min), then answer questions on the same topic (60 min).')) + '</div>';
+          'Study notes and practice questions in one course. 90 minutes a day: read the day\'s study notes (30 min), then answer questions on the same topic (60 min).')) + '</div>';
     var courses = OV.courses || [];
     if (!courses.length){ el.innerHTML = head + '<div class="bc-card">' + esc(L('곧 공개됩니다.', 'Opening soon.')) + '</div>'; return; }
     if (OV.access === 'none'){
@@ -328,9 +328,9 @@
   function startHtml(courses){
     if (SINGLE){
       return '<div class="bc-card"><h3>' + esc(L('이렇게 진행합니다', 'How it works')) + '</h3>'
-        + '<div class="bc-stat"><span>' + esc(L('① 이론 30분', '① Theory · 30 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
+        + '<div class="bc-stat"><span>' + esc(L('① 이론 30분', '① Study notes · 30 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
         + '<div class="bc-stat"><span>' + esc(L('② 문제 60분', '② Questions · 60 min')) + '</span><b>' + esc(L('같은 주제의 문제' + (IS_RE ? ' · 하루 약 20문제' : ''), 'Same topic' + (IS_RE ? ' · about 20 a day' : ''))) + '</b></div>'
-        + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(IS_RE ? L('내셔널과 주법을 함께, 이론과 실전 문제로 · 다 풀면 다음 날이 열립니다', 'National and state topics together, with theory and practice · finish a day to open the next') : L('다 풀면 다음 날이 열립니다', 'Finish a day to open the next')) + '</b></div></div>';
+        + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(IS_RE ? L('내셔널과 주법을 함께, 이론과 실전 문제로 · 다 풀면 다음 날이 열립니다', 'National and state topics together, with study notes and practice questions · finish a day to open the next') : L('다 풀면 다음 날이 열립니다', 'Finish a day to open the next')) + '</b></div></div>';
     }
     return '<div class="bc-card" style="margin-bottom:14px;"><b>' + esc(L('먼저 Part 순서를 선택해 주세요.', 'First, choose your Part order.')) + '</b>'
       + '<div class="bc-note">' + esc(L('각 Part는 90일 코스입니다. 한 Part를 마친 후 모의고사를 보고 다음 Part로 넘어갑니다.', 'Each Part is a 90-day course. After a Part, take its mock exam, then move to the next Part.')) + '</div></div>'
@@ -376,7 +376,7 @@
     return tabs + heroHtml('map')
       + '<div class="bc-card"><h3>' + esc(L('90일 학습 진도', '90-day plan')) + '</h3><div class="bc-grid">' + tiles + '</div>'
       + '<div class="bc-leg"><span><i style="background:var(--bc-main)"></i>' + esc(L('완료한 날', 'Done')) + '</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px var(--bc-main)"></i>' + esc(L('오늘', 'Today')) + '</span><span><i style="background:var(--ring-track,#e6ebec)"></i>' + esc(L('남은 날', 'Ahead')) + '</span>'
-      + (IS_RE ? '<span>' + esc(L('내셔널과 주법을 함께, 이론과 실전 문제로', 'National and state topics together, with theory and practice')) + '</span>' : '') + '</div></div>'
+      + (IS_RE ? '<span>' + esc(L('내셔널과 주법을 함께, 이론과 실전 문제로', 'National and state topics together, with study notes and practice questions')) + '</span>' : '') + '</div></div>'
       + so + nx;
   }
 
@@ -418,7 +418,7 @@
       + '<span class="bc-ovlang" style="display:inline-flex;border:1px solid var(--bc-bd);border-radius:8px;overflow:hidden;flex:none;">'
       + '<button type="button" data-l="ko" style="border:0;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">KO</button>'
       + '<button type="button" data-l="en" style="border:0;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">EN</button></span></div>'
-      + (d ? '<span class="tag">' + esc(d === CURDAY ? L('오늘(Day ' + d + ') 공부하는 이론', 'Today\'s theory (Day ' + d + ')')
+      + (d ? '<span class="tag">' + esc(d === CURDAY ? L('오늘(Day ' + d + ') 공부하는 이론', 'Today\'s study notes (Day ' + d + ')')
                                   : (CURDAY && d < CURDAY) ? L('Day ' + d + '에서 공부한 이론', 'You studied this on Day ' + d)
                                   : L('Day ' + d + '에서 자세히 배웁니다', 'You study this on Day ' + d)) + '</span>' : '')
       + '<div class="wr-body" id="bc-ov-body">' + esc(L('불러오는 중…', 'Loading…')) + '</div>'
@@ -436,7 +436,7 @@
       paint();
       sheetBody(code, ovLang).then(function(body){
         var b = ov.querySelector('#bc-ov-body'); if (!b) return;
-        if (!body){ b.textContent = L('지금은 이 이론을 열 수 없습니다.', 'This theory cannot be opened right now.'); return; }
+        if (!body){ b.textContent = L('지금은 이 이론을 열 수 없습니다.', 'These notes cannot be opened right now.'); return; }
         b.innerHTML = _wrNbspJoin(body); try { _wrPostProcess(b); } catch(e){}
         labelXrefs(b);
       }, function(){ var b = ov.querySelector('#bc-ov-body'); if (b) b.textContent = L('불러오지 못했습니다.', 'Could not load.'); });
@@ -451,7 +451,7 @@
       return '<div class="bc-s ' + cls + '"><div class="k">' + (cls === 'done' ? '✓' : i) + '</div><div><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div></div>'; };
     var tomorrow = dayTopics(VIEW ? VIEW.course : curCourse(), day + 1);
     return '<div class="bc-steps">'
-      + s(1, doneQ ? 'done' : 'now', rr ? L('이론 복습', 'Review the theory') : L('이론 읽기', 'Read the theory'), rr ? L('가볍게', 'a quick read') : L('약 30분', 'about 30 min'))
+      + s(1, doneQ ? 'done' : 'now', rr ? L('이론 복습', 'Review the notes') : L('이론 읽기', 'Read the notes'), rr ? L('가볍게', 'a quick read') : L('약 30분', 'about 30 min'))
       + s(2, doneQ ? 'now' : '', L('오늘의 문제 ' + qn + '개', 'Today\'s ' + qn + ' questions'), doneQ ? L(doneQ + ' / ' + qn + ' 풀었음', doneQ + ' / ' + qn + ' done') : L('약 60분', 'about 60 min'))
       + s(3, '', L('결과 · 내일 미리보기', 'Results · tomorrow'), tomorrow ? 'Day ' + (day + 1) : '')
       + '</div>';
@@ -484,9 +484,9 @@
       + (d.reread ? '<div style="background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.6;">'
           + '<b style="color:var(--bc-main);">🔁 ' + esc(L('오늘은 복습하는 날입니다', 'Today is a review day')) + '</b><br>'
           + esc(L('Day ' + (Number(day) - 1) + '와 같은 주제입니다. 시험에 자주 나오는 중요한 주제라 문제를 더 풀어 보도록 하루를 더 넣었습니다. 이론을 한 번 더 가볍게 복습하고, 아직 풀지 않은 새 문제를 풉니다.',
-                  'Same topic as Day ' + (Number(day) - 1) + '. It is an important topic that shows up often on the exam, so it gets one more day of practice. Review the theory once more, then solve new questions you have not seen yet.'))
+                  'Same topic as Day ' + (Number(day) - 1) + '. It is an important topic that shows up often on the exam, so it gets one more day of practice. Review the notes once more, then solve new questions you have not seen yet.'))
           + '</div>' : '')
-      + '<div class="bc-step">📖 ' + esc(L(d.reread ? '이론 복습 · 가볍게' : '이론 읽기 · 약 30분', d.reread ? 'Review the theory · a quick read' : 'Read the theory · about 30 min')) + '</div>'
+      + '<div class="bc-step">📖 ' + esc(L(d.reread ? '이론 복습 · 가볍게' : '이론 읽기 · 약 30분', d.reread ? 'Review the notes · a quick read' : 'Read the notes · about 30 min')) + '</div>'
       + (d.sheets || []).map(function(code, i){ return '<div class="bc-card bc-sheet" id="bc-sheet-' + i + '"><div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-loading">' + esc(L('불러오는 중…', 'Loading…')) + '</div></div>'; }).join('')
       + '<div id="bc-videos"></div>'
       + '<div class="bc-step">✍️ ' + esc(L('같은 주제의 문제 ' + ids.length + '개 · 약 60분', ids.length + ' questions on the same topic · about 60 min')) + '</div>'
@@ -511,7 +511,7 @@
     (d.sheets || []).forEach(function(code, i){
       sheetBody(code).then(function(body){
         var box = document.getElementById('bc-sheet-' + i); if (!box) return;
-        if (!body){ box.innerHTML = '<div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-empty">' + esc(L('지금은 이 이론을 열 수 없습니다.', 'This theory cannot be opened right now.')) + '</div>'; return; }
+        if (!body){ box.innerHTML = '<div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-empty">' + esc(L('지금은 이 이론을 열 수 없습니다.', 'These notes cannot be opened right now.')) + '</div>'; return; }
         box.innerHTML = '<div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-body">' + _wrNbspJoin(body) + '</div>';
         try { _wrPostProcess(box); } catch(e){}
         labelXrefs(box);
