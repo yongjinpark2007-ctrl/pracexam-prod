@@ -491,7 +491,7 @@
     });
     if (nd <= days){ var h = pts[nd - 1], lx = Math.min(Math.max(h[0], 90), 910);
       out += '<g class="bc-here"><rect x="' + (lx - 62) + '" y="' + (h[1] - 52) + '" width="124" height="30" rx="15"/><path d="M' + (h[0] - 7) + ' ' + (h[1] - 23) + ' l7 8 l7 -8Z" fill="var(--bc-main)"/><text x="' + lx + '" y="' + (h[1] - 32) + '" text-anchor="middle">' + esc(L('지금 여기', 'You are here')) + '</text></g>'; }
-    out += '<text x="' + (pts[0][0] - 8) + '" y="' + (pts[0][1] + 34) + '" font-size="16" font-weight="800" fill="#B98A68">Day 1</text>';
+    out += '<text x="' + (pts[0][0] - 18) + '" y="' + (pts[0][1] + 6) + '" text-anchor="end" font-size="16" font-weight="800" fill="#B98A68">Day 1</text>';
     return out + '</svg></div>';
   }
   function selCardHtml(cur, d){
