@@ -121,16 +121,16 @@
     + '.bc-tp.done .dot{fill:var(--bc-main);stroke:var(--bc-main);}.bc-tp.now .dot{fill:#fff;stroke:var(--bc-main);stroke-width:5;}'
     + '.bc-tp.sel .dot{stroke:#14303A;stroke-width:4;}.bc-tp:hover .dot{stroke:#14303A;}'
     + '.bc-here rect{fill:var(--bc-main);}.bc-here text{fill:#fff;font-size:16px;font-weight:800;}'
-    + '.bc-sel{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:18px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:16px 16px;background:var(--bc-tint);}'
+    + '.bc-sel{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:14px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:10px 14px;background:var(--bc-tint);}'
     + '.bc-sel.locked{background:#FCFAF8;border-color:#EFE3D8;}'
-    + '.bc-sel-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}.bc-sel-hd b{font-size:17px;}'
+    + '.bc-sel-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;}.bc-sel-hd b{font-size:16px;}'
     + '.bc-sel-meta{margin-left:auto;font-size:12.5px;color:var(--text-muted);}'
-    + '.bc-sel-nav{width:34px;height:34px;border-radius:50%;border:1px solid var(--bc-bd);background:#fff;color:var(--bc-main);font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0;}'
+    + '.bc-sel-nav{width:32px;height:32px;border-radius:50%;border:1px solid var(--bc-bd);background:#fff;color:var(--bc-main);font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0;}'
     + '.bc-sel-nav:disabled{opacity:.3;cursor:default;}'
     + '.bc-chip{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;}.bc-chip.done{background:var(--bc-main);color:#fff;}.bc-chip.now{background:#fff;color:var(--bc-main);box-shadow:inset 0 0 0 1.5px var(--bc-main);}.bc-chip.locked{background:#EFE7E0;color:#8A7766;}'
-    + '.bc-sel-tt{margin:0 0 4px;padding-left:18px;font-size:14.5px;line-height:1.55;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
+    + '.bc-sel-tt{margin:0;padding-left:18px;font-size:14px;line-height:1.45;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
     + '.bc-sel-again{border:1.5px solid var(--bc-main);background:#fff;color:var(--bc-main);font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:6px 14px;cursor:pointer;}'
-    + '.bc-sel-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;}'
+    + '.bc-sel-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;}'
     + '.bc-sel-lock{font-size:13px;color:#8A7766;}'
     + '.bc-sel-today{border:0;background:none;color:var(--bc-main);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;}'
     + '.bc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;}'
@@ -442,27 +442,18 @@
   // ── trail map (boss 2026-12-04 «B. 등산로 지도») — 90 dots on switchbacks up the mountain, flags at Day 30/60/90 ──
   var SEL = null;
   function trailPts(days){
-    // switchbacks with round turns, narrowing to the summit in the middle (Day 90 = the top).
-    // boss 2026-12-04 «원이 겹치지 않도록»: hairpin turns put dots on top of each other — round turns keep every dot
-    // at least ~33 units apart (measured). Dots are spaced evenly along the path.
-    var legs = 6, gap = 66, y0 = 425, w0 = 400, shrink = 62, R = gap / 2, cur = [];
-    var line = function(a, b, n){ for (var i = 0; i < n; i++){ var t = i / n; cur.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } };
-    var arc = function(c, r, a0, a1, n){ for (var i = 0; i < n; i++){ var t = a0 + (a1 - a0) * i / n; cur.push([c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)]); } };
-    var x = 500 - w0;
-    for (var L = 0; L < legs; L++){
-      var y = y0 - L * gap, right = L % 2 === 0, xe;
-      if (L === legs - 1) xe = 500;
-      else { var nw = w0 - (L + 1) * shrink; xe = right ? 500 + nw : 500 - nw; }
-      line([x, y], [xe, y], 200);
-      if (L < legs - 1){ if (right) arc([xe, y - R], R, Math.PI / 2, -Math.PI / 2, 80); else arc([xe, y - R], R, Math.PI / 2, 3 * Math.PI / 2, 80); }
-      x = xe;
+    // winding trail that narrows to the summit in the middle (Day 90 = the top); dots evenly spaced along the path.
+    // boss 2026-12-04: back to this look; amplitude curve 0.6 keeps the closest two dots ~16.6 apart (dots are r=7, so none overlap)
+    var N = 3000, cur = [], len = [0];
+    for (var j = 0; j <= N; j++){
+      var t = j / N, amp = 380 * Math.pow(1 - t, 0.6);
+      cur.push([500 - amp * Math.cos(Math.PI * 5.5 * t), 425 - t * 365]);
+      if (j) len.push(len[j - 1] + Math.hypot(cur[j][0] - cur[j - 1][0], cur[j][1] - cur[j - 1][1]));
     }
-    cur.push([500, y0 - (legs - 1) * gap]);
-    var len = [0]; for (var j = 1; j < cur.length; j++) len.push(len[j - 1] + Math.hypot(cur[j][0] - cur[j - 1][0], cur[j][1] - cur[j - 1][1]));
-    var total = len[len.length - 1], pts = [], k = 0;
+    var total = len[N], pts = [], k = 0;
     for (var i = 0; i < days; i++){
       var want = total * i / Math.max(1, days - 1);
-      while (k < cur.length - 2 && len[k + 1] < want) k++;
+      while (k < N - 1 && len[k + 1] < want) k++;
       var seg = len[k + 1] - len[k] || 1, f = Math.min(1, Math.max(0, (want - len[k]) / seg)), o = cur[k], q = cur[k + 1];
       pts.push([Math.round(o[0] + (q[0] - o[0]) * f), Math.round(o[1] + (q[1] - o[1]) * f)]);
     }
@@ -474,20 +465,20 @@
     var lastDone = 0; for (var d = 1; d <= days; d++) if (done[d]) lastDone = d;
     var donePath = lastDone > 1 ? pts.slice(0, Math.min(lastDone, nd) ).map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ') : '';
     var out = '<div class="bc-trail"><svg viewBox="0 0 1000 450" role="img" aria-label="' + esc(L('90일 등산로 진도', '90-day trail')) + '">'
-      + '<path d="M20 450 L' + top[0] + ' ' + (top[1] - 55) + ' L980 450Z" fill="#FBE7D6"/>'
+      + '<path d="M20 445 L' + top[0] + ' ' + (top[1] - 22) + ' L980 445Z" fill="#FBE7D6"/>'
       + '<path d="M620 445 L820 250 L870 290 L900 270 L1000 445Z" fill="#F6D6B8" opacity=".6"/>'
-      + '<path d="M' + top[0] + ' ' + (top[1] - 55) + ' l30 28 l-18 -2 l8 20 l-30 -16 l-20 8Z" fill="#fff" opacity=".9"/>'
+      + '<path d="M' + top[0] + ' ' + (top[1] - 22) + ' l34 32 l-20 -2 l8 22 l-32 -18 l-20 8Z" fill="#fff" opacity=".9"/>'
       + '<path d="' + path + '" fill="none" stroke="#EFB98C" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" stroke-linejoin="round"/>'
       + (donePath ? '<path d="' + donePath + '" fill="none" stroke="var(--bc-main)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : '');
     [30, 60, 90].forEach(function(m){ if (m > days) return; var q = pts[m - 1], goal = m === days;
       // boss 2026-12-04: the goal flag (Day 90) is orange; Day 30 / 60 are checkpoints — plain flags
-      var pole = goal ? '#C2561A' : '#A8968A', cloth = goal ? '#EE8A2C' : '#FFFFFF', edge = goal ? '#EE8A2C' : '#A8968A', txt = goal ? '#C2561A' : '#8A7766';
+      var pole = '#C2561A', cloth = goal ? '#EE8A2C' : '#FFFFFF', edge = '#EE8A2C', txt = '#C2561A';   // boss: orange flags; only the summit flag is filled
       out += '<g class="bc-flag"><path d="M' + q[0] + ' ' + (q[1] - 12) + ' V' + (q[1] - 46) + '" stroke="' + pole + '" stroke-width="3"/><path d="M' + q[0] + ' ' + (q[1] - 46) + ' l24 8 l-24 8Z" fill="' + cloth + '" stroke="' + edge + '" stroke-width="2" stroke-linejoin="round"/>'
         + '<text x="' + (q[0] + 28) + '" y="' + (q[1] - 34) + '" font-size="17" font-weight="800" fill="' + txt + '">Day ' + m + '</text></g>'; });
     pts.forEach(function(q, i){
       var dd = i + 1, cls = done[dd] ? 'done' : (dd === nd ? 'now' : 'todo');
       out += '<g class="bc-tp ' + cls + (SEL && SEL.day === dd ? ' sel' : '') + '" data-d="' + dd + '" onclick="PXBootcamp.sel(' + dd + ')"><title>Day ' + dd + '</title>'
-        + '<circle class="hit" cx="' + q[0] + '" cy="' + q[1] + '" r="17"/><circle class="dot" cx="' + q[0] + '" cy="' + q[1] + '" r="' + (dd === nd ? 12 : 8) + '"/></g>';
+        + '<circle class="hit" cx="' + q[0] + '" cy="' + q[1] + '" r="17"/><circle class="dot" cx="' + q[0] + '" cy="' + q[1] + '" r="' + (dd === nd ? 11 : 7) + '"/></g>';
     });
     if (nd <= days){ var h = pts[nd - 1], lx = Math.min(Math.max(h[0], 90), 910);
       out += '<g class="bc-here"><rect x="' + (lx - 62) + '" y="' + (h[1] - 52) + '" width="124" height="30" rx="15"/><path d="M' + (h[0] - 7) + ' ' + (h[1] - 23) + ' l7 8 l7 -8Z" fill="var(--bc-main)"/><text x="' + lx + '" y="' + (h[1] - 32) + '" text-anchor="middle">' + esc(L('지금 여기', 'You are here')) + '</text></g>'; }
