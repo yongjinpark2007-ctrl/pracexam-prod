@@ -115,6 +115,37 @@
     + '.bc-tab.on{background:var(--bc-main);color:#fff;border-color:var(--bc-main);}'
     + '.bc-tab[disabled]{opacity:.45;cursor:not-allowed;}'
     + '.bc-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;}'
+    // trail map + selected-day card + stat tiles + stepper (boss 2026-12-04 «B. 등산로 지도»)
+    + '.bc-trail{margin:2px auto 20px;max-width:620px;}.bc-trail svg{display:block;width:100%;height:auto;}'
+    + '.bc-tp{cursor:pointer;}.bc-tp .hit{fill:transparent;}.bc-tp .dot{fill:#F2C39C;stroke:none;}'
+    + '.bc-tp.done .dot{fill:#EE8A2C;}.bc-tp.now .dot{fill:#fff;stroke:var(--bc-main);stroke-width:2;}'
+    + '.bc-tp.sel .dot{stroke:#14303A;stroke-width:1.6;}.bc-tp:hover .dot{stroke:#14303A;stroke-width:1.2;}'
+    + '.bc-here rect{fill:var(--bc-main);}.bc-here text{fill:#fff;font-size:9.5px;font-weight:800;font-family:sans-serif;}'
+    + '.bc-sel{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:44px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:12px 26px;background:var(--bc-tint);}'
+
+    + '.bc-sel-main{min-width:0;}.bc-sel-hd{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;}.bc-sel-hd b{font-size:16px;}'
+    + '.bc-sel-meta{font-size:12.5px;color:var(--text-muted);margin-bottom:2px;}.bc-sel-body{display:block;text-align:left;width:100%;}.bc-sel-hint{font-size:13px;color:var(--text-muted);text-align:center;}'
+    + '.bc-sel-nav{width:32px;height:32px;border-radius:50%;border:1px solid var(--bc-bd);background:#fff;color:var(--bc-main);font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0;}'
+    + '.bc-sel-nav:disabled{opacity:.3;cursor:default;}'
+    + '.bc-chip{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;}.bc-chip.done{background:var(--bc-main);color:#fff;}.bc-chip.now{background:#fff;color:var(--bc-main);box-shadow:inset 0 0 0 1.5px var(--bc-main);}.bc-chip.locked{background:#EFE7E0;color:#8A7766;}'
+    + '.bc-sel-tt{margin:0;font-size:14px;line-height:1.5;min-height:3em;word-break:keep-all;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
+    + '.bc-sel-again{border:1.5px solid var(--bc-main);background:#fff;color:var(--bc-main);font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:6px 14px;cursor:pointer;}'
+    + '.bc-sel-ft{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px;}'
+    + '.bc-sel-lock{font-size:13px;color:#8A7766;}'
+    + '.bc-sel-today{border:0;background:none;color:var(--bc-main);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;}'
+    + '.bc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;}'
+    + '.bc-tile{background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:inherit;}'
+    + '.bc-tile:first-child{flex-direction:row;align-items:center;gap:10px;}.bc-tile:first-child b{display:block;font-size:17px;}'
+    + '.bc-tile .big{font-size:24px;font-weight:800;color:var(--bc-main);line-height:1.1;}.bc-tile .big small{font-size:14px;color:var(--text-muted);font-weight:700;}'
+    + '.bc-tile span{font-size:12.5px;color:var(--text-muted);}.bc-tile.act{cursor:pointer;}.bc-tile.act:hover{border-color:var(--bc-main);}'
+    + '.bc-tr-ring{width:54px;height:54px;flex:none;}'
+    + '.bc-stp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 4px;}'
+    + '.bc-step2{position:relative;border:1px solid var(--bc-bd);border-radius:12px;background:#fff;padding:10px 10px 10px 40px;text-align:left;font:inherit;color:inherit;}'
+    + 'button.bc-step2{cursor:pointer;}button.bc-step2:hover{border-color:var(--bc-main);}'
+    + '.bc-step2 i{position:absolute;left:10px;top:11px;width:22px;height:22px;border-radius:50%;background:#F6D6B8;color:#8A4A22;font-style:normal;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;}'
+    + '.bc-step2.on{border-color:var(--bc-main);background:var(--bc-tint);}.bc-step2.on i,.bc-step2.ok i{background:var(--bc-main);color:#fff;}'
+    + '.bc-step2 b{display:block;font-size:13.5px;}.bc-step2 span{font-size:12px;color:var(--text-muted);}'
+    + '@media(max-width:640px){.bc-sel{gap:14px;padding:12px 12px;}.bc-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}.bc-stp{grid-template-columns:repeat(2,minmax(0,1fr));}.bc-trail{margin:0 -10px 6px;}}'
     + '@media(max-width:600px){.bc-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}'
     + '.bc-d{border:0;border-radius:8px;padding:8px 0;text-align:center;font-size:13px;background:var(--ring-track,#e6ebec);color:var(--text-muted);cursor:default;font-family:inherit;font-weight:600;}'
     + '.bc-d.done{background:var(--bc-main);color:#fff;cursor:pointer;}'
@@ -369,34 +400,166 @@
       }).join('') + '</div>' : '';
     var c = courseOf(cur); if (!c) return tabs;
     var done = doneSet(cur), nd = nextDay(cur);
-    var tiles = (c.day_sheets || []).map(function(row){
-      var d = row[0], cls = done[d] ? 'done' : (d === nd ? 'open' : '');
-      var click = cls ? ' onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')"' : '';
-      var tt = (row[1] || []).map(titleOf).filter(Boolean).join(' · ');
-      return '<button class="bc-d ' + cls + '"' + click + ' title="' + esc('Day ' + d + ' · ' + tt + (row[2] ? (IS_RE ? L(' (다시 읽기)', ' (re-read)') : L(' (이어서 풀기)', ' (continued)')) : '') + ' · ' + row[3] + L('문제', ' questions')) + '">' + d + '</button>';
-    }).join('');
+    var days = c.days || 90, rows = c.day_sheets || [];
+    if (!SEL || SEL.course !== cur) SEL = { course: cur, day: Math.min(nd, days) };
+    var doneN = Object.keys(done).length;
     // «so far» — from this course's finished days (answered / correct come from the server)
     var ans = 0, cor = 0, topics = {}, allTopics = {};
     prog(cur).forEach(function(p){ if (p.done){ ans += p.answered || 0; cor += p.correct || 0; } });
-    (c.day_sheets || []).forEach(function(r){ (r[1] || []).forEach(function(s){ allTopics[s] = 1; if (done[r[0]]) topics[s] = 1; }); });
+    rows.forEach(function(r){ (r[1] || []).forEach(function(s){ allTopics[s] = 1; if (done[r[0]]) topics[s] = 1; }); });
     var acc = ans ? Math.round(100 * cor / ans) : 0, rest = Math.max(0, (c.bank_q || 0) - (c.course_q || 0));
-    var so = '<div class="bc-card"><h3>' + esc(L('지금까지', 'So far')) + '</h3>'
-      + '<div class="bc-stat"><span>' + esc(L('학습한 이론 주제', 'Topics studied')) + '</span><b>' + Object.keys(topics).length + ' / ' + Object.keys(allTopics).length + L('개', '') + '</b></div>'
-      + '<div class="bc-stat"><span>' + esc(L('푼 문제 · 정답률', 'Questions answered · accuracy')) + '</span><b>' + n(ans) + L('문제', '') + ' · ' + acc + '%</b></div>'
-      + '<div class="bc-stat"><span>' + esc(L('틀린 문제', 'Missed')) + '</span><b>' + n(ans - cor) + L('문제 → 연습문제에서 복습하기', ' → review in Practice') + '</b></div>'
-      + '<div class="bc-stat"><span>' + esc(L('이 코스의 남은 문제', 'Left in this course')) + '</span><b>' + n(Math.max(0, (c.course_q || 0) - ans)) + L('문제', '') + '</b></div></div>';
-    var nx = '<div class="bc-card bc-next"><h3>🔁 ' + esc(L('90일 완주 후 다음 단계 — 합격은 반복에서 나옵니다', 'After day 90 — passing comes from repetition')) + '</h3>'
-      + '<div class="bc-stat"><span>① <a onclick="showScreen(\'quiz-setup\')">' + esc(L('연습문제 이어서 풀기', 'Keep going in Practice')) + '</a></span><b>' + esc(L('남은 약 ' + n(rest) + '문제', 'about ' + n(rest) + ' more')) + '</b></div>'
-      + '<div class="bc-stat"><span>② <a onclick="showScreen(\'quiz-setup\')">' + esc(L('틀린 문제 다시 풀기', 'Redo missed questions')) + '</a></span><b>' + esc(L('오답 복습', 'Review')) + '</b></div>'
-      + '<div class="bc-stat"><span>③ <a onclick="showScreen(\'mock\')">' + esc(L('모의고사', 'Mock exam')) + '</a></span><b>' + esc(L('실전 점검', 'Exam check')) + '</b></div>'
-            + (c.bank_q ? '<div class="bc-note">' + esc(L('부트캠프는 전체 ' + n(c.bank_q) + '문제 가운데 약 ' + n(c.course_q) + '문제로 시험 범위를 한 바퀴 돕니다. 나머지 ' + n(rest) + '문제는 연습문제에서 계속 풀며 다져 주세요.',
+    var pct = days ? Math.round(100 * doneN / days) : 0;
+    var ring = function(v){ var r = 26, cc = 2 * Math.PI * r; return '<svg viewBox="0 0 64 64" class="bc-tr-ring"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="#F6D6B8" stroke-width="7"/>'
+      + '<circle cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--bc-main)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (cc * v / 100).toFixed(1) + ' ' + cc.toFixed(1) + '" transform="rotate(-90 32 32)"/>'
+      + '<text x="32" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="var(--bc-main)">' + v + '%</text></svg>'; };
+    var tiles4 = '<div class="bc-tiles">'
+      + '<div class="bc-tile">' + ring(pct) + '<div><b>' + doneN + ' / ' + days + '</b><span>' + esc(L('완료 일수', 'Days done')) + '</span></div></div>'
+      + '<div class="bc-tile"><div class="big">' + Object.keys(topics).length + '<small> / ' + Object.keys(allTopics).length + '</small></div><span>' + esc(L('학습한 이론 주제', 'Topics studied')) + '</span></div>'
+      + '<div class="bc-tile"><div class="big">' + acc + '<small>%</small></div><span>' + esc(L('정답률', 'Accuracy')) + ' · ' + n(ans) + L('문제', ' answered') + '</span></div>'
+      + '<button class="bc-tile act" onclick="showScreen(\'quiz-setup\')"><div class="big">' + n(ans - cor) + '</div><span>' + esc(L('틀린 문제', 'Missed')) + ' · ' + esc(L('복습하기', 'Review')) + ' →</span></button>'
+      + '</div>';
+    var step = doneN >= days ? 1 : 0;
+    var steps = [
+      [L('90일 부트캠프', '90-Day Crash Course'), doneN + ' / ' + days + L('일', ' days'), ''],
+      [L('연습문제 이어서 풀기', 'Keep going in Practice'), rest ? L('남은 약 ' + n(rest) + '문제', 'about ' + n(rest) + ' more') : L('주제별 문제풀이', 'Practice by topic'), "showScreen('quiz-setup')"],
+      [L('틀린 문제 다시 풀기', 'Redo missed questions'), L('오답 복습', 'Review'), "showScreen('quiz-setup')"],
+      [L('모의고사', 'Mock exam'), L('실전 점검', 'Exam check'), "showScreen('mock')"]
+    ];
+    // boss 2026-12-04: this card only matters after day 90 — hidden until the course is finished
+    var nx = doneN < days ? '' : '<div class="bc-card bc-next"><h3>🔁 ' + esc(L('90일 완주 후 다음 단계 — 합격은 반복에서 나옵니다', 'After day 90 — passing comes from repetition')) + '</h3><div class="bc-stp">'
+      + steps.map(function(x, i){ var tag = x[2] ? 'button' : 'div';
+          return '<' + tag + ' class="bc-step2' + (i === step ? ' on' : '') + (i < step ? ' ok' : '') + '"' + (x[2] ? ' onclick="' + x[2] + '"' : '') + '><i>' + (i < step ? '✓' : (i + 1)) + '</i><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></' + tag + '>'; }).join('')
+      + '</div>'
+      + (c.bank_q && rest ? '<div class="bc-note">' + esc(L('부트캠프는 전체 ' + n(c.bank_q) + '문제 가운데 약 ' + n(c.course_q) + '문제로 시험 범위를 한 바퀴 돕니다. 나머지 ' + n(rest) + '문제는 연습문제에서 계속 풀며 다져 주세요.',
           'The course takes about ' + n(c.course_q) + ' of our ' + n(c.bank_q) + ' questions for one full lap. Keep practicing the other ' + n(rest) + ' in Practice.')) + '</div>' : '') + '</div>';
     return tabs + heroHtml('map')
-      + '<div class="bc-card"><h3>' + esc(L('90일 학습 진도', '90-day plan')) + '</h3><div class="bc-grid">' + tiles + '</div>'
-      + '<div class="bc-leg"><span><i style="background:var(--bc-main)"></i>' + esc(L('완료한 날', 'Done')) + '</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px var(--bc-main)"></i>' + esc(L('오늘', 'Today')) + '</span><span><i style="background:var(--ring-track,#e6ebec)"></i>' + esc(L('남은 날', 'Ahead')) + '</span>'
-      + (IS_RE ? '<span>' + esc(L('내셔널과 주법을 함께, 이론과 실전 문제로', 'National and state topics together, with study notes and practice questions')) + '</span>' : '') + '</div></div>'
-      + so + nx;
+      + '<div class="bc-card"><h3>' + esc(L('90일 학습 진도', '90-day plan')) + '</h3>' + trailSvg(cur, days, done, nd)
+      + '<div id="bc-selcard">' + selCardHtml(cur, SEL.day) + '</div>'
+      + (IS_RE ? '<div class="bc-leg"><span>' + esc(L('내셔널과 주법을 함께, 이론과 실전 문제로', 'National and state topics together, with study notes and practice questions')) + '</span></div>' : '') + '</div>'
+      + tiles4 + nx;
   }
+
+  // ── trail map (boss 2026-12-04 «B. 등산로 지도») — 90 dots on switchbacks up the mountain, flags at Day 30/60/90 ──
+  var SEL = null;
+  function trailPts(days){
+    // winding trail that narrows to the summit in the middle (Day 90 = the top); dots evenly spaced along the path.
+    // boss 2026-12-04: back to this look; amplitude curve 0.6 keeps the closest two dots ~16.6 apart (dots are r=7, so none overlap)
+    var N = 3000, cur = [], len = [0];
+    for (var j = 0; j <= N; j++){
+      var t = j / N, y = 425 - t * 365, slope = (y - 40) / 405 * 470 - 12;   // stay 12 inside the mountain's slopes
+      var amp = Math.min(380 * Math.pow(1 - t, 0.6), Math.max(0, slope));
+      cur.push([500 - amp * Math.cos(Math.PI * 5.5 * t), y]);
+      if (j) len.push(len[j - 1] + Math.hypot(cur[j][0] - cur[j - 1][0], cur[j][1] - cur[j - 1][1]));
+    }
+    var total = len[N], pts = [], k = 0;
+    for (var i = 0; i < days; i++){
+      var want = total * i / Math.max(1, days - 1);
+      while (k < N - 1 && len[k + 1] < want) k++;
+      var seg = len[k + 1] - len[k] || 1, f = Math.min(1, Math.max(0, (want - len[k]) / seg)), o = cur[k], q = cur[k + 1];
+      pts.push([Math.round(o[0] + (q[0] - o[0]) * f), Math.round(o[1] + (q[1] - o[1]) * f)]);
+    }
+    return pts;
+  }
+  // boss 2026-12-04 «소개페이지 이미지로»: the same mountain as the intro page (HERO_ART, viewBox 520x270, peak at 330,44),
+  // scaled about its peak so the peak sits right above the trail's summit
+  function introMountain(top){
+    var k = 2.2, px = top[0], py = top[1] - 30;
+    var T = function(x, y){ return Math.round(px + (x - 330) * k) + ' ' + Math.round(py + (y - 44) * k); };
+    var P = function(list){ return 'M' + list.map(function(q){ return T(q[0], q[1]); }).join(' L') + 'Z'; };
+    return '<path class="bc-mtn" d="' + P([[40, 270], [330, 44], [420, 124], [455, 100], [560, 270]]) + '" fill="#FBE7D6"/>'
+      + '<path class="bc-mtn" d="' + P([[300, 270], [430, 154], [470, 190], [490, 176], [560, 270]]) + '" fill="#F6D6B8" opacity=".8"/>'
+      + '<path d="' + P([[330, 44], [356, 64], [344, 66], [360, 82], [330, 70], [316, 76]]) + '" fill="#fff" opacity=".9"/>';
+  }
+  // boss 2026-12-04 «pracexam.com/ea/bootcamp/ 여기에 있는 이미지로 원을 같은 식으로 찍어서»: the intro page image (HERO_ART,
+  // viewBox 520x270) as it is, and the 90 days are the dots of its own dotted trail (spaced evenly along it)
+  var HERO_PATH = [[78, 258], [254, 238], [146, 210], [310, 186], [206, 154], [334, 132], [269, 104], [350, 80], [330, 50]];
+  function heroPts(days){
+    // the intro trail with its sharp bends rounded a little (radius 4): dots on both sides of a bend no longer touch
+    // (closest two dots ~5.8 apart, dots r 2.4 — measured)
+    var P = HERO_PATH, R = 4, cur = [P[0]];
+    for (var i = 1; i < P.length - 1; i++){
+      var A = P[i - 1], B = P[i], C = P[i + 1];
+      var ux = A[0] - B[0], uy = A[1] - B[1], lu = Math.hypot(ux, uy); ux /= lu; uy /= lu;
+      var vx = C[0] - B[0], vy = C[1] - B[1], lv = Math.hypot(vx, vy); vx /= lv; vy /= lv;
+      var th = Math.acos(Math.max(-1, Math.min(1, ux * vx + uy * vy)));
+      var t = Math.min(R / Math.tan(th / 2), lu * 0.45, lv * 0.45), r = t * Math.tan(th / 2);
+      var p1 = [B[0] + ux * t, B[1] + uy * t], p2 = [B[0] + vx * t, B[1] + vy * t];
+      var bx = ux + vx, by = uy + vy, lb = Math.hypot(bx, by); bx /= lb; by /= lb;
+      var dc = r / Math.sin(th / 2), c = [B[0] + bx * dc, B[1] + by * dc];
+      var a1 = Math.atan2(p1[1] - c[1], p1[0] - c[0]), a2 = Math.atan2(p2[1] - c[1], p2[0] - c[0]), da = a2 - a1;
+      while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+      cur.push(p1);
+      for (var k2 = 1; k2 <= 40; k2++){ var aa = a1 + da * k2 / 40; cur.push([c[0] + r * Math.cos(aa), c[1] + r * Math.sin(aa)]); }
+    }
+    cur.push(P[P.length - 1]);
+    var dense = [];
+    for (var j = 0; j < cur.length - 1; j++){ var o = cur[j], q = cur[j + 1], m = Math.max(1, Math.round(Math.hypot(q[0] - o[0], q[1] - o[1])));
+      for (var z = 0; z < m; z++) dense.push([o[0] + (q[0] - o[0]) * z / m, o[1] + (q[1] - o[1]) * z / m]); }
+    dense.push(cur[cur.length - 1]);
+    var len = [0]; for (var j2 = 1; j2 < dense.length; j2++) len.push(len[j2 - 1] + Math.hypot(dense[j2][0] - dense[j2 - 1][0], dense[j2][1] - dense[j2 - 1][1]));
+    var total = len[len.length - 1], pts = [], k = 0;
+    for (var n = 0; n < days; n++){
+      var want = total * n / Math.max(1, days - 1);
+      while (k < dense.length - 2 && len[k + 1] < want) k++;
+      var seg = len[k + 1] - len[k] || 1, f = Math.min(1, Math.max(0, (want - len[k]) / seg)), o2 = dense[k], q2 = dense[k + 1];
+      pts.push([+(o2[0] + (q2[0] - o2[0]) * f).toFixed(1), +(o2[1] + (q2[1] - o2[1]) * f).toFixed(1)]);
+    }
+    return pts;
+  }
+  function trailSvg(cur, days, done, nd){
+    var pts = heroPts(days);
+    var lastDone = 0; for (var d = 1; d <= days; d++) if (done[d]) lastDone = d;
+    var out = '<div class="bc-trail"><svg viewBox="0 0 520 270" role="img" aria-label="' + esc(L('90일 학습 진도', '90-day plan')) + '">'
+      + '<path class="bc-mtn" d="M40 270 L330 44 L420 124 L455 100 L560 270Z" fill="#FBE7D6"/>'
+      + '<path class="bc-mtn" d="M300 270 L430 154 L470 190 L490 176 L560 270Z" fill="#F6D6B8" opacity=".8"/>'
+      + '<path d="M330 44 L356 64 L344 66 L360 82 L330 70 L316 76Z" fill="#fff" opacity=".9"/>';
+    if (lastDone > 1) out += '<path d="' + pts.slice(0, lastDone).map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ') + '" fill="none" stroke="#EE8A2C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+    pts.forEach(function(q, i){
+      var dd = i + 1, cls = done[dd] ? 'done' : (dd === nd ? 'now' : 'todo');
+      out += '<g class="bc-tp ' + cls + (SEL && SEL.day === dd ? ' sel' : '') + '" data-d="' + dd + '" onclick="PXBootcamp.sel(' + dd + ')"><title>Day ' + dd + '</title>'
+        + '<circle class="hit" cx="' + q[0] + '" cy="' + q[1] + '" r="5.5"/><circle class="dot" cx="' + q[0] + '" cy="' + q[1] + '" r="' + (dd === nd ? 3.2 : 2.4) + '"/></g>';
+    });
+    // flags on top of the dots: Day 90 = goal, filled · Day 30 / 60 = checkpoints, orange outline
+    [30, 60].forEach(function(m){ if (m >= days) return; var q = pts[m - 1];
+      out += '<path d="M' + q[0] + ' ' + (q[1] - 4) + ' V' + (q[1] - 20) + '" stroke="#C2561A" stroke-width="1.8" stroke-linecap="round"/>'
+        + '<path d="M' + q[0] + ' ' + (q[1] - 20) + ' l13 4.5 l-13 4.5Z" fill="#fff" stroke="#EE8A2C" stroke-width="1.5" stroke-linejoin="round"/>'; });
+    // boss 2026-12-04 «Day90의 깃발을 너무 크게»: the summit flag is only a little bigger than the checkpoint flags
+    out += '<path d="M330 47 V24" stroke="#C2561A" stroke-width="2.2" stroke-linecap="round"/><path d="M330 24 L347 30 L330 36Z" fill="#EE8A2C" stroke="#EE8A2C" stroke-width="1.5" stroke-linejoin="round"/>';
+    var lab = function(x, y, t, c){ return '<text x="' + x + '" y="' + y + '" fill="' + c + '">' + t + '</text>'; };
+    var labA = function(x, y, t){ return '<text x="' + x + '" y="' + y + '" text-anchor="end" fill="#B98A68">' + t + '</text>'; };   // boss: labels must not cover the dots
+    var q30 = pts[Math.min(29, days - 1)], q60 = pts[Math.min(59, days - 1)];
+    out += '<g font-size="13" font-weight="800" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4">'
+      + labA(pts[0][0] - 8, pts[0][1] + 4, 'Day 1') + labA(q30[0] - 4, q30[1] - 12, 'Day 30') + labA(q60[0] - 4, q60[1] - 12, 'Day 60') + lab(352, 34, 'Day ' + days, '#C2561A') + '</g>';
+    if (nd <= days){ var h = pts[nd - 1];
+      out += '<g class="bc-here"><rect x="' + (h[0] - 30) + '" y="' + (h[1] - 26) + '" width="60" height="16" rx="8"/><path d="M' + (h[0] - 4) + ' ' + (h[1] - 10.5) + ' l4 4.5 l4 -4.5Z" fill="var(--bc-main)"/>'
+        + '<text x="' + h[0] + '" y="' + (h[1] - 14.5) + '" text-anchor="middle">' + esc(L('현재 위치', 'You are here')) + '</text></g>'; }
+    return out + '</svg></div>';
+  }
+  function selCardHtml(cur, d){
+    // boss 2026-12-04 «깔끔하게 정리»: arrows at the card edges, Day + one status, topics one per line, one small meta line, one action
+    var c = courseOf(cur); if (!c) return '';
+    var done = doneSet(cur), nd = nextDay(cur), row = null, last = c.days || 90;
+    (c.day_sheets || []).some(function(r){ if (r[0] === d){ row = r; return true; } return false; });
+    if (!row) return '';
+    var st = done[d] ? 'done' : (d === nd ? 'now' : 'locked');
+    var chip = { done: L('완료', 'Done'), now: L('오늘', 'Today'), locked: L('잠김', 'Locked') }[st];
+    var titles = (row[1] || []).map(titleOf).filter(Boolean);
+    var meta = row[3] + L('문제', ' questions') + (row[2] ? ' · ' + (IS_RE ? L('다시 읽기', 're-read') : L('문제풀이 추가 학습', 'extra practice')) : '');
+    var foot = st === 'locked'
+      ? '<div class="bc-sel-ft"><span class="bc-sel-lock">🔒 ' + esc(L('이전 날의 학습을 먼저 완료해 주세요.', 'Finish the previous day first.')) + '</span>'
+        + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로 이동', 'Today')) + ' →</button>' : '') + '</div>'
+      // boss 2026-12-04 «시작 버튼이 하나만»: the only start button is the one at the top (hero «이어서 하기»).
+      : st === 'now' ? ''
+      : '<div class="bc-sel-ft"><button class="bc-sel-again" onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')">' + esc(L('다시 보기', 'Open again')) + '</button>'
+        + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로 이동', 'Today')) + ' →</button>' : '') + '</div>';
+    // boss 2026-12-04 «중복이 되더라도 Day1에도 … 동일하게»: every day, today included, shows the same content
+    var body = '<div class="bc-sel-body"><div class="bc-sel-tt" title="' + esc(titles.join(' · ')) + '">📖 ' + esc(titles.join(' · ') + ' · ' + meta) + '</div>' + foot + '</div>';
+    return '<div class="bc-sel ' + st + '">'
+      + '<button class="bc-sel-nav" aria-label="prev"' + (d <= 1 ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d - 1) + ')">‹</button>'
+      + '<div class="bc-sel-main"><div class="bc-sel-hd"><b>Day ' + d + '</b><span class="bc-chip ' + st + '">' + esc(chip) + '</span></div>' + body + '</div>'
+      + '<button class="bc-sel-nav" aria-label="next"' + (d >= last ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d + 1) + ')">›</button></div>';
+  }
+
 
   // ── one day: ① read the theory → ② questions → ③ results ──
   async function sheetBody(code, lang){
@@ -500,7 +663,7 @@
       + stepsHtml(day, ids.length, p.ids.length, !!(d && d.reread))
       // boss 2026-12-03: on a «다시 읽기» day say WHY the same theory comes again — an important topic that needs more practice; review the theory, then solve new questions
       + (d.reread ? '<div style="background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.6;">'
-          + '<b style="color:var(--bc-main);">🔁 ' + esc(IS_RE ? L('오늘은 복습하는 날입니다', 'Today is a review day') : L('오늘은 이어서 진행합니다', 'Today you continue')) + '</b><br>'
+          + '<b style="color:var(--bc-main);">🔁 ' + esc(IS_RE ? L('오늘은 복습하는 날입니다', 'Today is a review day') : L('오늘은 문제풀이 추가 학습', 'Today: extra practice')) + '</b><br>'
           + esc(!IS_RE ? L('Day ' + (Number(day) - 1) + waGwa(Number(day) - 1) + ' 동일한 주제입니다. 이 주제들은 하루에 모두 담기에는 문제가 많아서 다음 날들로 나누어 제공됩니다. 이론을 한 번 더 가볍게 살펴보고, 아직 보지 않은 문제를 풉니다.',
                   'Same topics as Day ' + (Number(day) - 1) + '. These topics have more questions than one day can hold, so they are split over the next days. Glance over the notes once more, then solve the questions you have not seen yet.')
           : L('Day ' + (Number(day) - 1) + waGwa(Number(day) - 1) + ' 같은 주제입니다. 시험에 자주 나오는 중요한 주제라 문제를 더 풀어 보도록 하루를 더 넣었습니다. 이론을 한 번 더 가볍게 복습하고, 아직 풀지 않은 새 문제를 풉니다.',
@@ -745,6 +908,12 @@
     },
     startDefault: function(){ var cs = (OV && OV.courses) || []; if (SINGLE && cs.length) PXBootcamp.start([cs[0].code]); else showScreen('bootcamp'); },
     tab: function(code){ VIEW_COURSE = code; VIEW = null; render(); },
+    sel: function(d){
+      var cur = curCourse(), c = courseOf(cur); if (!c) return;
+      d = Math.max(1, Math.min(c.days || 90, d)); SEL = { course: cur, day: d };
+      var box = document.getElementById('bc-selcard'); if (box) box.innerHTML = selCardHtml(cur, d);
+      [].forEach.call(document.querySelectorAll('.bc-tp'), function(g){ g.classList.toggle('sel', Number(g.getAttribute('data-d')) === d); });
+    },
     open: function(course, day){ VIEW = { course: course, day: day }; if (document.getElementById('screen-bootcamp') && !document.getElementById('screen-bootcamp').classList.contains('active')) showScreen('bootcamp'); else render(); },
     // resume a stopped day straight into its remaining questions (the theory was read already)
     resume: async function(course, day){
