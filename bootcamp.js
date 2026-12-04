@@ -53,6 +53,8 @@
   var EA_ONLY = ['EA-P3'];
   var SINGLE = IS_RE || EA_ONLY.length === 1;
   function eaOnly(o){ if (!IS_RE && o && o.courses) o.courses = o.courses.filter(function(c){ return EA_ONLY.indexOf(c.code) >= 0; }); return o; }
+  // Korean particle after «Day N»: 2·4·5·9 end in a vowel (이·사·오·구) -> 와, otherwise 과 (일·삼·육·칠·팔·십)
+  function waGwa(n){ return /[2459]$/.test(String(n)) ? '와' : '과'; }
   function courseLabel(){ return IS_RE ? stateName() : (EA_ONLY.length === 1 ? EA_ONLY[0].replace('EA-P', 'Part ') : ''); }
   var ORDERS = [
     { o: ['EA-P1','EA-P2','EA-P3'], ko: '정통 코스', ko2: '세무 경험이 있고 1년 안에 취득을 목표로 하는 분', en: 'Standard track', en2: 'Tax experience, aiming to pass within a year' },
@@ -355,7 +357,7 @@
       var d = row[0], cls = done[d] ? 'done' : (d === nd ? 'open' : '');
       var click = cls ? ' onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')"' : '';
       var tt = (row[1] || []).map(titleOf).filter(Boolean).join(' · ');
-      return '<button class="bc-d ' + cls + '"' + click + ' title="' + esc('Day ' + d + ' · ' + tt + (row[2] ? L(' (다시 읽기)', ' (re-read)') : '') + ' · ' + row[3] + L('문제', ' questions')) + '">' + d + '</button>';
+      return '<button class="bc-d ' + cls + '"' + click + ' title="' + esc('Day ' + d + ' · ' + tt + (row[2] ? (IS_RE ? L(' (다시 읽기)', ' (re-read)') : L(' (이어서 풀기)', ' (continued)')) : '') + ' · ' + row[3] + L('문제', ' questions')) + '">' + d + '</button>';
     }).join('');
     // «so far» — from this course's finished days (answered / correct come from the server)
     var ans = 0, cor = 0, topics = {}, allTopics = {};
@@ -482,8 +484,10 @@
       + stepsHtml(day, ids.length, p.ids.length, !!(d && d.reread))
       // boss 2026-12-03: on a «다시 읽기» day say WHY the same theory comes again — an important topic that needs more practice; review the theory, then solve new questions
       + (d.reread ? '<div style="background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.6;">'
-          + '<b style="color:var(--bc-main);">🔁 ' + esc(L('오늘은 복습하는 날입니다', 'Today is a review day')) + '</b><br>'
-          + esc(L('Day ' + (Number(day) - 1) + '와 같은 주제입니다. 시험에 자주 나오는 중요한 주제라 문제를 더 풀어 보도록 하루를 더 넣었습니다. 이론을 한 번 더 가볍게 복습하고, 아직 풀지 않은 새 문제를 풉니다.',
+          + '<b style="color:var(--bc-main);">🔁 ' + esc(IS_RE ? L('오늘은 복습하는 날입니다', 'Today is a review day') : L('오늘은 이어서 진행합니다', 'Today you continue')) + '</b><br>'
+          + esc(!IS_RE ? L('Day ' + (Number(day) - 1) + waGwa(Number(day) - 1) + ' 동일한 주제입니다. 이 주제들은 하루에 모두 담기에는 문제가 많아서 다음 날들로 나누어 제공됩니다. 이론을 한 번 더 가볍게 살펴보고, 아직 보지 않은 문제를 풉니다.',
+                  'Same topics as Day ' + (Number(day) - 1) + '. These topics have more questions than one day can hold, so they are split over the next days. Glance over the notes once more, then solve the questions you have not seen yet.')
+          : L('Day ' + (Number(day) - 1) + waGwa(Number(day) - 1) + ' 같은 주제입니다. 시험에 자주 나오는 중요한 주제라 문제를 더 풀어 보도록 하루를 더 넣었습니다. 이론을 한 번 더 가볍게 복습하고, 아직 풀지 않은 새 문제를 풉니다.',
                   'Same topic as Day ' + (Number(day) - 1) + '. It is an important topic that shows up often on the exam, so it gets one more day of practice. Review the notes once more, then solve new questions you have not seen yet.'))
           + '</div>' : '')
       + '<div class="bc-step">📖 ' + esc(L(d.reread ? '이론 복습 · 가볍게' : '이론 읽기 · 약 30분', d.reread ? 'Review the notes · a quick read' : 'Read the notes · about 30 min')) + '</div>'
