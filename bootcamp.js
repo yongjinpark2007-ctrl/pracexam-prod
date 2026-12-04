@@ -438,13 +438,21 @@
   // ── trail map (boss 2026-12-04 «B. 등산로 지도») — 90 dots on switchbacks up the mountain, flags at Day 30/60/90 ──
   var SEL = null;
   function trailPts(days){
-    // a winding trail: wide switchbacks at the bottom that narrow to the summit in the middle (Day 90 = the top)
-    var pts = [];
+    // a winding trail: wide switchbacks at the bottom that narrow to the summit in the middle (Day 90 = the top).
+    // Dots are spaced evenly along the path (not along the height), so they do not bunch up at the turns.
+    var N = 1200, cur = [], len = [0];
+    for (var j = 0; j <= N; j++){
+      var t = j / N, amp = 380 * Math.pow(1 - t, 0.85);
+      cur.push([500 - amp * Math.cos(Math.PI * 5.5 * t), 415 - t * 345]);
+      if (j) len.push(len[j - 1] + Math.hypot(cur[j][0] - cur[j - 1][0], cur[j][1] - cur[j - 1][1]));
+    }
+    var total = len[N], pts = [], k = 0;
     for (var i = 0; i < days; i++){
-      var t = i / Math.max(1, days - 1), amp = 380 * Math.pow(1 - t, 0.85);
-      var x = 500 - amp * Math.cos(Math.PI * 5.5 * t);
-      var y = 415 - t * 345;
-      pts.push([Math.round(x), Math.round(y)]);
+      var want = total * i / Math.max(1, days - 1);
+      while (k < N && len[k + 1] < want) k++;
+      var seg = len[k + 1] - len[k] || 1, f = Math.min(1, Math.max(0, (want - len[k]) / seg));
+      var q = cur[Math.min(k + 1, N)], o = cur[k];
+      pts.push([Math.round(o[0] + (q[0] - o[0]) * f), Math.round(o[1] + (q[1] - o[1]) * f)]);
     }
     return pts;
   }
@@ -468,7 +476,7 @@
         + '<circle class="hit" cx="' + q[0] + '" cy="' + q[1] + '" r="17"/><circle class="dot" cx="' + q[0] + '" cy="' + q[1] + '" r="' + (dd === nd ? 12 : 8) + '"/></g>';
     });
     if (nd <= days){ var h = pts[nd - 1], lx = Math.min(Math.max(h[0], 90), 910);
-      out += '<g class="bc-here"><rect x="' + (lx - 62) + '" y="' + (h[1] + 18) + '" width="124" height="30" rx="15"/><text x="' + lx + '" y="' + (h[1] + 38) + '" text-anchor="middle">' + esc(L('지금 여기', 'You are here')) + '</text></g>'; }
+      out += '<g class="bc-here"><rect x="' + (lx - 62) + '" y="' + (h[1] - 52) + '" width="124" height="30" rx="15"/><path d="M' + (h[0] - 7) + ' ' + (h[1] - 23) + ' l7 8 l7 -8Z" fill="var(--bc-main)"/><text x="' + lx + '" y="' + (h[1] - 32) + '" text-anchor="middle">' + esc(L('지금 여기', 'You are here')) + '</text></g>'; }
     out += '<text x="' + (pts[0][0] - 8) + '" y="' + (pts[0][1] + 34) + '" font-size="16" font-weight="800" fill="#B98A68">Day 1</text>';
     return out + '</svg></div>';
   }
