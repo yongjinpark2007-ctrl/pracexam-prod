@@ -31,7 +31,7 @@
 
 > A day-by-day study course for Part 3 of the IRS Special Enrollment Examination (Representation, Practices and Procedures), opened December 2026.
 > 90 minutes a day for 90 days: read the study notes for the day's topics (about 30 minutes), then answer practice questions on the same topics (about 60 minutes).
-> Part 3 rules change little from year to year, so it opened first: what you study in Part 3 now carries over to the 2027 exam. Part 1 and Part 2 courses open in March 2027, with the questions for the 2027 exam.
+> PracExam has checked that the Part 3 rules are the same on the 2027 exam, so it opened first: what you study in Part 3 now carries over to the 2027 exam. Part 1 and Part 2 courses open in March 2027, with the questions for the 2027 exam.
 
 - Course page (English): https://pracexam.com/ea/bootcamp/
 - Course page (Korean / 한국어): https://pracexam.com/ea/bootcamp/ko/
