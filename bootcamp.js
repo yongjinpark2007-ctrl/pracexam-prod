@@ -79,9 +79,9 @@
     + '.bc-pc .ico{width:34px;height:34px;border-radius:9px;background:rgba(194,86,26,.13);display:flex;align-items:center;justify-content:center;flex:none;color:var(--bc-main);}'
     + '.bc-pc .ico svg{width:19px;height:19px;}'
     + '.bc-pc .bd{padding-right:104px;min-width:0;}'
-    + '.bc-pc .tt{font-size:17px;font-weight:800;color:var(--bc-main);}'
-    + '.bc-pc .tt small{font-size:12px;font-weight:600;color:var(--text-muted);margin-left:6px;}'
-    + '.bc-pc .sub{font-size:15px;color:#6b4a36;margin-top:4px;line-height:1.5;}'
+    + '.bc-pc .tt{font-size:14.5px;font-weight:800;color:var(--bc-main);}'   /* boss 2026-12-03: same size as the mock exam / War Room tiles (.prem-tt / .prem-sub) */
+    + '.bc-pc .tt small{font-size:11.5px;font-weight:600;color:var(--text-muted);margin-left:6px;}'
+    + '.bc-pc .sub{font-size:11.5px;color:#6b4a36;margin-top:2px;line-height:1.45;}'
     // ring = exact copy of the live site's .prem-ring (re/app.html «진도 원그래프 2026-11-25»): 66px, 7px track, round caps, number + small % only
     + '.bc-ring{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:66px;height:66px;border-radius:50%;pointer-events:none;}'
     + '.bc-ring::before{content:"";position:absolute;inset:7px;background:var(--bc-tint);border-radius:50%;z-index:2;}'
