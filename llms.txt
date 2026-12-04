@@ -14,6 +14,19 @@
 - Questions are written for the real exam format, each with an answer explanation and an exam tip.
 - Operator: PracExam is a trade name (DBA) of dxd investment group LLC. PracExam's only website is https://pracexam.com/ ; all courses, accounts and support are there.
 
+## Real Estate: 90-Day Exam Crash Course
+
+> A day-by-day study course for the real estate salesperson license exam, opened December 2026.
+> 90 minutes a day for 90 days: read the day's topic (about 30 minutes), then answer questions on that same
+> topic (about 60 minutes). National and state law topics are studied together, with theory and practice questions.
+
+- Course page (English): https://pracexam.com/re/bootcamp/
+- Course page (Korean / 한국어): https://pracexam.com/re/ko/bootcamp/
+- States: California, New York, Texas, Florida, Illinois, Georgia, Virginia, Washington, New Jersey. Each state has its own 90-day topic list on the course page (for example https://pracexam.com/re/bootcamp/#plan-ca).
+- Included in the Pro membership; free-trial members can use it too (30-day trial, up to 10 questions a day).
+- After day 90: keep practicing the rest of the question bank, redo missed questions, and take full mock exams.
+- Korean name: 90일 단기 완성 부트캠프.
+
 ## Enrolled Agent (EA)
 
 > PracExam is an online question bank for the IRS Enrolled Agent (EA) exam. It offers
