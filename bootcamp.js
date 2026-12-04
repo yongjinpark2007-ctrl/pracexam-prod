@@ -55,8 +55,6 @@
   var EA_ONLY = ['EA-P3'];
   var SINGLE = IS_RE || EA_ONLY.length === 1;
   function eaOnly(o){ if (!IS_RE && o && o.courses) o.courses = o.courses.filter(function(c){ return EA_ONLY.indexOf(c.code) >= 0; }); return o; }
-  // Korean particle after «Day N»: 2·4·5·9 end in a vowel (이·사·오·구) -> 와, otherwise 과 (일·삼·육·칠·팔·십)
-  function waGwa(n){ return /[2459]$/.test(String(n)) ? '와' : '과'; }
   function courseLabel(){ return IS_RE ? stateName() : (EA_ONLY.length === 1 ? EA_ONLY[0].replace('EA-P', 'Part ') : ''); }
   var ORDERS = [
     { o: ['EA-P1','EA-P2','EA-P3'], ko: '정통 코스', ko2: '세무 경험이 있고 1년 안에 취득을 목표로 하는 분', en: 'Standard track', en2: 'Tax experience, aiming to pass within a year' },
