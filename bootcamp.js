@@ -33,6 +33,8 @@
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function n(x){ return Number(x || 0).toLocaleString(); }
   function toast(m){ try { showToast(m); } catch(e){} }
+  // Korean particle after «Day N»: 2·4·5·9 end in a vowel (이·사·오·구) -> 와, otherwise 과 (일·삼·육·칠·팔·십)
+  function waGwa(n){ return /[2459]$/.test(String(n)) ? '와' : '과'; }
   function NAME(){ return L('90일 단기 완성 부트캠프', '90-Day Exam Crash Course'); }
   function trialUser(){ try { return typeof isTrialLimited === 'function' && isTrialLimited(); } catch(e){ return false; } }
   function trialLeft(){ try { return Math.max(0, 10 - (S.dailyUsed || 0)); } catch(e){ return 10; } }
@@ -477,7 +479,7 @@
       // boss 2026-12-03: on a «다시 읽기» day say WHY the same theory comes again — an important topic that needs more practice; review the theory, then solve new questions
       + (d.reread ? '<div style="background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.6;">'
           + '<b style="color:var(--bc-main);">🔁 ' + esc(L('오늘은 복습하는 날입니다', 'Today is a review day')) + '</b><br>'
-          + esc(L('Day ' + (Number(day) - 1) + '와 같은 주제입니다. 시험에 자주 나오는 중요한 주제라 문제를 더 풀어 보도록 하루를 더 넣었습니다. 이론을 한 번 더 가볍게 복습하고, 아직 풀지 않은 새 문제를 풉니다.',
+          + esc(L('Day ' + (Number(day) - 1) + waGwa(Number(day) - 1) + ' 같은 주제입니다. 시험에 자주 나오는 중요한 주제라 문제를 더 풀어 보도록 하루를 더 넣었습니다. 이론을 한 번 더 가볍게 복습하고, 아직 풀지 않은 새 문제를 풉니다.',
                   'Same topic as Day ' + (Number(day) - 1) + '. It is an important topic that shows up often on the exam, so it gets one more day of practice. Review the notes once more, then solve new questions you have not seen yet.'))
           + '</div>' : '')
       + '<div class="bc-step">📖 ' + esc(L(d.reread ? '이론 복습 · 가볍게' : '이론 읽기 · 약 30분', d.reread ? 'Review the notes · a quick read' : 'Read the notes · about 30 min')) + '</div>'
