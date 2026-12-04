@@ -1,0 +1,747 @@
+/* 90-Day Exam Crash Course / 90일 단기 완성 부트캠프 — shared by the EA app (/app) and the RE app (/re/app).
+   Front-end owner: 창6 (boss 2026-12-03 «창1은 … 백사이드, 창6가 사이트 작업을 전담»). Back side (DB/RPC): 창1.
+   Design: Production Files/P90D_work/mockups_창6/app.html (dashboard card · course map · day screen).
+   Boss rules:
+     a day = read the theory of the day's topic(s) (about 30 min), then answer ONLY those topics' questions (about 60 min)
+     next day opens when today is done · no review days · subscribers of that exam
+     trial (boss 2026-12-03, policy change): 30-day trial users take part in the whole course; the app's 10-questions-a-day
+       trial limit still applies, so when a bootcamp day has more than the questions left today, tell them and resume tomorrow
+     customer words «이론» / «주제» — never «시트», never codes · always pair the course count with the whole bank
+     topic links inside a day open as an overlay (no jump to the full War Room) · «오늘은 여기까지» + resume at the same question
+     icon = mountain + summit flag (boss 2026-12-03: climbing / conquering; line icon like the other menu items)
+     EA: pick a Part order first (P1-P2-P3 / P1-P3-P2 / P3-P1-P2); RE: one course per state (national first, then state)
+     answers go through the normal graded path (check_answer), so the practice dashboard updates as usual
+   Server: bootcamp_overview / bootcamp_start / bootcamp_day / bootcamp_mark / bootcamp_videos (창1).
+   Opened for Real Estate on 2026-12-03 (boss «오픈»). EA stays on test hosts only until EA opens (March 2027). */
+(function(){
+  'use strict';
+  var host = location.hostname;
+  var IS_TEST = /^test\.pracexam\.com$/i.test(host) || /\.pages\.dev$/i.test(host) || host === 'localhost' || host === '127.0.0.1';
+  var TRACK = (typeof RE_STATE !== 'undefined' && RE_STATE) ? ('re-' + RE_STATE) : 'ea';
+  var IS_RE = TRACK !== 'ea';
+  // OPEN 2026-12-03 (boss «오픈»): live for the Real Estate app; the EA app keeps it on test hosts only until EA opens (March 2027)
+  if (!IS_RE && !IS_TEST) return;
+  var LIVE_KEY = 'px_bootcamp_live_' + TRACK;
+  var OV = null, OV_AT = 0;   // last bootcamp_overview and when
+  var VIEW = null;            // null = map, {course, day} = a day
+  var VIEW_COURSE = null;
+  var TITLES = {};            // outline_code -> customer title (never show codes)
+  var CURDAY = 0;             // the day on screen or in the running question session (overlay wording)
+
+  function en(){ try { return LANG === 'en'; } catch(e){ return true; } }
+  function L(ko, e){ return en() ? e : ko; }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function n(x){ return Number(x || 0).toLocaleString(); }
+  function toast(m){ try { showToast(m); } catch(e){} }
+  function NAME(){ return L('90일 단기 완성 부트캠프', '90-Day Exam Crash Course'); }
+  function trialUser(){ try { return typeof isTrialLimited === 'function' && isTrialLimited(); } catch(e){ return false; } }
+  function trialLeft(){ try { return Math.max(0, 10 - (S.dailyUsed || 0)); } catch(e){ return 10; } }
+  function stateName(){
+    if (!IS_RE) return '';
+    var m = { ca:['캘리포니아','California'], ny:['뉴욕','New York'], tx:['텍사스','Texas'], fl:['플로리다','Florida'], il:['일리노이','Illinois'],
+              ga:['조지아','Georgia'], va:['버지니아','Virginia'], wa:['워싱턴주','Washington'], nj:['뉴저지','New Jersey'], az:['애리조나','Arizona'], nc:['노스캐롤라이나','North Carolina'] }[TRACK.slice(3)];
+    return m ? L(m[0], m[1]) : '';
+  }
+
+  // icons — menu: line calendar (same stroke as the other menu icons); cards: coloured calendar with «90»
+  // icon (boss 2026-12-03): mountain + summit flag = climbing / conquering (the calendar read like a scheduler). Line icon, same stroke as the other menu icons.
+  var ICON_LINE = '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21h20"/><path d="M3.5 21l7-11.5 3.6 5.6 2.4-3.3L21 21"/><path d="M10.5 9.5V2.8"/><path d="M10.5 2.8l5.2 1.7-5.2 1.8"/></svg>';
+  function ICON_CAL(size){ return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="48" rx="9" fill="#fff"/><path d="M6 19a9 9 0 0 1 9-9h34a9 9 0 0 1 9 9v5H6z" fill="#D9822B"/><rect x="18" y="5" width="5" height="11" rx="2.5" fill="#14303A"/><rect x="41" y="5" width="5" height="11" rx="2.5" fill="#14303A"/><text x="32" y="50" text-anchor="middle" font-family="Poppins,Inter,Arial,sans-serif" font-weight="800" font-size="22" fill="#14303A">90</text></svg>'; }
+
+  var ORDERS = [
+    { o: ['EA-P1','EA-P2','EA-P3'], ko: '정통 코스', ko2: '세무 경험이 있고 1년 안에 취득을 목표로 하는 분', en: 'Standard track', en2: 'Tax experience, aiming to pass within a year' },
+    { o: ['EA-P1','EA-P3','EA-P2'], ko: '시험 사이클 코스', ko2: '해를 걸러 시험을 준비하는 분', en: 'Exam-cycle track', en2: 'Preparing across testing windows' },
+    { o: ['EA-P3','EA-P1','EA-P2'], ko: '세금 입문 코스', ko2: '세금이 처음인 분 (쉬운 Part 3부터)', en: 'Beginner track', en2: 'New to tax (starts with the easier Part 3)' }
+  ];
+
+  // ── styles (design: mockups_창6/app.html) ──
+  // boss 2026-12-03 «부트 캠프는 컬러 스킴을 기존과 조금 다르게 … 연습문제와 성격을 달리» → palette A, forest green
+  var css = ':root{--bc-main:#C2561A;--bc-main2:#EE8A2C;--bc-tint:#FFF6EC;--bc-bd:#F6D6B8;}'   // boss 2026-12-03: orange like the Thanksgiving button (#C2561A → #EE8A2C)
+    + '.bc-b{background:linear-gradient(135deg,var(--bc-main),var(--bc-main2));color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;}'
+    + '.bc-b:hover{background:var(--bc-main2);}'
+    + '.bc-o{background:#fff;color:var(--bc-main);border:1.5px solid var(--bc-main);border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;}'
+    + '.bc-o:hover{background:var(--bc-tint);}'
+    + '.bc-wrap{max-width:980px;margin:0 auto;padding-bottom:90px;}'
+    + '.bc-sub{color:var(--text-muted);font-size:14px;margin:-4px 0 16px;line-height:1.55;}'
+    + '.bc-card{background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:16px 18px;margin-bottom:12px;}'
+    + '.bc-card h3{font-size:15px;margin:0 0 10px;}'
+    // dashboard box = the live site's prem-card language (icon square · title · sub · progress ring on the right), in bootcamp green (boss 2026-12-03)
+    + '.bc-pc{position:relative;background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;box-shadow:var(--card-shadow);margin:0 0 1.25rem;transition:transform .15s,box-shadow .15s;}'
+    + '@media(hover:hover){.bc-pc:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.08);}}'
+    + '.bc-pc .ico{width:34px;height:34px;border-radius:9px;background:rgba(194,86,26,.13);display:flex;align-items:center;justify-content:center;flex:none;color:var(--bc-main);}'
+    + '.bc-pc .ico svg{width:19px;height:19px;}'
+    + '.bc-pc .bd{padding-right:104px;min-width:0;}'
+    + '.bc-pc .tt{font-size:17px;font-weight:800;color:var(--bc-main);}'
+    + '.bc-pc .tt small{font-size:12px;font-weight:600;color:var(--text-muted);margin-left:6px;}'
+    + '.bc-pc .sub{font-size:15px;color:#6b4a36;margin-top:4px;line-height:1.5;}'
+    // ring = exact copy of the live site's .prem-ring (re/app.html «진도 원그래프 2026-11-25»): 66px, 7px track, round caps, number + small % only
+    + '.bc-ring{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:66px;height:66px;border-radius:50%;pointer-events:none;}'
+    + '.bc-ring::before{content:"";position:absolute;inset:7px;background:var(--bc-tint);border-radius:50%;z-index:2;}'
+    + '.bc-ring .pr-cap{position:absolute;inset:0;z-index:1;}'
+    + '.bc-ring .pr-cap::before{content:"";position:absolute;top:0;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--bc-main);}'
+    + '.bc-ring .pr-n{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:var(--text-main);line-height:1;}'
+    + '.bc-ring .pr-n b{position:relative;font-weight:800;}'
+    + '.bc-ring .pr-n i{position:absolute;left:100%;bottom:1px;font-style:normal;font-size:10px;font-weight:700;margin-left:1px;}'
+    + '.bc-ring.pr-full .pr-n{font-size:14px;}.bc-ring.pr-full .pr-n i{font-size:8.5px;}.bc-ring.pr-full .pr-n b{left:-4px;}'
+    + '@media(max-width:640px){.bc-ring{width:52px;height:52px;right:12px;}.bc-ring::before{inset:5px;}.bc-ring .pr-cap::before{width:6px;height:6px;margin-left:-3px;}.bc-ring .pr-n{font-size:12.5px;}.bc-ring .pr-n i{font-size:8px;}.bc-ring .pr-n b{left:-2px;}.bc-ring.pr-full .pr-n{font-size:11px;}.bc-ring.pr-full .pr-n i{font-size:7px;}.bc-pc .bd{padding-right:62px;}.bc-pc .ico{width:30px;height:30px;border-radius:8px;}.bc-pc .ico svg{width:17px;height:17px;}}'
+    + '.bc-hero{background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:16px;padding:16px 18px;margin-bottom:12px;box-shadow:var(--card-shadow);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;color:var(--text-main);}'
+    + '.bc-hero .ic{color:var(--bc-main);display:flex;}.bc-hero .ic svg{width:34px;height:34px;}'
+    + '.bc-hero .t{font-weight:800;font-size:17px;color:var(--bc-main);}'
+    + '.bc-hero .t small{font-weight:600;font-size:13px;color:var(--text-muted);margin-left:6px;}'
+    + '.bc-hero .s{font-size:15px;color:var(--text-mid);margin:4px 0 8px;}.bc-hero .s b{color:var(--bc-main);}'
+    + '.bc-hero .pb{height:7px;background:var(--ring-track,#e6ebec);border-radius:99px;overflow:hidden;max-width:360px;}.bc-hero .pb i{display:block;height:100%;background:var(--bc-main);border-radius:99px;}'
+    + '.bc-hero .today{font-size:15px;color:var(--text-muted);margin-top:6px;line-height:1.5;}'
+    + '.bc-hero .go{white-space:nowrap;font-size:15.5px;padding:11px 18px;}'
+    + '.bc-hero .tr{font-size:13.5px;color:var(--text-muted);margin-top:4px;}'
+    + '.bc-hero.dash{cursor:pointer;}'
+    + '@media(max-width:640px){.bc-hero{grid-template-columns:auto 1fr;}.bc-hero .go{grid-column:1 / -1;width:100%;}}'
+    + '.bc-orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}'
+    + '@media(max-width:760px){.bc-orders{grid-template-columns:1fr;}}'
+    + '.bc-order{cursor:pointer;text-align:left;background:var(--card-bg,#fff);border:1.5px solid var(--border,#e5e7eb);border-radius:14px;padding:16px;font:inherit;color:inherit;}'
+    + '.bc-order:hover{border-color:var(--bc-main);}'
+    + '.bc-order b{display:block;font-size:16px;margin-bottom:4px;}'
+    + '.bc-order .bc-path{font-weight:700;color:var(--bc-main);margin:6px 0;font-size:14px;}'
+    + '.bc-order span{font-size:13px;color:var(--text-muted);}'
+    + '.bc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}'
+    + '.bc-tab{border:1px solid var(--border,#e5e7eb);background:var(--card-bg,#fff);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:inherit;}'
+    + '.bc-tab.on{background:var(--bc-main);color:#fff;border-color:var(--bc-main);}'
+    + '.bc-tab[disabled]{opacity:.45;cursor:not-allowed;}'
+    + '.bc-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;}'
+    + '@media(max-width:600px){.bc-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}'
+    + '.bc-d{border:0;border-radius:8px;padding:8px 0;text-align:center;font-size:13px;background:var(--ring-track,#e6ebec);color:var(--text-muted);cursor:default;font-family:inherit;font-weight:600;}'
+    + '.bc-d.done{background:var(--bc-main);color:#fff;cursor:pointer;}'
+    + '.bc-d.open{background:var(--card-bg,#fff);color:var(--bc-main);cursor:pointer;font-weight:800;box-shadow:inset 0 0 0 2px var(--bc-main);}'
+    + '.bc-leg{font-size:12.5px;color:var(--text-muted);margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;}'
+    + '.bc-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;}'
+    + '.bc-stat{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-bottom:1px solid var(--border,#eef2f3);}'
+    + '.bc-stat:last-child{border-bottom:0;}.bc-stat b{text-align:right;}'
+    + '.bc-next{border:1px solid var(--bc-bd);background:var(--bc-tint);}'
+    + '.bc-next .bc-stat a{color:var(--bc-main);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}'
+    + '.bc-note{font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.55;}'
+    + '.bc-warn{background:var(--bc-tint);border:1px solid var(--bc-bd);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin:8px 0;}'
+    + '.bc-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;}'
+    + '.bc-s{display:flex;gap:8px;align-items:center;background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:9px 10px;font-size:13px;line-height:1.35;}'
+    + '.bc-s .k{width:24px;height:24px;border-radius:50%;background:var(--ring-track,#e6ebec);color:var(--text-muted);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:12.5px;}'
+    + '.bc-s.done .k{background:var(--bc-main);}.bc-s.now{border:2px solid var(--bc-main);}.bc-s.now .k{background:var(--bc-main);}'
+    + '.bc-s b{display:block;font-size:13.5px;}.bc-s span{color:var(--text-muted);font-size:12px;}'
+    + '@media(max-width:600px){.bc-s span{display:none;}}'
+    + '.bc-step{font-weight:800;font-size:15px;margin:18px 0 8px;}'
+    + '.bc-sheet{margin-bottom:14px;}'
+    + '.bc-sheet .wr-body{font-size:15px;}'
+    + '.bc-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}'
+    + '.bc-xday{font-size:.9em;color:var(--text-muted);}'
+    + '.bc-vids{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:6px;}'
+    + '.bc-vid{width:260px;max-width:100%;}'
+    + '.bc-vid iframe{width:100%;aspect-ratio:9/16;border:0;border-radius:12px;background:#000;}'
+    + '.bc-dock{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--border,#e5e7eb);padding:10px 14px calc(10px + env(safe-area-inset-bottom));}'
+    + '.bc-dock .in{max-width:980px;margin:0 auto;display:flex;gap:10px;}'
+    + '.bc-dock button{flex:1;}'
+    + '.bc-ov{position:fixed;inset:0;z-index:200;background:rgba(10,24,28,.55);display:flex;align-items:flex-end;justify-content:center;}'
+    + '@media(min-width:700px){.bc-ov{align-items:center;}}'
+    + '.bc-ov .box{background:var(--card-bg,#fff);width:min(760px,100%);max-height:86vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 0;}'
+    + '@media(min-width:700px){.bc-ov .box{border-radius:18px;}}'
+    + '.bc-ov .hd{padding:4px 0 12px;margin-bottom:12px;border-bottom:1px solid var(--bc-bd);}.bc-ov .hd b{font-size:21px;font-weight:800;line-height:1.4;color:var(--text-main);}'
+    + '.bc-ov .wr-body{line-height:1.75;}.bc-ov .wr-body h2,.bc-ov .wr-body h3{line-height:1.4;margin:22px 0 10px;}.bc-ov .wr-body > :first-child{margin-top:4px;}'
+    + '@media(max-width:640px){.bc-ov .hd b{font-size:18.5px;}}.bc-ov .tag{display:inline-block;background:var(--bc-tint);color:var(--text-mid);font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 8px;margin:6px 0 8px;}'
+    + '.bc-ov .ft{position:sticky;bottom:0;background:var(--card-bg,#fff);padding:12px 0 14px;border-top:1px solid var(--border,#eef2f3);margin-top:10px;}'
+    + '.bc-ov .ft button{width:100%;}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  function root(){ return document.getElementById('bc-root'); }
+  function rpc(name, args){ return sb.rpc(name, args || {}).then(function(r){ if (r.error) throw r.error; return r.data; }); }
+  function loadOV(force){
+    if (!force && OV && Date.now() - OV_AT < 60000) return Promise.resolve(OV);
+    return rpc('bootcamp_overview', { p_track: TRACK }).then(function(o){ OV = o; OV_AT = Date.now(); return o; });
+  }
+  function loadTitles(){
+    return Promise.resolve(typeof _wrTitlesLoad === 'function' ? _wrTitlesLoad() : null).then(function(tm){
+      if (tm) Object.keys(tm).forEach(function(k){ TITLES[k] = en() ? (tm[k].title_en || tm[k].title_ko) : (tm[k].title_ko || tm[k].title_en); });
+    }, function(){});
+  }
+  function titleOf(code){ return TITLES[code] || ''; }
+
+  // ── course helpers ──
+  function courseOf(code){ return ((OV && OV.courses) || []).filter(function(c){ return c.code === code; })[0] || null; }
+  function prog(code){ return ((OV && OV.progress) || []).filter(function(p){ return p.course === code; }); }
+  function doneSet(code){ var s = {}; prog(code).forEach(function(p){ if (p.done) s[p.day] = true; }); return s; }
+  function courseDone(code){ var c = courseOf(code); return c && c.done >= c.days; }
+  function curCourse(){ var e = OV && OV.enrollment; return (e && (VIEW_COURSE || e.current_course)) || null; }
+  function nextDay(code){ var c = courseOf(code), d = doneSet(code), x = 1; if (!c) return 1; while (d[x] && x <= c.days) x++; return x; }
+  function dayRow(code, day){ var c = courseOf(code); return c && (c.day_sheets || []).filter(function(r){ return r[0] === day; })[0]; }
+  function dayTopics(code, day){ var r = dayRow(code, day); return r ? (r[1] || []).map(titleOf).filter(Boolean).join(' · ') : ''; }
+  function dayQ(code, day){ var r = dayRow(code, day); return r ? (r[3] || 0) : 0; }
+  // streak = consecutive calendar days with a finished bootcamp day (needs progress.done_at from the server; hidden until then)
+  function streak(code){
+    var ds = {}; prog(code).forEach(function(p){ if (p.done && p.done_at) ds[String(p.done_at).slice(0, 10)] = true; });
+    if (!Object.keys(ds).length) return 0;
+    var d = new Date(), k = 0, key = function(x){ return x.toISOString().slice(0, 10); };
+    if (!ds[key(d)]) d.setDate(d.getDate() - 1);
+    while (ds[key(d)]){ k++; d.setDate(d.getDate() - 1); }
+    return k;
+  }
+  // resume inside a day: ids answered so far are kept in the browser until the day is done
+  function partKey(code, day){ return 'px_bc_part_' + TRACK + '_' + code + '_' + day; }
+  function part(code, day){ try { return JSON.parse(localStorage.getItem(partKey(code, day)) || 'null') || { ids: [], correct: 0 }; } catch(e){ return { ids: [], correct: 0 }; } }
+  function savePart(code, day, p){ try { localStorage.setItem(partKey(code, day), JSON.stringify(p)); } catch(e){} }
+  function clearPart(code, day){ try { localStorage.removeItem(partKey(code, day)); } catch(e){} }
+  function trialLine(){ return trialUser() ? '<div class="tr">🎁 ' + esc(L('무료 체험 중에도 이용할 수 있습니다 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : ''; }
+
+  // ── the dark card (dashboard + top of the course map) ──
+  function heroHtml(where){
+    var e = OV && OV.enrollment, code = curCourse(), c = code && courseOf(code);
+    var dash = where === 'dash';
+    var open = '<div class="bc-hero' + (dash ? ' dash' : '') + '"' + (dash ? ' onclick="showScreen(\'bootcamp\')"' : '') + '><div class="ic">' + ICON_LINE.replace('class="nav-ico"', '') + '</div><div>';
+    var title = '<div class="t">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + '</div>';
+    if (!e || !c){
+      if (!dash && stateName()) title = '<div class="t">' + esc(L(stateName() + ' 코스', stateName() + ' course')) + '</div>';
+      return open + title
+        + '<div class="s">' + esc(L('이론 학습과 문제 풀이를 한 코스로 · 하루 90분, 90일이면 시험 범위 완성', 'Theory and practice in one course · 90 minutes a day, 90 days for the whole exam')) + '</div>'
+        + trialLine() + '</div>'
+        + '<button class="bc-b go" onclick="event.stopPropagation();' + (dash ? 'showScreen(\'bootcamp\')' : 'PXBootcamp.startDefault()') + '">' + esc(L('부트캠프 시작하기', 'Start the course')) + ' →</button></div>';
+    }
+    var nd = nextDay(code), done = c.done, pct = Math.round(100 * done / c.days), sk = streak(code);
+    var p = part(code, nd), qn = dayQ(code, nd), resume = p.ids.length > 0 && p.ids.length < qn;
+    var finished = done >= c.days;
+    var line = '<b>Day ' + (finished ? c.days : nd) + ' / ' + c.days + '</b> · ' + esc(L('남은 날 ' + (c.days - done) + '일', (c.days - done) + ' days left')) + (sk ? ' · 🔥 ' + esc(L(sk + '일 연속', sk + '-day streak')) : '');
+    var today = finished ? '' : '<div class="today">📖 ' + esc(L('오늘: ', 'Today: ')) + esc(dayTopics(code, nd) || ('Day ' + nd)) + ' · ' + esc(L(qn + '문제', qn + ' questions')) + '</div>';
+    var btn = finished
+      ? '<button class="bc-b go" onclick="event.stopPropagation();showScreen(\'bootcamp\')">' + esc(L('다음 단계 보기', 'Next steps')) + ' →</button>'
+      : resume
+        ? '<button class="bc-b go" onclick="event.stopPropagation();PXBootcamp.resume(\'' + esc(code) + '\',' + nd + ')">' + esc(L('이어서 하기 · ' + p.ids.length + '/' + qn, 'Continue · ' + p.ids.length + '/' + qn)) + ' →</button>'
+        : '<button class="bc-b go" onclick="event.stopPropagation();PXBootcamp.open(\'' + esc(code) + '\',' + nd + ')">' + esc(L('오늘 공부 시작하기', 'Start today\'s study')) + ' →</button>';
+    return open + title + '<div class="s">' + line + '</div><div class="pb"><i style="width:' + pct + '%"></i></div>' + today + trialLine() + '</div>' + btn + '</div>';
+  }
+
+  // ── DOM: screen, nav button, dashboard card ──
+  function ensureDom(){
+    if (document.getElementById('screen-bootcamp')) return;
+    var dash = document.getElementById('screen-dashboard');
+    if (!dash || !dash.parentNode) return;
+    var scr = document.createElement('div'); scr.id = 'screen-bootcamp'; scr.className = 'screen';
+    scr.innerHTML = '<div class="bc-wrap" id="bc-root"></div>';
+    var all = document.querySelectorAll('.screen'), lastScr = all[all.length - 1];   // next to the other screens, before the footer
+    lastScr.parentNode.insertBefore(scr, lastScr.nextSibling);
+    // nav: appended at the END, so the index map in showScreen() keeps its numbers
+    var an = document.getElementById('nav-anomaly');
+    // boss 2026-12-03: the menu item sits between War Room and 약점보강 (nav-statistics); fall back to the end
+    var wr = document.getElementById('nav-warroom');
+    if (wr && wr.parentNode){
+      var b0 = document.createElement('button'); b0.className = 'nav-btn'; b0.id = 'nav-bootcamp';
+      b0.onclick = function(){ showScreen('bootcamp'); try { closeDrawer(); } catch(e){} };
+      b0.innerHTML = ICON_LINE + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
+      wr.parentNode.insertBefore(b0, wr.nextSibling);
+    } else if (an && an.parentNode){
+      var b = document.createElement('button'); b.className = 'nav-btn'; b.id = 'nav-bootcamp';
+      b.onclick = function(){ showScreen('bootcamp'); try { closeDrawer(); } catch(e){} };
+      b.innerHTML = ICON_LINE + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
+      an.parentNode.insertBefore(b, an.nextSibling);
+    }
+    // boss 2026-12-03: the menu label follows the language switch (KO «부트캠프» / EN «Crash Course»); the dashboard box too
+    if (typeof window.applyLang === 'function' && !window.applyLang._bc){
+      var _al = window.applyLang;
+      window.applyLang = function(){
+        var r = _al.apply(this, arguments);
+        try {
+          var sp = document.querySelector('#nav-bootcamp span'); if (sp) sp.textContent = L('부트캠프', 'Crash Course');
+          if (typeof window.updateResumeBadge === 'function' && document.getElementById('resume-badge')) window.updateResumeBadge();   // boss: the floating button follows the language too
+          refreshDash();
+          var bs = document.getElementById('screen-bootcamp'); if (bs && bs.classList.contains('active')) showScreen('bootcamp');
+        } catch(e){}
+        return r;
+      };
+      window.applyLang._bc = true;
+    }
+    // boss 2026-12-03: the bootcamp section sits BELOW the mock exam / War Room row, with a section title like «약점 보강 · National Top 3»
+    var card = document.createElement('div'); card.id = 'bc-dash-card';
+    var anchor = document.getElementById('dash-mock') || document.getElementById('dash-hero');
+    if (anchor && anchor.parentNode === dash) dash.insertBefore(card, anchor.nextSibling); else dash.insertBefore(card, dash.firstChild);
+    // topic links inside the bootcamp open as an overlay (boss «1번 동의»): catch them before the War Room handler
+    scr.addEventListener('click', function(ev){
+      var a = ev.target && ev.target.closest && ev.target.closest('a.wr-xref');
+      if (!a) return;
+      ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      openTopic(a.getAttribute('data-code'));
+    }, true);
+    refreshDash();
+  }
+  // dashboard box: click = open the bootcamp page; the day starts there (boss 2026-12-03 «부트 버튼을 누르면 부트 페이지로 들어가서 거기서 시작»)
+  function dashCardHtml(){
+    var e = OV && OV.enrollment, code = curCourse(), c = code && courseOf(code);
+    var pct = 0, sub, head = L('하루 90분, 90일 코스', '90 minutes a day for 90 days');
+    if (!e || !c){
+      sub = L('하루 90분, 90일이면 시험 범위 완성 · 이론 학습과 문제 풀이를 한 코스로', '90 minutes a day, 90 days for the whole exam · theory and practice in one course');
+    } else {
+      var nd = nextDay(code), done = c.done, p = part(code, nd), qn = dayQ(code, nd);
+      pct = Math.round(100 * done / c.days);
+      sub = done >= c.days ? L('시험 범위 한 바퀴 완성! 다음 단계를 확인하세요', 'One full lap done! See your next steps')
+        : '📖 ' + L('오늘: ', 'Today: ') + (dayTopics(code, nd) || ('Day ' + nd));
+      head = done >= c.days ? L('90일 완주!', 'All 90 days done!') : 'Day ' + nd + ' / ' + c.days + ' · ' + L('남은 날 ' + (c.days - done) + '일', (c.days - done) + ' days left');
+    }
+    var v = Math.max(0, Math.min(100, pct));
+    var ring = '<div class="bc-ring' + (v >= 100 ? ' pr-full' : '') + '" role="img" aria-label="' + v + '%" style="background:conic-gradient(var(--bc-main) 0 ' + v + '%,#F6D6B8 ' + v + '% 100%);">'
+      + (v > 0 ? '<span class="pr-cap"></span><span class="pr-cap" style="transform:rotate(' + (v * 3.6) + 'deg);"></span>' : '')
+      + '<span class="pr-n"><b>' + v + '<i>%</i></b></span></div>';
+    return '<div class="sts-section-title">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + '</div>'
+      + '<div class="bc-pc" role="button" tabindex="0" onclick="showScreen(\'bootcamp\')" onkeydown="if(event.key===\'Enter\')showScreen(\'bootcamp\')">'
+      + '<div class="ico">' + ICON_LINE.replace('class="nav-ico"', '') + '</div>'
+      + '<div class="bd"><div class="tt">' + esc(head) + '</div>'
+      + esc(sub).split('\n').map(function(x){ return '<div class="sub">' + x + '</div>'; }).join('') + (trialUser() ? '<div class="sub">🎁 ' + esc(L('무료 체험 중에도 이용 가능 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
+      + ring + '</div>';
+  }
+  function refreshDash(){
+    var box = document.getElementById('bc-dash-card'); if (!box) return;
+    loadOV(false).then(function(){
+      if (!OV || !(OV.courses || []).length || OV.access === 'none'){ box.innerHTML = ''; return; }
+      return loadTitles().then(function(){ box.innerHTML = dashCardHtml(); });
+    }, function(){ box.innerHTML = ''; });
+  }
+
+  // ── course map ──
+  async function render(){
+    ensureDom();
+    var el = root(); if (!el) return;
+    if (VIEW) return renderDay(VIEW.course, VIEW.day);
+    el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div><div class="bc-sub">' + esc(L('불러오는 중…', 'Loading…')) + '</div>';
+    try { await loadOV(true); await loadTitles(); }
+    catch(e){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div><div class="bc-card">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>'; return; }
+    var head = '<div class="section-title">' + esc(NAME()) + '</div>'
+      + '<div class="bc-sub">' + esc(L('이론 학습과 문제 풀이를 한 코스로. 하루 90분: 그날 주제의 이론을 30분 읽고, 같은 주제의 문제를 60분 풉니다.',
+          'Theory and practice in one course. 90 minutes a day: read the day\'s theory (30 min), then answer questions on the same topic (60 min).')) + '</div>';
+    var courses = OV.courses || [];
+    if (!courses.length){ el.innerHTML = head + '<div class="bc-card">' + esc(L('곧 공개됩니다.', 'Opening soon.')) + '</div>'; return; }
+    if (OV.access === 'none'){
+      el.innerHTML = head + '<div class="bc-card">' + esc(L('부트캠프는 회원 전용입니다.', 'The course is for members.'))
+        + '<div class="bc-btns"><button class="btn-primary" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div></div>';
+      return;
+    }
+    // boss 2026-12-03 «중복내용이 너무 많아요»: the start view says each thing once — no page subtitle here, the card and the 3 steps carry it
+    if (!OV.enrollment){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div>' + (IS_RE ? heroHtml('map') : '') + startHtml(courses); return; }
+    el.innerHTML = head + mapHtml();
+  }
+
+  function startHtml(courses){
+    if (IS_RE){
+      return '<div class="bc-card"><h3>' + esc(L('이렇게 진행합니다', 'How it works')) + '</h3>'
+        + '<div class="bc-stat"><span>' + esc(L('① 이론 30분', '① Theory · 30 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
+        + '<div class="bc-stat"><span>' + esc(L('② 문제 60분', '② Questions · 60 min')) + '</span><b>' + esc(L('같은 주제의 문제 · 하루 약 20문제', 'Same topic · about 20 a day')) + '</b></div>'
+        + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(L('내셔널과 주법을 함께, 이론과 실전 문제로 · 다 풀면 다음 날이 열립니다', 'National and state topics together, with theory and practice · finish a day to open the next')) + '</b></div></div>';
+    }
+    return '<div class="bc-card" style="margin-bottom:14px;"><b>' + esc(L('먼저 Part 순서를 선택해 주세요.', 'First, choose your Part order.')) + '</b>'
+      + '<div class="bc-note">' + esc(L('각 Part는 90일 코스입니다. 한 Part를 마친 후 모의고사를 보고 다음 Part로 넘어갑니다.', 'Each Part is a 90-day course. After a Part, take its mock exam, then move to the next Part.')) + '</div></div>'
+      + '<div class="bc-orders">' + ORDERS.map(function(x, i){
+          return '<button class="bc-order" onclick="PXBootcamp.start(' + i + ')"><b>' + esc(L(x.ko, x.en)) + '</b>'
+            + '<div class="bc-path">' + x.o.map(function(c){ return c.replace('EA-P', 'Part '); }).join(' → ') + '</div>'
+            + '<span>' + esc(L(x.ko2, x.en2)) + '</span></button>';
+        }).join('') + '</div>';
+  }
+
+  function mapHtml(){
+    var e = OV.enrollment, order = e.course_order || [], cur = curCourse();
+    var tabs = order.length > 1 ? '<div class="bc-tabs">' + order.map(function(code, i){
+        var c = courseOf(code); if (!c) return '';
+        var open = i === 0 || courseDone(order[i - 1]);
+        return '<button class="bc-tab' + (code === cur ? ' on' : '') + '"' + (open ? '' : ' disabled') + ' onclick="PXBootcamp.tab(\'' + esc(code) + '\')">'
+          + esc(code.replace('EA-P', 'Part ')) + ' · ' + c.done + '/' + c.days + '</button>';
+      }).join('') + '</div>' : '';
+    var c = courseOf(cur); if (!c) return tabs;
+    var done = doneSet(cur), nd = nextDay(cur);
+    var tiles = (c.day_sheets || []).map(function(row){
+      var d = row[0], cls = done[d] ? 'done' : (d === nd ? 'open' : '');
+      var click = cls ? ' onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')"' : '';
+      var tt = (row[1] || []).map(titleOf).filter(Boolean).join(' · ');
+      return '<button class="bc-d ' + cls + '"' + click + ' title="' + esc('Day ' + d + ' · ' + tt + (row[2] ? L(' (다시 읽기)', ' (re-read)') : '') + ' · ' + row[3] + L('문제', ' questions')) + '">' + d + '</button>';
+    }).join('');
+    // «so far» — from this course's finished days (answered / correct come from the server)
+    var ans = 0, cor = 0, topics = {}, allTopics = {};
+    prog(cur).forEach(function(p){ if (p.done){ ans += p.answered || 0; cor += p.correct || 0; } });
+    (c.day_sheets || []).forEach(function(r){ (r[1] || []).forEach(function(s){ allTopics[s] = 1; if (done[r[0]]) topics[s] = 1; }); });
+    var acc = ans ? Math.round(100 * cor / ans) : 0, rest = Math.max(0, (c.bank_q || 0) - (c.course_q || 0));
+    var so = '<div class="bc-card"><h3>' + esc(L('지금까지', 'So far')) + '</h3>'
+      + '<div class="bc-stat"><span>' + esc(L('학습한 이론 주제', 'Topics studied')) + '</span><b>' + Object.keys(topics).length + ' / ' + Object.keys(allTopics).length + L('개', '') + '</b></div>'
+      + '<div class="bc-stat"><span>' + esc(L('푼 문제 · 정답률', 'Questions answered · accuracy')) + '</span><b>' + n(ans) + L('문제', '') + ' · ' + acc + '%</b></div>'
+      + '<div class="bc-stat"><span>' + esc(L('틀린 문제', 'Missed')) + '</span><b>' + n(ans - cor) + L('문제 → 연습문제에서 복습하기', ' → review in Practice') + '</b></div>'
+      + '<div class="bc-stat"><span>' + esc(L('이 코스의 남은 문제', 'Left in this course')) + '</span><b>' + n(Math.max(0, (c.course_q || 0) - ans)) + L('문제', '') + '</b></div></div>';
+    var nx = '<div class="bc-card bc-next"><h3>🔁 ' + esc(L('90일 완주 후 다음 단계 — 합격은 반복에서 나옵니다', 'After day 90 — passing comes from repetition')) + '</h3>'
+      + '<div class="bc-stat"><span>① <a onclick="showScreen(\'quiz-setup\')">' + esc(L('연습문제 이어서 풀기', 'Keep going in Practice')) + '</a></span><b>' + esc(L('남은 약 ' + n(rest) + '문제', 'about ' + n(rest) + ' more')) + '</b></div>'
+      + '<div class="bc-stat"><span>② <a onclick="showScreen(\'quiz-setup\')">' + esc(L('틀린 문제 다시 풀기', 'Redo missed questions')) + '</a></span><b>' + esc(L('오답 복습', 'Review')) + '</b></div>'
+      + '<div class="bc-stat"><span>③ <a onclick="showScreen(\'mock\')">' + esc(L('모의고사', 'Mock exam')) + '</a></span><b>' + esc(L('실전 점검', 'Exam check')) + '</b></div>'
+            + (c.bank_q ? '<div class="bc-note">' + esc(L('부트캠프는 전체 ' + n(c.bank_q) + '문제 가운데 약 ' + n(c.course_q) + '문제로 시험 범위를 한 바퀴 돕니다. 나머지 ' + n(rest) + '문제는 연습문제에서 계속 풀며 다져 주세요.',
+          'The course takes about ' + n(c.course_q) + ' of our ' + n(c.bank_q) + ' questions for one full lap. Keep practicing the other ' + n(rest) + ' in Practice.')) + '</div>' : '') + '</div>';
+    return tabs + heroHtml('map')
+      + '<div class="bc-card"><h3>' + esc(L('90일 학습 진도', '90-day plan')) + '</h3><div class="bc-grid">' + tiles + '</div>'
+      + '<div class="bc-leg"><span><i style="background:var(--bc-main)"></i>' + esc(L('완료한 날', 'Done')) + '</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px var(--bc-main)"></i>' + esc(L('오늘', 'Today')) + '</span><span><i style="background:var(--ring-track,#e6ebec)"></i>' + esc(L('남은 날', 'Ahead')) + '</span>'
+      + (IS_RE ? '<span>' + esc(L('내셔널과 주법을 함께, 이론과 실전 문제로', 'National and state topics together, with theory and practice')) + '</span>' : '') + '</div></div>'
+      + so + nx;
+  }
+
+  // ── one day: ① read the theory → ② questions → ③ results ──
+  async function sheetBody(code, lang){
+    var res = (typeof _reWrBody === 'function') ? await _reWrBody(code, false) : await sb.rpc('get_war_room_topic', { p_code: code });
+    if (res.error) throw res.error;
+    var d = Array.isArray(res.data) ? res.data[0] : res.data;
+    if (!d) return null;
+    var wantEn = lang ? lang === 'en' : en();
+    return wantEn ? (d.body_en || d.body_ko) : (d.body_ko || d.body_en);
+  }
+  function dayOfCode(code, course){
+    var c = OV && courseOf(course || (VIEW ? VIEW.course : curCourse())), d = null;
+    if (c) (c.day_sheets || []).some(function(row){ if ((row[1] || []).indexOf(code) >= 0){ d = row[0]; return true; } return false; });
+    return d;
+  }
+  // a topic names another topic by title (a.wr-xref, code in data-code): show the day it is studied in THIS course
+  function labelXrefs(box){
+    box.querySelectorAll('a.wr-xref').forEach(function(a){
+      var d = dayOfCode(a.getAttribute('data-code'));
+      if (d && !(a.nextSibling && a.nextSibling.className === 'bc-xday')){
+        var s = document.createElement('span'); s.className = 'bc-xday'; s.textContent = ' (Day ' + d + ')';
+        a.parentNode.insertBefore(s, a.nextSibling);
+      }
+    });
+  }
+  // overlay for a linked topic — stays on today's page (boss «1번 동의»)
+  function openTopic(code, course){
+    if (!code) return;
+    var d = dayOfCode(code, course), ov = document.createElement('div'); ov.className = 'bc-ov';
+    var onKey = function(e){ if (e.key === 'Escape') close(); };
+    var close = function(){ try { ov.remove(); } catch(e){} document.removeEventListener('keydown', onKey); };
+    ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
+    document.addEventListener('keydown', onKey);
+    // boss 2026-12-03: the popup has its own KO / EN switch (read the English wording while studying in Korean, or the reverse)
+    var ovLang = en() ? 'en' : 'ko';
+    ov.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd" style="display:flex;align-items:center;gap:10px;"><b style="flex:1;min-width:0;">' + esc(titleOf(code) || '') + '</b>'
+      + '<span class="bc-ovlang" style="display:inline-flex;border:1px solid var(--bc-bd);border-radius:8px;overflow:hidden;flex:none;">'
+      + '<button type="button" data-l="ko" style="border:0;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">KO</button>'
+      + '<button type="button" data-l="en" style="border:0;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">EN</button></span></div>'
+      + (d ? '<span class="tag">' + esc(d === CURDAY ? L('오늘(Day ' + d + ') 공부하는 이론', 'Today\'s theory (Day ' + d + ')')
+                                  : (CURDAY && d < CURDAY) ? L('Day ' + d + '에서 공부한 이론', 'You studied this on Day ' + d)
+                                  : L('Day ' + d + '에서 자세히 배웁니다', 'You study this on Day ' + d)) + '</span>' : '')
+      + '<div class="wr-body" id="bc-ov-body">' + esc(L('불러오는 중…', 'Loading…')) + '</div>'
+      + '<div class="ft"><button class="bc-b" id="bc-ov-close">' + esc(L('닫고 계속 공부하기', 'Close and keep studying')) + '</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#bc-ov-close').onclick = close;
+    var paint = function(){
+      ov.querySelectorAll('.bc-ovlang button').forEach(function(x){
+        var on = x.getAttribute('data-l') === ovLang;
+        x.style.background = on ? 'var(--bc-main)' : 'transparent'; x.style.color = on ? '#fff' : 'var(--bc-main)';
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+    var load = function(){
+      paint();
+      sheetBody(code, ovLang).then(function(body){
+        var b = ov.querySelector('#bc-ov-body'); if (!b) return;
+        if (!body){ b.textContent = L('지금은 이 이론을 열 수 없습니다.', 'This theory cannot be opened right now.'); return; }
+        b.innerHTML = _wrNbspJoin(body); try { _wrPostProcess(b); } catch(e){}
+        labelXrefs(b);
+      }, function(){ var b = ov.querySelector('#bc-ov-body'); if (b) b.textContent = L('불러오지 못했습니다.', 'Could not load.'); });
+    };
+    ov.querySelectorAll('.bc-ovlang button').forEach(function(x){
+      x.onclick = function(e){ e.stopPropagation(); var l = x.getAttribute('data-l'); if (l === ovLang) return; ovLang = l; load(); };
+    });
+    load();
+  }
+  function stepsHtml(day, qn, doneQ, rr){
+    var s = function(i, cls, title, sub){
+      return '<div class="bc-s ' + cls + '"><div class="k">' + (cls === 'done' ? '✓' : i) + '</div><div><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div></div>'; };
+    var tomorrow = dayTopics(VIEW ? VIEW.course : curCourse(), day + 1);
+    return '<div class="bc-steps">'
+      + s(1, doneQ ? 'done' : 'now', rr ? L('이론 복습', 'Review the theory') : L('이론 읽기', 'Read the theory'), rr ? L('가볍게', 'a quick read') : L('약 30분', 'about 30 min'))
+      + s(2, doneQ ? 'now' : '', L('오늘의 문제 ' + qn + '개', 'Today\'s ' + qn + ' questions'), doneQ ? L(doneQ + ' / ' + qn + ' 풀었음', doneQ + ' / ' + qn + ' done') : L('약 60분', 'about 60 min'))
+      + s(3, '', L('결과 · 내일 미리보기', 'Results · tomorrow'), tomorrow ? 'Day ' + (day + 1) : '')
+      + '</div>';
+  }
+  async function renderDay(course, day){
+    var el = root(); if (!el) return;
+    CURDAY = day;
+    el.innerHTML = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div><div class="bc-sub">' + esc(L('불러오는 중…', 'Loading…')) + '</div>';
+    var d;
+    try { d = await rpc('bootcamp_day', { p_course: course, p_day: day }); if (!OV) await loadOV(true); await loadTitles(); }
+    catch(e){ el.innerHTML += '<div class="bc-card">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>'; return; }
+    var back = '<div class="bc-btns" style="margin:0 0 12px;"><button class="bc-o" onclick="PXBootcamp.back()">← ' + esc(L('90일 학습 진도', '90-day plan')) + '</button></div>';
+    if (d.locked){
+      var why = { trial: L('이 날은 아직 열 수 없습니다.', 'This day is not open yet.'),
+                  previous_day: L('이전 날의 학습을 먼저 완료해 주세요.', 'Finish the previous day first.'),
+                  previous_course: L('이전 Part 코스를 먼저 완료해 주세요.', 'Finish the previous Part first.'),
+                  no_access: L('회원 전용입니다.', 'For members.') }[d.locked] || L('아직 열리지 않았습니다.', 'Not open yet.');
+      el.innerHTML = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div>' + back + '<div class="bc-card">' + esc(why)
+        + (d.locked === 'no_access' ? '<div class="bc-btns"><button class="btn-primary" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div>' : '') + '</div>';
+      return;
+    }
+    var ids = d.question_ids || [], p = part(course, day), left = ids.filter(function(id){ return p.ids.indexOf(id) < 0; });
+    var tl = trialUser() ? trialLeft() : null;
+    var trialNote = (tl !== null && left.length > tl)
+      ? '<div class="bc-warn">🎁 ' + esc(L('무료 체험은 하루 10문제까지입니다. 오늘은 ' + tl + '문제를 풀고, 나머지 ' + (left.length - tl) + '문제는 내일 이어서 풀 수 있습니다. Pro로 업그레이드하면 오늘 바로 모두 풀 수 있습니다.',
+          'The free trial allows 10 questions a day. Today you can answer ' + tl + '; the other ' + (left.length - tl) + ' continue tomorrow. Upgrade to Pro to finish them all today.')) + '</div>' : '';
+    var html = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div>' + back
+      + stepsHtml(day, ids.length, p.ids.length, !!(d && d.reread))
+      // boss 2026-12-03: on a «다시 읽기» day say WHY the same theory comes again — an important topic that needs more practice; review the theory, then solve new questions
+      + (d.reread ? '<div style="background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.6;">'
+          + '<b style="color:var(--bc-main);">🔁 ' + esc(L('오늘은 복습하는 날입니다', 'Today is a review day')) + '</b><br>'
+          + esc(L('Day ' + (Number(day) - 1) + '와 같은 주제입니다. 시험에 자주 나오는 중요한 주제라 문제를 더 풀어 보도록 하루를 더 넣었습니다. 이론을 한 번 더 가볍게 복습하고, 아직 풀지 않은 새 문제를 풉니다.',
+                  'Same topic as Day ' + (Number(day) - 1) + '. It is an important topic that shows up often on the exam, so it gets one more day of practice. Review the theory once more, then solve new questions you have not seen yet.'))
+          + '</div>' : '')
+      + '<div class="bc-step">📖 ' + esc(L(d.reread ? '이론 복습 · 가볍게' : '이론 읽기 · 약 30분', d.reread ? 'Review the theory · a quick read' : 'Read the theory · about 30 min')) + '</div>'
+      + (d.sheets || []).map(function(code, i){ return '<div class="bc-card bc-sheet" id="bc-sheet-' + i + '"><div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-loading">' + esc(L('불러오는 중…', 'Loading…')) + '</div></div>'; }).join('')
+      + '<div id="bc-videos"></div>'
+      + '<div class="bc-step">✍️ ' + esc(L('같은 주제의 문제 ' + ids.length + '개 · 약 60분', ids.length + ' questions on the same topic · about 60 min')) + '</div>'
+      + (p.ids.length ? '<div class="bc-note">' + esc(L('이미 ' + p.ids.length + '문제를 풀었습니다. 남은 ' + left.length + '문제부터 이어서 풉니다.', p.ids.length + ' done already. You continue with the other ' + left.length + '.')) + '</div>' : '')
+      + trialNote
+      + '<div class="bc-dock"><div class="in"><button class="bc-o" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>'
+      + '<button class="bc-b" onclick="PXBootcamp.go(\'' + esc(course) + '\',' + day + ')">' + esc(p.ids.length ? L('이어서 문제 풀기 →', 'Continue questions →') : L('다 읽었습니다 → 문제 풀기', 'Done reading → Start questions')) + '</button></div></div>';
+    el.innerHTML = html;
+    PXBootcamp._ids = ids;
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){}
+    // related Shorts for today's topics (boss 2026-12-03: «쇼츠도 관련이 있으면 관련 영상으로 넣어야»)
+    rpc('bootcamp_videos', { p_track: TRACK, p_sheets: d.sheets || [] }).then(function(vs){
+      var box = document.getElementById('bc-videos'); if (!box || !vs || !vs.length) return;
+      var cards = vs.map(function(v){
+        var id = en() ? (v.youtube_id_en || v.youtube_id_ko) : (v.youtube_id_ko || v.youtube_id_en);
+        var title = en() ? (v.title_en || v.title_ko) : (v.title_ko || v.title_en);
+        if (!id) return '';
+        return '<div class="bc-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0" title="' + esc(title || '') + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="bc-note">' + esc(title || '') + '</div></div>';
+      }).join('');
+      if (cards) box.innerHTML = '<div class="bc-step">▶ ' + esc(L('관련 영상', 'Related video')) + '</div><div class="bc-vids">' + cards + '</div>';
+    }, function(){});
+    (d.sheets || []).forEach(function(code, i){
+      sheetBody(code).then(function(body){
+        var box = document.getElementById('bc-sheet-' + i); if (!box) return;
+        if (!body){ box.innerHTML = '<div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-empty">' + esc(L('지금은 이 이론을 열 수 없습니다.', 'This theory cannot be opened right now.')) + '</div>'; return; }
+        box.innerHTML = '<div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-body">' + _wrNbspJoin(body) + '</div>';
+        try { _wrPostProcess(box); } catch(e){}
+        labelXrefs(box);
+        try { sb.rpc('log_war_room_view', { p_code: code }).then(function(){}, function(){}); } catch(e){}
+      }, function(){
+        var box = document.getElementById('bc-sheet-' + i); if (box) box.innerHTML = '<div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-empty">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>';
+      });
+    });
+  }
+
+  // trial users who already used today's 10 questions: a bootcamp message instead of the generic quota modal
+  function trialDoneModal(){
+    try {
+      document.getElementById('modal-content').innerHTML = '<div style="text-align:center;padding:1rem 0;">'
+        + '<div style="font-size:34px;margin-bottom:.6rem;">🌙</div>'
+        + '<div style="font-size:17px;font-weight:700;margin-bottom:.5rem;">' + esc(L('오늘 체험 문제 10개를 다 풀었습니다', 'You used today\'s 10 trial questions')) + '</div>'
+        + '<div style="font-size:14px;color:var(--text-mid);line-height:1.7;margin-bottom:1.2rem;">' + esc(L('부트캠프는 내일 이 자리에서 이어서 풀 수 있습니다. Pro로 업그레이드하면 하루 문제 수 제한 없이 오늘 바로 이어 갈 수 있습니다.',
+            'You can continue the course from here tomorrow. Upgrade to Pro to keep going today with no daily limit.')) + '</div>'
+        + '<button class="btn-navy" style="width:100%;margin-bottom:8px;" onclick="showPricingModal()">' + esc(L('Pro로 업그레이드하기', 'Upgrade to Pro')) + '</button>'
+        + '<button class="btn-ghost" style="width:100%;" onclick="closeModal()">' + esc(L('내일 이어서 하기', 'Continue tomorrow')) + '</button></div>';
+      document.getElementById('modal-bg').classList.add('open');
+    } catch(e){ try { showDailyQuotaModal(); } catch(e2){} }
+  }
+
+  async function go(course, day, idsArg){
+    var ids = (idsArg || PXBootcamp._ids || []).slice();
+    if (!ids.length) return;
+    if (trialUser() && trialLeft() <= 0){ trialDoneModal(); return; }
+    try { if (!canStartQuiz()) return; } catch(e){}
+    var p = part(course, day);
+    var have = {}; (S.questions || []).forEach(function(q){ have[q.id] = true; });
+    var use = ids.filter(function(id){ return have[id] && p.ids.indexOf(id) < 0; });
+    if (!use.length){ toast(L('⚠️ 이 코스의 문제가 아직 이 버전에서는 열리지 않았습니다.', '⚠️ This course\'s questions are not open in this edition yet.')); return; }
+    var capped = false;
+    if (trialUser() && use.length > trialLeft()){ use = use.slice(0, trialLeft()); capped = true; }   // trial: today's questions left, the rest tomorrow
+    try { await rpc('bootcamp_mark', { p_course: course, p_day: day, p_what: 'read' }); } catch(e){}
+    var startIt = async function(){
+      clearInterval(S.timerInt);
+      S.quizQueue = use;
+      var ok = await prefetchPayloads(S.quizQueue);
+      if (!ok){ toast(L('⚠️ 문제를 불러오지 못했습니다. 다시 시도해 주세요.', '⚠️ Could not load the questions. Please try again.')); return; }
+      S.quizIdx = 0; S.submitted = false; S.selected = null;
+      S.reviewMode = false; S.adminQcMode = false; S.retryFlaggedMode = false; S.mode = 'normal';
+      S.sessionAnswers = new Array(S.quizQueue.length).fill(null);
+      S.results = { correct: 0, wrong: 0, total: S.quizQueue.length };
+      try { localStorage.setItem(LIVE_KEY, JSON.stringify({ course: course, day: day, key: use.join(','), total: ids.length, capped: capped })); } catch(e){}
+      save(); showScreen('quiz'); loadQuestion();
+      toast(capped ? L('체험: 오늘 ' + use.length + '문제 · 나머지는 내일', 'Trial: ' + use.length + ' today · the rest tomorrow')
+                   : L('Day ' + day + ' · ' + use.length + '문제', 'Day ' + day + ' · ' + use.length + ' questions'));
+    };
+    if (typeof confirmDiscardStudyThen === 'function'){
+      var wasBootcamp = bootcampQuizLive();
+      if (wasBootcamp){ try { mergeLive(JSON.parse(localStorage.getItem(LIVE_KEY) || 'null')); } catch(e){} startIt(); return; }   // bootcamp → bootcamp: the old day is saved, no question needed
+      confirmDiscardStudyThen(startIt);
+      try { if (window._pendingReviewGo === startIt || (typeof _pendingReviewGo !== 'undefined' && _pendingReviewGo === startIt)) relabelDiscard('toBootcamp'); } catch(e){}
+    } else startIt();
+  }
+
+  // boss 2026-12-03 «연습문제 ↔ 부트캠프 잘 구분하고 정리가 되나요?»:
+  //   every answered bootcamp question is kept right away (not only at the results screen), so switching to Practice never loses bootcamp work
+  function mergeLive(live){
+    var p = part(live.course, live.day);
+    (S.sessionAnswers || []).forEach(function(a, i){
+      var id = (S.quizQueue || [])[i];
+      if (a && a.submitted && a.selected >= 0 && id != null && p.ids.indexOf(id) < 0){ p.ids.push(id); if (a.isCorrect) p.correct = (p.correct || 0) + 1; }
+    });
+    savePart(live.course, live.day, p);
+    return p;
+  }
+  if (typeof window.save === 'function' && !window.save._bc){
+    var _save = window.save;
+    window.save = function(){
+      var r = _save.apply(this, arguments);
+      try {
+        var live = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null');
+        if (live){
+          if ((S.quizQueue || []).join(',') === live.key && !S.reviewMode) mergeLive(live);
+          else if ((S.quizQueue || []).length){
+            // another session (Practice, review …) took over: the bootcamp day is already saved, say where to continue
+            localStorage.removeItem(LIVE_KEY);
+            toast(L('부트캠프 Day ' + live.day + ' 진도는 저장되었습니다. 부트캠프에서 이어서 풀 수 있습니다.', 'Your Crash Course Day ' + live.day + ' progress is saved. Continue it any time from the Crash Course.'));
+          }
+        }
+      } catch(e){}
+      return r;
+    };
+    window.save._bc = true;
+  }
+  // the app's «session in progress» box talks about «review»; when the bootcamp starts over another session (or another session over the bootcamp) say what really happens
+  function relabelDiscard(kind, live){
+    var box = document.getElementById('modal-content'); if (!box) return;
+    var t = box.querySelectorAll('div'), btn = box.querySelector('button.btn-navy');
+    var pos = (S.quizIdx + 1) + '/' + (S.quizQueue || []).length;
+    var title = box.querySelector('div[style*="font-size:18px"]'), body = box.querySelector('div[style*="line-height:1.7"]'), note = box.querySelector('div[style*="font-size:12px"]');
+    if (kind === 'toBootcamp'){
+      if (title) title.textContent = L('진행 중인 연습문제 세션', 'Practice session in progress');
+      if (body) body.innerHTML = L('진행 중인 연습문제 세션(<strong>' + pos + '</strong>)이 있습니다.<br>부트캠프를 시작하면 이 연습문제 세션은 끝납니다.', 'You have a practice session in progress (<strong>' + pos + '</strong>).<br>Starting the Crash Course ends that practice session.');
+      if (note) note.textContent = L('💡 이미 제출하신 답변은 모두 저장되어 있습니다.', '💡 Answers you already submitted are saved.');
+      if (btn) btn.textContent = L('연습문제 세션을 종료하고 부트캠프 시작하기', 'End practice and start the Crash Course');
+    }
+  }
+
+  // ── hooks into the app: showScreen and showResults ──
+  var _show = window.showScreen;
+  window.showScreen = function(name){
+    if (name === 'bootcamp') ensureDom();
+    // the app marks the active menu item by POSITION; take our item out while it does that, then put it back in place
+    var nbb = document.getElementById('nav-bootcamp'), nbbParent = nbb && nbb.parentNode, nbbNext = nbb && nbb.nextSibling;
+    if (nbb && nbbParent) nbbParent.removeChild(nbb);
+    var r;
+    try { r = _show.apply(this, arguments); }
+    finally { if (nbb && nbbParent) nbbParent.insertBefore(nbb, nbbNext && nbbNext.parentNode === nbbParent ? nbbNext : null); }
+    var nb = document.getElementById('nav-bootcamp');
+    if (nb) nb.classList.toggle('active', name === 'bootcamp');
+    if (name === 'bootcamp') render();
+    if (name === 'dashboard') refreshDash();
+    return r;
+  };
+  var _results = window.showResults;
+  window.showResults = function(){
+    var live = null, match = false;
+    try { live = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); } catch(e){}
+    try { match = !!(live && !S.reviewMode && (S.quizQueue || []).join(',') === live.key); } catch(e){}
+    var p = match ? mergeLive(live) : null;
+    var r = _results.apply(this, arguments);
+    if (!match) return r;
+    try { localStorage.removeItem(LIVE_KEY); } catch(e){}
+    var total = live.total || p.ids.length;
+    var btns = document.getElementById('result-btns-area');
+    var setBtns = function(html){ if (btns) btns.innerHTML = html; };
+    if (p.ids.length < total){
+      savePart(live.course, live.day, p);
+      if (trialUser() && trialLeft() <= 0){
+        setBtns('<button class="btn-primary" style="flex:1;" onclick="showPricingModal()">' + esc(L('Pro로 오늘 바로 이어서 학습하기', 'Go Pro and continue today')) + '</button>'
+          + '<button class="bc-o" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('내일 이어서 하기', 'Continue tomorrow')) + '</button>');
+        if (btns) btns.insertAdjacentHTML('beforebegin', '<div class="bc-warn" style="margin:10px 0;">🎁 ' + esc(L('오늘 체험 문제 10개를 다 풀었습니다. Day ' + live.day + '의 나머지 ' + (total - p.ids.length) + '문제는 내일 이 자리에서 이어서 풀 수 있습니다.',
+          'You used today\'s 10 trial questions. The other ' + (total - p.ids.length) + ' questions of Day ' + live.day + ' continue here tomorrow.')) + '</div>');
+        return r;
+      }
+      setBtns('<button class="bc-b" style="flex:1;" onclick="PXBootcamp.resume(\'' + esc(live.course) + '\',' + live.day + ')">' + esc(L('이어서 하기 · ' + p.ids.length + '/' + total + '문제', 'Continue · ' + p.ids.length + '/' + total)) + '</button>'
+        + '<button class="bc-o" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>');
+      return r;
+    }
+    rpc('bootcamp_mark', { p_course: live.course, p_day: live.day, p_what: 'done', p_answered: p.ids.length, p_correct: p.correct }).then(function(ov){
+      OV = ov; OV_AT = Date.now(); clearPart(live.course, live.day);
+      var c = courseOf(live.course), last = c && live.day >= c.days;
+      var tomorrow = dayTopics(live.course, live.day + 1);
+      setBtns(last
+          ? '<button class="bc-b" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('시험 범위 한 바퀴 완성! 다음 단계 보기', 'One full lap done! See next steps')) + '</button>'
+          : '<button class="bc-b" style="flex:1;" onclick="PXBootcamp.open(\'' + esc(live.course) + '\',' + (live.day + 1) + ')">' + esc(L('Day ' + (live.day + 1) + ' 시작 →', 'Start Day ' + (live.day + 1) + ' →')) + '</button>'
+            + '<button class="bc-o" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>');
+      if (tomorrow && !last && btns) btns.insertAdjacentHTML('beforebegin', '<div class="bc-note" style="text-align:center;margin:8px 0;">' + esc(L('Day ' + live.day + ' 완료 · 내일 미리보기 Day ' + (live.day + 1) + ': ' + tomorrow, 'Day ' + live.day + ' complete · Tomorrow, Day ' + (live.day + 1) + ': ' + tomorrow)) + '</div>');
+      toast(L('Day ' + live.day + ' 완료', 'Day ' + live.day + ' complete'));
+    }, function(){
+      savePart(live.course, live.day, p);
+      setBtns('<button class="bc-o" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('90일 학습 진도', '90-day plan')) + '</button>');
+    });
+    return r;
+  };
+
+  // During a bootcamp question session the «War Room · 주제» badge must not leave the course (boss 2026-12-03:
+  // «부트 문제 풀이시 워룸이 나오고 그것을 누르면 워룸으로 나가버립니다»). Same overlay as inside the day screen.
+  function bootcampQuizLive(){
+    try {
+      var live = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null');
+      return !!(live && (S.quizQueue || []).join(',') === live.key);
+    } catch(e){ return false; }
+  }
+  // boss 2026-12-03: during a bootcamp session the floating «학습 재개» button is bootcamp orange, not the practice green
+  if (typeof window.updateResumeBadge === 'function' && !window.updateResumeBadge._bc){
+    var _urb = window.updateResumeBadge;
+    window.updateResumeBadge = function(){
+      var r = _urb.apply(this, arguments);
+      try {
+        var b = document.getElementById('resume-badge');
+        if (b && bootcampQuizLive() && !(window._wrFromQuiz && document.getElementById('screen-warroom') && document.getElementById('screen-warroom').classList.contains('active'))){
+          b.style.background = 'linear-gradient(135deg,#C2561A,#EE8A2C)';
+          b.style.boxShadow = '0 4px 14px rgba(194,86,26,.45)';
+          // boss 2026-12-03: say «부트캠프 계속», not «학습 재개»
+          var lab = document.getElementById('resume-badge-label');
+          if (lab) lab.innerHTML = '▶ ' + esc(L('부트캠프 계속', 'Continue Crash Course')) + ' <span style="opacity:.85;font-weight:500;">(' + ((S.quizIdx || 0) + 1) + '/' + (S.quizQueue || []).length + ')</span>';
+        }
+      } catch(e){}
+      return r;
+    };
+    window.updateResumeBadge._bc = true;
+  }
+  var _openWr = window.openWarRoomTopic;
+  if (typeof _openWr === 'function'){
+    window.openWarRoomTopic = function(code, q){
+      if (bootcampQuizLive()){
+        try {
+          var live = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null');
+          if (live) CURDAY = live.day;
+          var go = function(){ openTopic(code, live && live.course); };
+          if (!OV) loadOV(true).then(function(){ return loadTitles(); }).then(go, go); else loadTitles().then(go, go);
+        } catch(e){ openTopic(code); }
+        return;
+      }
+      return _openWr.apply(this, arguments);
+    };
+  }
+
+  window.PXBootcamp = {
+    _ids: [],
+    start: async function(x){
+      var order = (typeof x === 'number') ? ORDERS[x].o : x;
+      try { OV = await rpc('bootcamp_start', { p_track: TRACK, p_order: order }); OV_AT = Date.now(); } catch(e){ toast(L('⚠️ 시작하지 못했습니다.', '⚠️ Could not start.')); return; }
+      VIEW = null; VIEW_COURSE = null; render();
+    },
+    startDefault: function(){ var cs = (OV && OV.courses) || []; if (IS_RE && cs.length) PXBootcamp.start([cs[0].code]); else showScreen('bootcamp'); },
+    tab: function(code){ VIEW_COURSE = code; VIEW = null; render(); },
+    open: function(course, day){ VIEW = { course: course, day: day }; if (document.getElementById('screen-bootcamp') && !document.getElementById('screen-bootcamp').classList.contains('active')) showScreen('bootcamp'); else render(); },
+    // resume a stopped day straight into its remaining questions (the theory was read already)
+    resume: async function(course, day){
+      try { var d = await rpc('bootcamp_day', { p_course: course, p_day: day }); if (d && !d.locked) return go(course, day, d.question_ids || []); } catch(e){}
+      PXBootcamp.open(course, day);
+    },
+    exit: function(){ VIEW = null; showScreen('dashboard'); toast(L('저장되었습니다. 다음에 이어서 학습해 보세요.', 'Saved. Continue next time.')); },
+    back: function(){ VIEW = null; if (!document.getElementById('screen-bootcamp').classList.contains('active')) showScreen('bootcamp'); else render(); },
+    go: function(course, day){ return go(course, day); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureDom); else ensureDom();
+
+  // Direct link for the landing / intro pages (창6): /re/app?bootcamp=1 opens the bootcamp once the app is ready.
+  // A page can also set localStorage px_open_bootcamp = {"t": Date.now()} before sending a new user to sign-up;
+  // the flag lives 24 hours, so the bootcamp opens on the first app load after sign-up.
+  try { if (new URLSearchParams(location.search).get('bootcamp') === '1') localStorage.setItem('px_open_bootcamp', JSON.stringify({ t: Date.now() })); } catch(e){}
+  (function waitOpen(k){
+    var f = null; try { f = JSON.parse(localStorage.getItem('px_open_bootcamp') || 'null'); } catch(e){}
+    var ready = false; try { ready = !!(SB_USER && S && S.questions && S.questions.length); } catch(e){}
+    if (ready) refreshDash();
+    if (f && f.t && Date.now() - f.t <= 86400000){
+      if (ready){ try { localStorage.removeItem('px_open_bootcamp'); } catch(e){} showScreen('bootcamp'); return; }
+    } else if (f){ try { localStorage.removeItem('px_open_bootcamp'); } catch(e){} }
+    if (!ready && k < 120) setTimeout(function(){ waitOpen(k + 1); }, 500);   // about 60 s; the dashboard card appears once the app is ready
+  })(0);
+})();
