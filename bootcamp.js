@@ -121,7 +121,7 @@
     + '.bc-tp.done .dot{fill:var(--bc-main);stroke:var(--bc-main);}.bc-tp.now .dot{fill:#fff;stroke:var(--bc-main);stroke-width:5;}'
     + '.bc-tp.sel .dot{stroke:#14303A;stroke-width:4;}.bc-tp:hover .dot{stroke:#14303A;}'
     + '.bc-here rect{fill:var(--bc-main);}.bc-here text{fill:#fff;font-size:16px;font-weight:800;}'
-    + '.bc-sel{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:10px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:12px 10px;background:var(--bc-tint);}'
+    + '.bc-sel{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:18px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:16px 16px;background:var(--bc-tint);}'
     + '.bc-sel.locked{background:#FCFAF8;border-color:#EFE3D8;}'
     + '.bc-sel-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}.bc-sel-hd b{font-size:17px;}'
     + '.bc-sel-meta{margin-left:auto;font-size:12.5px;color:var(--text-muted);}'
@@ -442,20 +442,28 @@
   // ── trail map (boss 2026-12-04 «B. 등산로 지도») — 90 dots on switchbacks up the mountain, flags at Day 30/60/90 ──
   var SEL = null;
   function trailPts(days){
-    // a winding trail: wide switchbacks at the bottom that narrow to the summit in the middle (Day 90 = the top).
-    // Dots are spaced evenly along the path (not along the height), so they do not bunch up at the turns.
-    var N = 1200, cur = [], len = [0];
-    for (var j = 0; j <= N; j++){
-      var t = j / N, amp = 380 * Math.pow(1 - t, 0.85);
-      cur.push([500 - amp * Math.cos(Math.PI * 5.5 * t), 415 - t * 345]);
-      if (j) len.push(len[j - 1] + Math.hypot(cur[j][0] - cur[j - 1][0], cur[j][1] - cur[j - 1][1]));
+    // switchbacks with round turns, narrowing to the summit in the middle (Day 90 = the top).
+    // boss 2026-12-04 «원이 겹치지 않도록»: hairpin turns put dots on top of each other — round turns keep every dot
+    // at least ~33 units apart (measured). Dots are spaced evenly along the path.
+    var legs = 6, gap = 66, y0 = 425, w0 = 400, shrink = 62, R = gap / 2, cur = [];
+    var line = function(a, b, n){ for (var i = 0; i < n; i++){ var t = i / n; cur.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } };
+    var arc = function(c, r, a0, a1, n){ for (var i = 0; i < n; i++){ var t = a0 + (a1 - a0) * i / n; cur.push([c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)]); } };
+    var x = 500 - w0;
+    for (var L = 0; L < legs; L++){
+      var y = y0 - L * gap, right = L % 2 === 0, xe;
+      if (L === legs - 1) xe = 500;
+      else { var nw = w0 - (L + 1) * shrink; xe = right ? 500 + nw : 500 - nw; }
+      line([x, y], [xe, y], 200);
+      if (L < legs - 1){ if (right) arc([xe, y - R], R, Math.PI / 2, -Math.PI / 2, 80); else arc([xe, y - R], R, Math.PI / 2, 3 * Math.PI / 2, 80); }
+      x = xe;
     }
-    var total = len[N], pts = [], k = 0;
+    cur.push([500, y0 - (legs - 1) * gap]);
+    var len = [0]; for (var j = 1; j < cur.length; j++) len.push(len[j - 1] + Math.hypot(cur[j][0] - cur[j - 1][0], cur[j][1] - cur[j - 1][1]));
+    var total = len[len.length - 1], pts = [], k = 0;
     for (var i = 0; i < days; i++){
       var want = total * i / Math.max(1, days - 1);
-      while (k < N && len[k + 1] < want) k++;
-      var seg = len[k + 1] - len[k] || 1, f = Math.min(1, Math.max(0, (want - len[k]) / seg));
-      var q = cur[Math.min(k + 1, N)], o = cur[k];
+      while (k < cur.length - 2 && len[k + 1] < want) k++;
+      var seg = len[k + 1] - len[k] || 1, f = Math.min(1, Math.max(0, (want - len[k]) / seg)), o = cur[k], q = cur[k + 1];
       pts.push([Math.round(o[0] + (q[0] - o[0]) * f), Math.round(o[1] + (q[1] - o[1]) * f)]);
     }
     return pts;
@@ -466,14 +474,16 @@
     var lastDone = 0; for (var d = 1; d <= days; d++) if (done[d]) lastDone = d;
     var donePath = lastDone > 1 ? pts.slice(0, Math.min(lastDone, nd) ).map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ') : '';
     var out = '<div class="bc-trail"><svg viewBox="0 0 1000 450" role="img" aria-label="' + esc(L('90일 등산로 진도', '90-day trail')) + '">'
-      + '<path d="M20 445 L' + top[0] + ' 46 L980 445Z" fill="#FBE7D6"/>'
+      + '<path d="M20 450 L' + top[0] + ' ' + (top[1] - 55) + ' L980 450Z" fill="#FBE7D6"/>'
       + '<path d="M620 445 L820 250 L870 290 L900 270 L1000 445Z" fill="#F6D6B8" opacity=".6"/>'
-      + '<path d="M' + top[0] + ' 40 L' + (top[0] + 34) + ' 72 L' + (top[0] + 14) + ' 70 L' + (top[0] + 22) + ' 92 L' + (top[0] - 10) + ' 74 L' + (top[0] - 30) + ' 82Z" fill="#fff" opacity=".9"/>'
+      + '<path d="M' + top[0] + ' ' + (top[1] - 55) + ' l30 28 l-18 -2 l8 20 l-30 -16 l-20 8Z" fill="#fff" opacity=".9"/>'
       + '<path d="' + path + '" fill="none" stroke="#EFB98C" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" stroke-linejoin="round"/>'
       + (donePath ? '<path d="' + donePath + '" fill="none" stroke="var(--bc-main)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : '');
-    [30, 60, 90].forEach(function(m){ if (m > days) return; var q = pts[m - 1];
-      out += '<g class="bc-flag"><path d="M' + q[0] + ' ' + (q[1] - 12) + ' V' + (q[1] - 46) + '" stroke="#C2561A" stroke-width="3"/><path d="M' + q[0] + ' ' + (q[1] - 46) + ' l24 8 l-24 8Z" fill="#EE8A2C"/>'
-        + '<text x="' + (q[0] + 28) + '" y="' + (q[1] - 34) + '" font-size="17" font-weight="800" fill="#C2561A">Day ' + m + '</text></g>'; });
+    [30, 60, 90].forEach(function(m){ if (m > days) return; var q = pts[m - 1], goal = m === days;
+      // boss 2026-12-04: the goal flag (Day 90) is orange; Day 30 / 60 are checkpoints — plain flags
+      var pole = goal ? '#C2561A' : '#A8968A', cloth = goal ? '#EE8A2C' : '#FFFFFF', edge = goal ? '#EE8A2C' : '#A8968A', txt = goal ? '#C2561A' : '#8A7766';
+      out += '<g class="bc-flag"><path d="M' + q[0] + ' ' + (q[1] - 12) + ' V' + (q[1] - 46) + '" stroke="' + pole + '" stroke-width="3"/><path d="M' + q[0] + ' ' + (q[1] - 46) + ' l24 8 l-24 8Z" fill="' + cloth + '" stroke="' + edge + '" stroke-width="2" stroke-linejoin="round"/>'
+        + '<text x="' + (q[0] + 28) + '" y="' + (q[1] - 34) + '" font-size="17" font-weight="800" fill="' + txt + '">Day ' + m + '</text></g>'; });
     pts.forEach(function(q, i){
       var dd = i + 1, cls = done[dd] ? 'done' : (dd === nd ? 'now' : 'todo');
       out += '<g class="bc-tp ' + cls + (SEL && SEL.day === dd ? ' sel' : '') + '" data-d="' + dd + '" onclick="PXBootcamp.sel(' + dd + ')"><title>Day ' + dd + '</title>'
@@ -493,7 +503,7 @@
     var st = done[d] ? 'done' : (d === nd ? 'now' : 'locked');
     var chip = { done: L('완료', 'Done'), now: L('오늘', 'Today'), locked: L('잠김', 'Locked') }[st];
     var titles = (row[1] || []).map(titleOf).filter(Boolean);
-    var meta = row[3] + L('문제', ' questions') + (row[2] ? ' · ' + (IS_RE ? L('다시 읽기', 're-read') : L('이어서 풀기', 'continued')) : '');
+    var meta = row[3] + L('문제', ' questions') + (row[2] ? ' · ' + (IS_RE ? L('다시 읽기', 're-read') : L('문제풀이 추가 학습', 'extra practice')) : '');
     var foot = st === 'locked'
       ? '<div class="bc-sel-ft"><span class="bc-sel-lock">🔒 ' + esc(L('이전 날의 학습을 먼저 완료해 주세요.', 'Finish the previous day first.')) + '</span>'
         + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + ' →</button>' : '') + '</div>'
@@ -612,7 +622,7 @@
       + stepsHtml(day, ids.length, p.ids.length, !!(d && d.reread))
       // boss 2026-12-03: on a «다시 읽기» day say WHY the same theory comes again — an important topic that needs more practice; review the theory, then solve new questions
       + (d.reread ? '<div style="background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.6;">'
-          + '<b style="color:var(--bc-main);">🔁 ' + esc(IS_RE ? L('오늘은 복습하는 날입니다', 'Today is a review day') : L('오늘은 이어서 진행합니다', 'Today you continue')) + '</b><br>'
+          + '<b style="color:var(--bc-main);">🔁 ' + esc(IS_RE ? L('오늘은 복습하는 날입니다', 'Today is a review day') : L('오늘은 문제풀이 추가 학습', 'Today: extra practice')) + '</b><br>'
           + esc(!IS_RE ? L('Day ' + (Number(day) - 1) + waGwa(Number(day) - 1) + ' 동일한 주제입니다. 이 주제들은 하루에 모두 담기에는 문제가 많아서 다음 날들로 나누어 제공됩니다. 이론을 한 번 더 가볍게 살펴보고, 아직 보지 않은 문제를 풉니다.',
                   'Same topics as Day ' + (Number(day) - 1) + '. These topics have more questions than one day can hold, so they are split over the next days. Glance over the notes once more, then solve the questions you have not seen yet.')
           : L('Day ' + (Number(day) - 1) + waGwa(Number(day) - 1) + ' 같은 주제입니다. 시험에 자주 나오는 중요한 주제라 문제를 더 풀어 보도록 하루를 더 넣었습니다. 이론을 한 번 더 가볍게 복습하고, 아직 풀지 않은 새 문제를 풉니다.',
