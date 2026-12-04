@@ -474,7 +474,7 @@
       // boss 2026-12-04: the goal flag (Day 90) is orange; Day 30 / 60 are checkpoints — plain flags
       var pole = '#C2561A', cloth = goal ? '#EE8A2C' : '#FFFFFF', edge = '#EE8A2C', txt = '#C2561A';   // boss: orange flags; only the summit flag is filled
       out += '<g class="bc-flag"><path d="M' + q[0] + ' ' + (q[1] - 12) + ' V' + (q[1] - 46) + '" stroke="' + pole + '" stroke-width="3"/><path d="M' + q[0] + ' ' + (q[1] - 46) + ' l24 8 l-24 8Z" fill="' + cloth + '" stroke="' + edge + '" stroke-width="2" stroke-linejoin="round"/>'
-        + '<text x="' + (q[0] + 28) + '" y="' + (q[1] - 34) + '" font-size="17" font-weight="800" fill="' + txt + '">Day ' + m + '</text></g>'; });
+        + '<text x="' + (q[0] + 28) + '" y="' + (q[1] - 34) + '" font-size="17" font-weight="800" fill="' + txt + '" stroke="#fff" stroke-width="5" paint-order="stroke">Day ' + m + '</text></g>'; });
     pts.forEach(function(q, i){
       var dd = i + 1, cls = done[dd] ? 'done' : (dd === nd ? 'now' : 'todo');
       out += '<g class="bc-tp ' + cls + (SEL && SEL.day === dd ? ' sel' : '') + '" data-d="' + dd + '" onclick="PXBootcamp.sel(' + dd + ')"><title>Day ' + dd + '</title>'
