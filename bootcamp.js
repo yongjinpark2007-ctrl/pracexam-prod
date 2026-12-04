@@ -128,8 +128,8 @@
     + '.bc-sel-nav{width:34px;height:34px;border-radius:50%;border:1px solid var(--bc-bd);background:#fff;color:var(--bc-main);font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0;}'
     + '.bc-sel-nav:disabled{opacity:.3;cursor:default;}'
     + '.bc-chip{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;}.bc-chip.done{background:var(--bc-main);color:#fff;}.bc-chip.now{background:#fff;color:var(--bc-main);box-shadow:inset 0 0 0 1.5px var(--bc-main);}.bc-chip.locked{background:#EFE7E0;color:#8A7766;}'
-    + '.bc-sel-tt{margin:0 0 10px;padding-left:18px;font-size:14.5px;line-height:1.55;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
-    + '.bc-sel-go{width:100%;background:linear-gradient(135deg,var(--bc-main),var(--bc-main2))!important;border:0!important;color:#fff!important;}'
+    + '.bc-sel-tt{margin:0 0 4px;padding-left:18px;font-size:14.5px;line-height:1.55;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
+    + '.bc-sel-again{border:1.5px solid var(--bc-main);background:#fff;color:var(--bc-main);font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:6px 14px;cursor:pointer;}'
     + '.bc-sel-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;}'
     + '.bc-sel-lock{font-size:13px;color:#8A7766;}'
     + '.bc-sel-today{border:0;background:none;color:var(--bc-main);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;}'
@@ -497,8 +497,11 @@
     var foot = st === 'locked'
       ? '<div class="bc-sel-ft"><span class="bc-sel-lock">🔒 ' + esc(L('이전 날의 학습을 먼저 완료해 주세요.', 'Finish the previous day first.')) + '</span>'
         + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + ' →</button>' : '') + '</div>'
-      : '<button class="btn-primary bc-sel-go" onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')">' + esc(st === 'done' ? L('다시 보기', 'Open again') : L('오늘 학습 시작하기', 'Start today')) + ' →</button>'
-        + (st === 'done' && nd <= last ? '<div class="bc-sel-ft"><span></span><button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + ' →</button></div>' : '');
+      // boss 2026-12-04 «시작 버튼이 하나만»: the only start button is the one at the top (hero «이어서 하기»).
+      // Today = no button here · a finished day = a small outline «다시 보기» · locked = the note above
+      : st === 'now' ? ''
+      : '<div class="bc-sel-ft"><button class="bc-sel-again" onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')">' + esc(L('다시 보기', 'Open again')) + '</button>'
+        + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + ' →</button>' : '') + '</div>';
     return '<div class="bc-sel ' + st + '">'
       + '<button class="bc-sel-nav" aria-label="prev"' + (d <= 1 ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d - 1) + ')">‹</button>'
       + '<div class="bc-sel-main"><div class="bc-sel-hd"><b>Day ' + d + '</b><span class="bc-chip ' + st + '">' + esc(chip) + '</span><span class="bc-sel-meta">' + esc(meta) + '</span></div>'
