@@ -121,7 +121,7 @@
     + '.bc-tp.done .dot{fill:#EE8A2C;}.bc-tp.now .dot{fill:#fff;stroke:var(--bc-main);stroke-width:2;}'
     + '.bc-tp.sel .dot{stroke:#14303A;stroke-width:1.6;}.bc-tp:hover .dot{stroke:#14303A;stroke-width:1.2;}'
     + '.bc-here rect{fill:var(--bc-main);}.bc-here text{fill:#fff;font-size:9.5px;font-weight:800;font-family:sans-serif;}'
-    + '.bc-sel{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:26px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:12px 16px;background:var(--bc-tint);}'
+    + '.bc-sel{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:44px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:12px 26px;background:var(--bc-tint);}'
 
     + '.bc-sel-main{min-width:0;}.bc-sel-hd{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;}.bc-sel-hd b{font-size:16px;}'
     + '.bc-sel-meta{font-size:12.5px;color:var(--text-muted);margin-bottom:2px;}.bc-sel-body{display:block;text-align:left;width:100%;}.bc-sel-hint{font-size:13px;color:var(--text-muted);text-align:center;}'
@@ -145,7 +145,7 @@
     + '.bc-step2 i{position:absolute;left:10px;top:11px;width:22px;height:22px;border-radius:50%;background:#F6D6B8;color:#8A4A22;font-style:normal;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;}'
     + '.bc-step2.on{border-color:var(--bc-main);background:var(--bc-tint);}.bc-step2.on i,.bc-step2.ok i{background:var(--bc-main);color:#fff;}'
     + '.bc-step2 b{display:block;font-size:13.5px;}.bc-step2 span{font-size:12px;color:var(--text-muted);}'
-    + '@media(max-width:640px){.bc-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}.bc-stp{grid-template-columns:repeat(2,minmax(0,1fr));}.bc-trail{margin:0 -10px 6px;}}'
+    + '@media(max-width:640px){.bc-sel{gap:14px;padding:12px 12px;}.bc-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}.bc-stp{grid-template-columns:repeat(2,minmax(0,1fr));}.bc-trail{margin:0 -10px 6px;}}'
     + '@media(max-width:600px){.bc-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}'
     + '.bc-d{border:0;border-radius:8px;padding:8px 0;text-align:center;font-size:13px;background:var(--ring-track,#e6ebec);color:var(--text-muted);cursor:default;font-family:inherit;font-weight:600;}'
     + '.bc-d.done{background:var(--bc-main);color:#fff;cursor:pointer;}'
