@@ -435,7 +435,7 @@
     return tabs + heroHtml('map')
       + '<div class="bc-card"><h3>' + esc(L('90일 학습 진도', '90-day plan')) + '</h3>' + trailSvg(cur, days, done, nd)
       + '<div id="bc-selcard">' + selCardHtml(cur, SEL.day) + '</div>'
-      + (IS_RE ? '<div class="bc-leg"><span>' + esc(L('내셔널과 주법을 함께, 이론과 실전 문제로', 'National and state topics together, with study notes and practice questions')) + '</span></div>' : '') + '</div>'
+      + '</div>'   // boss 2026-12-04: RE note in the map card removed
       + tiles4 + nx;
   }
 
