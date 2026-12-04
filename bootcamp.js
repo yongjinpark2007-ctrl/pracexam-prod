@@ -115,6 +115,34 @@
     + '.bc-tab.on{background:var(--bc-main);color:#fff;border-color:var(--bc-main);}'
     + '.bc-tab[disabled]{opacity:.45;cursor:not-allowed;}'
     + '.bc-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;}'
+    // trail map + selected-day card + stat tiles + stepper (boss 2026-12-04 «B. 등산로 지도»)
+    + '.bc-trail{margin:2px -6px 6px;}.bc-trail svg{display:block;width:100%;height:auto;}'
+    + '.bc-tp{cursor:pointer;}.bc-tp .hit{fill:transparent;}.bc-tp .dot{fill:#fff;stroke:#EFB98C;stroke-width:3;transition:r .15s;}'
+    + '.bc-tp.done .dot{fill:var(--bc-main);stroke:var(--bc-main);}.bc-tp.now .dot{fill:#fff;stroke:var(--bc-main);stroke-width:5;}'
+    + '.bc-tp.sel .dot{stroke:#14303A;stroke-width:4;}.bc-tp:hover .dot{stroke:#14303A;}'
+    + '.bc-here rect{fill:var(--bc-main);}.bc-here text{fill:#fff;font-size:16px;font-weight:800;}'
+    + '.bc-sel{border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:14px;padding:12px 14px;background:var(--bc-tint);}'
+    + '.bc-sel.locked{background:#fff;border-left-color:#E8C9AE;}'
+    + '.bc-sel-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}.bc-sel-hd b{font-size:17px;}'
+    + '.bc-sel-nav{width:30px;height:30px;border-radius:50%;border:1px solid var(--bc-bd);background:#fff;color:var(--bc-main);font-size:18px;font-weight:800;cursor:pointer;line-height:1;}'
+    + '.bc-sel-nav:disabled{opacity:.35;cursor:default;}'
+    + '.bc-sel-today{margin-left:auto;border:0;background:none;color:var(--bc-main);font-weight:700;font-size:13px;cursor:pointer;text-decoration:underline;}'
+    + '.bc-chip{font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;}.bc-chip.done{background:var(--bc-main);color:#fff;}.bc-chip.now{background:#fff;color:var(--bc-main);box-shadow:inset 0 0 0 1.5px var(--bc-main);}.bc-chip.locked{background:#F1EBE6;color:#8A7766;}'
+    + '.bc-sel-re{font-size:12px;color:#8A5A3A;}.bc-sel-tt{font-size:14.5px;line-height:1.5;color:var(--text-main);}.bc-sel-q{font-size:13.5px;color:var(--text-muted);margin:4px 0 10px;}'
+    + '.bc-sel-go{width:100%;}.bc-sel-lock{font-size:13px;color:#8A7766;}'
+    + '.bc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;}'
+    + '.bc-tile{background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:inherit;}'
+    + '.bc-tile:first-child{flex-direction:row;align-items:center;gap:10px;}.bc-tile:first-child b{display:block;font-size:17px;}'
+    + '.bc-tile .big{font-size:24px;font-weight:800;color:var(--bc-main);line-height:1.1;}.bc-tile .big small{font-size:14px;color:var(--text-muted);font-weight:700;}'
+    + '.bc-tile span{font-size:12.5px;color:var(--text-muted);}.bc-tile.act{cursor:pointer;}.bc-tile.act:hover{border-color:var(--bc-main);}'
+    + '.bc-tr-ring{width:54px;height:54px;flex:none;}'
+    + '.bc-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 4px;}'
+    + '.bc-step2{position:relative;border:1px solid var(--bc-bd);border-radius:12px;background:#fff;padding:10px 10px 10px 40px;text-align:left;font:inherit;color:inherit;}'
+    + 'button.bc-step2{cursor:pointer;}button.bc-step2:hover{border-color:var(--bc-main);}'
+    + '.bc-step2 i{position:absolute;left:10px;top:11px;width:22px;height:22px;border-radius:50%;background:#F6D6B8;color:#8A4A22;font-style:normal;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;}'
+    + '.bc-step2.on{border-color:var(--bc-main);background:var(--bc-tint);}.bc-step2.on i,.bc-step2.ok i{background:var(--bc-main);color:#fff;}'
+    + '.bc-step2 b{display:block;font-size:13.5px;}.bc-step2 span{font-size:12px;color:var(--text-muted);}'
+    + '@media(max-width:640px){.bc-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}.bc-steps{grid-template-columns:repeat(2,minmax(0,1fr));}.bc-trail{margin:0 -10px 6px;}}'
     + '@media(max-width:600px){.bc-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}'
     + '.bc-d{border:0;border-radius:8px;padding:8px 0;text-align:center;font-size:13px;background:var(--ring-track,#e6ebec);color:var(--text-muted);cursor:default;font-family:inherit;font-weight:600;}'
     + '.bc-d.done{background:var(--bc-main);color:#fff;cursor:pointer;}'
@@ -369,33 +397,100 @@
       }).join('') + '</div>' : '';
     var c = courseOf(cur); if (!c) return tabs;
     var done = doneSet(cur), nd = nextDay(cur);
-    var tiles = (c.day_sheets || []).map(function(row){
-      var d = row[0], cls = done[d] ? 'done' : (d === nd ? 'open' : '');
-      var click = cls ? ' onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')"' : '';
-      var tt = (row[1] || []).map(titleOf).filter(Boolean).join(' · ');
-      return '<button class="bc-d ' + cls + '"' + click + ' title="' + esc('Day ' + d + ' · ' + tt + (row[2] ? (IS_RE ? L(' (다시 읽기)', ' (re-read)') : L(' (이어서 풀기)', ' (continued)')) : '') + ' · ' + row[3] + L('문제', ' questions')) + '">' + d + '</button>';
-    }).join('');
+    var days = c.days || 90, rows = c.day_sheets || [];
+    if (!SEL || SEL.course !== cur) SEL = { course: cur, day: Math.min(nd, days) };
+    var doneN = Object.keys(done).length;
     // «so far» — from this course's finished days (answered / correct come from the server)
     var ans = 0, cor = 0, topics = {}, allTopics = {};
     prog(cur).forEach(function(p){ if (p.done){ ans += p.answered || 0; cor += p.correct || 0; } });
-    (c.day_sheets || []).forEach(function(r){ (r[1] || []).forEach(function(s){ allTopics[s] = 1; if (done[r[0]]) topics[s] = 1; }); });
+    rows.forEach(function(r){ (r[1] || []).forEach(function(s){ allTopics[s] = 1; if (done[r[0]]) topics[s] = 1; }); });
     var acc = ans ? Math.round(100 * cor / ans) : 0, rest = Math.max(0, (c.bank_q || 0) - (c.course_q || 0));
-    var so = '<div class="bc-card"><h3>' + esc(L('지금까지', 'So far')) + '</h3>'
-      + '<div class="bc-stat"><span>' + esc(L('학습한 이론 주제', 'Topics studied')) + '</span><b>' + Object.keys(topics).length + ' / ' + Object.keys(allTopics).length + L('개', '') + '</b></div>'
-      + '<div class="bc-stat"><span>' + esc(L('푼 문제 · 정답률', 'Questions answered · accuracy')) + '</span><b>' + n(ans) + L('문제', '') + ' · ' + acc + '%</b></div>'
-      + '<div class="bc-stat"><span>' + esc(L('틀린 문제', 'Missed')) + '</span><b>' + n(ans - cor) + L('문제 → 연습문제에서 복습하기', ' → review in Practice') + '</b></div>'
-      + '<div class="bc-stat"><span>' + esc(L('이 코스의 남은 문제', 'Left in this course')) + '</span><b>' + n(Math.max(0, (c.course_q || 0) - ans)) + L('문제', '') + '</b></div></div>';
-    var nx = '<div class="bc-card bc-next"><h3>🔁 ' + esc(L('90일 완주 후 다음 단계 — 합격은 반복에서 나옵니다', 'After day 90 — passing comes from repetition')) + '</h3>'
-      + '<div class="bc-stat"><span>① <a onclick="showScreen(\'quiz-setup\')">' + esc(L('연습문제 이어서 풀기', 'Keep going in Practice')) + '</a></span><b>' + esc(L('남은 약 ' + n(rest) + '문제', 'about ' + n(rest) + ' more')) + '</b></div>'
-      + '<div class="bc-stat"><span>② <a onclick="showScreen(\'quiz-setup\')">' + esc(L('틀린 문제 다시 풀기', 'Redo missed questions')) + '</a></span><b>' + esc(L('오답 복습', 'Review')) + '</b></div>'
-      + '<div class="bc-stat"><span>③ <a onclick="showScreen(\'mock\')">' + esc(L('모의고사', 'Mock exam')) + '</a></span><b>' + esc(L('실전 점검', 'Exam check')) + '</b></div>'
-            + (c.bank_q ? '<div class="bc-note">' + esc(L('부트캠프는 전체 ' + n(c.bank_q) + '문제 가운데 약 ' + n(c.course_q) + '문제로 시험 범위를 한 바퀴 돕니다. 나머지 ' + n(rest) + '문제는 연습문제에서 계속 풀며 다져 주세요.',
+    var pct = days ? Math.round(100 * doneN / days) : 0;
+    var ring = function(v){ var r = 26, cc = 2 * Math.PI * r; return '<svg viewBox="0 0 64 64" class="bc-tr-ring"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="#F6D6B8" stroke-width="7"/>'
+      + '<circle cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--bc-main)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (cc * v / 100).toFixed(1) + ' ' + cc.toFixed(1) + '" transform="rotate(-90 32 32)"/>'
+      + '<text x="32" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="var(--bc-main)">' + v + '%</text></svg>'; };
+    var tiles4 = '<div class="bc-tiles">'
+      + '<div class="bc-tile">' + ring(pct) + '<div><b>' + doneN + ' / ' + days + '</b><span>' + esc(L('완료한 날', 'Days done')) + '</span></div></div>'
+      + '<div class="bc-tile"><div class="big">' + Object.keys(topics).length + '<small> / ' + Object.keys(allTopics).length + '</small></div><span>' + esc(L('학습한 이론 주제', 'Topics studied')) + '</span></div>'
+      + '<div class="bc-tile"><div class="big">' + acc + '<small>%</small></div><span>' + esc(L('정답률', 'Accuracy')) + ' · ' + n(ans) + L('문제', ' answered') + '</span></div>'
+      + '<button class="bc-tile act" onclick="showScreen(\'quiz-setup\')"><div class="big">' + n(ans - cor) + '</div><span>' + esc(L('틀린 문제', 'Missed')) + ' · ' + esc(L('복습하기', 'Review')) + ' →</span></button>'
+      + '</div>';
+    var step = doneN >= days ? 1 : 0;
+    var steps = [
+      [L('90일 부트캠프', '90-Day Crash Course'), doneN + ' / ' + days + L('일', ' days'), ''],
+      [L('연습문제 이어서 풀기', 'Keep going in Practice'), L('남은 약 ' + n(rest) + '문제', 'about ' + n(rest) + ' more'), "showScreen('quiz-setup')"],
+      [L('틀린 문제 다시 풀기', 'Redo missed questions'), L('오답 복습', 'Review'), "showScreen('quiz-setup')"],
+      [L('모의고사', 'Mock exam'), L('실전 점검', 'Exam check'), "showScreen('mock')"]
+    ];
+    var nx = '<div class="bc-card bc-next"><h3>🔁 ' + esc(L('90일 완주 후 다음 단계 — 합격은 반복에서 나옵니다', 'After day 90 — passing comes from repetition')) + '</h3><div class="bc-steps">'
+      + steps.map(function(x, i){ var tag = x[2] ? 'button' : 'div';
+          return '<' + tag + ' class="bc-step2' + (i === step ? ' on' : '') + (i < step ? ' ok' : '') + '"' + (x[2] ? ' onclick="' + x[2] + '"' : '') + '><i>' + (i < step ? '✓' : (i + 1)) + '</i><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></' + tag + '>'; }).join('')
+      + '</div>'
+      + (c.bank_q ? '<div class="bc-note">' + esc(L('부트캠프는 전체 ' + n(c.bank_q) + '문제 가운데 약 ' + n(c.course_q) + '문제로 시험 범위를 한 바퀴 돕니다. 나머지 ' + n(rest) + '문제는 연습문제에서 계속 풀며 다져 주세요.',
           'The course takes about ' + n(c.course_q) + ' of our ' + n(c.bank_q) + ' questions for one full lap. Keep practicing the other ' + n(rest) + ' in Practice.')) + '</div>' : '') + '</div>';
     return tabs + heroHtml('map')
-      + '<div class="bc-card"><h3>' + esc(L('90일 학습 진도', '90-day plan')) + '</h3><div class="bc-grid">' + tiles + '</div>'
-      + '<div class="bc-leg"><span><i style="background:var(--bc-main)"></i>' + esc(L('완료한 날', 'Done')) + '</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px var(--bc-main)"></i>' + esc(L('오늘', 'Today')) + '</span><span><i style="background:var(--ring-track,#e6ebec)"></i>' + esc(L('남은 날', 'Ahead')) + '</span>'
-      + (IS_RE ? '<span>' + esc(L('내셔널과 주법을 함께, 이론과 실전 문제로', 'National and state topics together, with study notes and practice questions')) + '</span>' : '') + '</div></div>'
-      + so + nx;
+      + '<div class="bc-card"><h3>' + esc(L('90일 학습 진도', '90-day plan')) + '</h3>' + trailSvg(cur, days, done, nd)
+      + '<div id="bc-selcard">' + selCardHtml(cur, SEL.day) + '</div>'
+      + (IS_RE ? '<div class="bc-leg"><span>' + esc(L('내셔널과 주법을 함께, 이론과 실전 문제로', 'National and state topics together, with study notes and practice questions')) + '</span></div>' : '') + '</div>'
+      + tiles4 + nx;
+  }
+
+  // ── trail map (boss 2026-12-04 «B. 등산로 지도») — 90 dots on switchbacks up the mountain, flags at Day 30/60/90 ──
+  var SEL = null;
+  function trailPts(days){
+    var pts = [], legs = 6, per = Math.ceil(days / legs);
+    for (var i = 0; i < days; i++){
+      var leg = Math.floor(i / per), k = i % per, t = per > 1 ? k / (per - 1) : 0;
+      var shrink = leg * 52, x0 = 120 + shrink, x1 = 880 - shrink;
+      var x = (leg % 2 === 0) ? x0 + t * (x1 - x0) : x1 - t * (x1 - x0);
+      var y = 410 - (i / Math.max(1, days - 1)) * 330;
+      pts.push([Math.round(x), Math.round(y)]);
+    }
+    return pts;
+  }
+  function trailSvg(cur, days, done, nd){
+    var pts = trailPts(days), top = pts[pts.length - 1];
+    var path = pts.map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ');
+    var lastDone = 0; for (var d = 1; d <= days; d++) if (done[d]) lastDone = d;
+    var donePath = lastDone > 1 ? pts.slice(0, Math.min(lastDone, nd) ).map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ') : '';
+    var out = '<div class="bc-trail"><svg viewBox="0 0 1000 450" role="img" aria-label="' + esc(L('90일 등산로 진도', '90-day trail')) + '">'
+      + '<path d="M30 445 L' + top[0] + ' 40 L970 445Z" fill="#FBE7D6"/>'
+      + '<path d="M560 445 L780 230 L840 280 L870 255 L990 445Z" fill="#F6D6B8" opacity=".75"/>'
+      + '<path d="M' + top[0] + ' 40 L' + (top[0] + 34) + ' 72 L' + (top[0] + 14) + ' 70 L' + (top[0] + 22) + ' 92 L' + (top[0] - 10) + ' 74 L' + (top[0] - 30) + ' 82Z" fill="#fff" opacity=".9"/>'
+      + '<path d="' + path + '" fill="none" stroke="#EFB98C" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" stroke-linejoin="round"/>'
+      + (donePath ? '<path d="' + donePath + '" fill="none" stroke="var(--bc-main)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : '');
+    [30, 60, 90].forEach(function(m){ if (m > days) return; var q = pts[m - 1];
+      out += '<g class="bc-flag"><path d="M' + q[0] + ' ' + (q[1] - 12) + ' V' + (q[1] - 46) + '" stroke="#C2561A" stroke-width="3"/><path d="M' + q[0] + ' ' + (q[1] - 46) + ' l24 8 l-24 8Z" fill="#EE8A2C"/>'
+        + '<text x="' + (q[0] + 28) + '" y="' + (q[1] - 34) + '" font-size="17" font-weight="800" fill="#C2561A">Day ' + m + '</text></g>'; });
+    pts.forEach(function(q, i){
+      var dd = i + 1, cls = done[dd] ? 'done' : (dd === nd ? 'now' : 'todo');
+      out += '<g class="bc-tp ' + cls + (SEL && SEL.day === dd ? ' sel' : '') + '" data-d="' + dd + '" onclick="PXBootcamp.sel(' + dd + ')"><title>Day ' + dd + '</title>'
+        + '<circle class="hit" cx="' + q[0] + '" cy="' + q[1] + '" r="17"/><circle class="dot" cx="' + q[0] + '" cy="' + q[1] + '" r="' + (dd === nd ? 12 : 8) + '"/></g>';
+    });
+    if (nd <= days){ var h = pts[nd - 1], lx = Math.min(Math.max(h[0], 90), 910);
+      out += '<g class="bc-here"><rect x="' + (lx - 62) + '" y="' + (h[1] + 18) + '" width="124" height="30" rx="15"/><text x="' + lx + '" y="' + (h[1] + 38) + '" text-anchor="middle">' + esc(L('지금 여기', 'You are here')) + '</text></g>'; }
+    out += '<text x="' + (pts[0][0] - 8) + '" y="' + (pts[0][1] + 34) + '" font-size="16" font-weight="800" fill="#B98A68">Day 1</text>';
+    return out + '</svg></div>';
+  }
+  function selCardHtml(cur, d){
+    var c = courseOf(cur); if (!c) return '';
+    var done = doneSet(cur), nd = nextDay(cur), row = null;
+    (c.day_sheets || []).some(function(r){ if (r[0] === d){ row = r; return true; } return false; });
+    if (!row) return '';
+    var st = done[d] ? 'done' : (d === nd ? 'now' : 'locked');
+    var chip = { done: L('완료', 'Done'), now: L('오늘', 'Today'), locked: L('잠김', 'Locked') }[st];
+    var titles = (row[1] || []).map(titleOf).filter(Boolean);
+    var re = row[2] ? '<span class="bc-sel-re">' + esc(IS_RE ? L('다시 읽기', 're-read') : L('이어서 풀기', 'continued')) + '</span>' : '';
+    var act = st === 'locked'
+      ? '<div class="bc-sel-lock">' + esc(L('이전 날의 학습을 먼저 완료해 주세요.', 'Finish the previous day first.')) + '</div>'
+      : '<button class="btn-primary bc-sel-go" onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')">' + esc(st === 'done' ? L('다시 보기', 'Open again') : L('오늘 학습 시작하기', 'Start today')) + ' →</button>';
+    return '<div class="bc-sel ' + st + '"><div class="bc-sel-hd">'
+      + '<button class="bc-sel-nav" aria-label="prev"' + (d <= 1 ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d - 1) + ')">‹</button>'
+      + '<b>Day ' + d + '</b><span class="bc-chip ' + st + '">' + esc(chip) + '</span>' + re
+      + '<button class="bc-sel-nav" aria-label="next"' + (d >= (c.days || 90) ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d + 1) + ')">›</button>'
+      + (d !== nd && nd <= (c.days || 90) ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + '</button>' : '')
+      + '</div><div class="bc-sel-tt">📖 ' + esc(titles.join(' · ')) + '</div>'
+      + '<div class="bc-sel-q">✍️ ' + row[3] + L('문제', ' questions') + '</div>' + act + '</div>';
   }
 
   // ── one day: ① read the theory → ② questions → ③ results ──
@@ -745,6 +840,12 @@
     },
     startDefault: function(){ var cs = (OV && OV.courses) || []; if (SINGLE && cs.length) PXBootcamp.start([cs[0].code]); else showScreen('bootcamp'); },
     tab: function(code){ VIEW_COURSE = code; VIEW = null; render(); },
+    sel: function(d){
+      var cur = curCourse(), c = courseOf(cur); if (!c) return;
+      d = Math.max(1, Math.min(c.days || 90, d)); SEL = { course: cur, day: d };
+      var box = document.getElementById('bc-selcard'); if (box) box.innerHTML = selCardHtml(cur, d);
+      [].forEach.call(document.querySelectorAll('.bc-tp'), function(g){ g.classList.toggle('sel', Number(g.getAttribute('data-d')) === d); });
+    },
     open: function(course, day){ VIEW = { course: course, day: day }; if (document.getElementById('screen-bootcamp') && !document.getElementById('screen-bootcamp').classList.contains('active')) showScreen('bootcamp'); else render(); },
     // resume a stopped day straight into its remaining questions (the theory was read already)
     resume: async function(course, day){
