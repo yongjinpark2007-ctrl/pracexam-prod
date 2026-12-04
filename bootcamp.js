@@ -474,14 +474,35 @@
   // viewBox 520x270) as it is, and the 90 days are the dots of its own dotted trail (spaced evenly along it)
   var HERO_PATH = [[120, 258], [250, 238], [170, 210], [292, 186], [215, 154], [310, 132], [262, 104], [322, 80], [330, 50]];
   function heroPts(days){
-    var len = [0];
-    for (var j = 1; j < HERO_PATH.length; j++) len.push(len[j - 1] + Math.hypot(HERO_PATH[j][0] - HERO_PATH[j - 1][0], HERO_PATH[j][1] - HERO_PATH[j - 1][1]));
+    // the intro trail with its sharp bends rounded a little (radius 4): dots on both sides of a bend no longer touch
+    // (closest two dots ~5.8 apart, dots r 2.4 — measured)
+    var P = HERO_PATH, R = 4, cur = [P[0]];
+    for (var i = 1; i < P.length - 1; i++){
+      var A = P[i - 1], B = P[i], C = P[i + 1];
+      var ux = A[0] - B[0], uy = A[1] - B[1], lu = Math.hypot(ux, uy); ux /= lu; uy /= lu;
+      var vx = C[0] - B[0], vy = C[1] - B[1], lv = Math.hypot(vx, vy); vx /= lv; vy /= lv;
+      var th = Math.acos(Math.max(-1, Math.min(1, ux * vx + uy * vy)));
+      var t = Math.min(R / Math.tan(th / 2), lu * 0.45, lv * 0.45), r = t * Math.tan(th / 2);
+      var p1 = [B[0] + ux * t, B[1] + uy * t], p2 = [B[0] + vx * t, B[1] + vy * t];
+      var bx = ux + vx, by = uy + vy, lb = Math.hypot(bx, by); bx /= lb; by /= lb;
+      var dc = r / Math.sin(th / 2), c = [B[0] + bx * dc, B[1] + by * dc];
+      var a1 = Math.atan2(p1[1] - c[1], p1[0] - c[0]), a2 = Math.atan2(p2[1] - c[1], p2[0] - c[0]), da = a2 - a1;
+      while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+      cur.push(p1);
+      for (var k2 = 1; k2 <= 40; k2++){ var aa = a1 + da * k2 / 40; cur.push([c[0] + r * Math.cos(aa), c[1] + r * Math.sin(aa)]); }
+    }
+    cur.push(P[P.length - 1]);
+    var dense = [];
+    for (var j = 0; j < cur.length - 1; j++){ var o = cur[j], q = cur[j + 1], m = Math.max(1, Math.round(Math.hypot(q[0] - o[0], q[1] - o[1])));
+      for (var z = 0; z < m; z++) dense.push([o[0] + (q[0] - o[0]) * z / m, o[1] + (q[1] - o[1]) * z / m]); }
+    dense.push(cur[cur.length - 1]);
+    var len = [0]; for (var j2 = 1; j2 < dense.length; j2++) len.push(len[j2 - 1] + Math.hypot(dense[j2][0] - dense[j2 - 1][0], dense[j2][1] - dense[j2 - 1][1]));
     var total = len[len.length - 1], pts = [], k = 0;
-    for (var i = 0; i < days; i++){
-      var want = total * i / Math.max(1, days - 1);
-      while (k < HERO_PATH.length - 2 && len[k + 1] < want) k++;
-      var seg = len[k + 1] - len[k] || 1, f = Math.min(1, Math.max(0, (want - len[k]) / seg)), o = HERO_PATH[k], q = HERO_PATH[k + 1];
-      pts.push([+(o[0] + (q[0] - o[0]) * f).toFixed(1), +(o[1] + (q[1] - o[1]) * f).toFixed(1)]);
+    for (var n = 0; n < days; n++){
+      var want = total * n / Math.max(1, days - 1);
+      while (k < dense.length - 2 && len[k + 1] < want) k++;
+      var seg = len[k + 1] - len[k] || 1, f = Math.min(1, Math.max(0, (want - len[k]) / seg)), o2 = dense[k], q2 = dense[k + 1];
+      pts.push([+(o2[0] + (q2[0] - o2[0]) * f).toFixed(1), +(o2[1] + (q2[1] - o2[1]) * f).toFixed(1)]);
     }
     return pts;
   }
@@ -496,7 +517,7 @@
     pts.forEach(function(q, i){
       var dd = i + 1, cls = done[dd] ? 'done' : (dd === nd ? 'now' : 'todo');
       out += '<g class="bc-tp ' + cls + (SEL && SEL.day === dd ? ' sel' : '') + '" data-d="' + dd + '" onclick="PXBootcamp.sel(' + dd + ')"><title>Day ' + dd + '</title>'
-        + '<circle class="hit" cx="' + q[0] + '" cy="' + q[1] + '" r="5.5"/><circle class="dot" cx="' + q[0] + '" cy="' + q[1] + '" r="' + (dd === nd ? 4.2 : 2.6) + '"/></g>';
+        + '<circle class="hit" cx="' + q[0] + '" cy="' + q[1] + '" r="5.5"/><circle class="dot" cx="' + q[0] + '" cy="' + q[1] + '" r="' + (dd === nd ? 3.2 : 2.4) + '"/></g>';
     });
     // flags on top of the dots: Day 90 = goal, filled · Day 30 / 60 = checkpoints, orange outline
     [30, 60].forEach(function(m){ if (m >= days) return; var q = pts[m - 1];
@@ -506,7 +527,7 @@
     var lab = function(x, y, t, c){ return '<text x="' + x + '" y="' + y + '" fill="' + c + '">' + t + '</text>'; };
     var q30 = pts[Math.min(29, days - 1)], q60 = pts[Math.min(59, days - 1)];
     out += '<g font-size="13" font-weight="800" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4">'
-      + lab(70, 246, 'Day 1', '#B98A68') + lab(q30[0] + 16, q30[1] - 8, 'Day 30', '#B98A68') + lab(q60[0] + 16, q60[1] - 8, 'Day 60', '#B98A68') + lab(370, 24, 'Day ' + days, '#C2561A') + '</g>';
+      + lab(48, 262, 'Day 1', '#B98A68') + lab(q30[0] + 16, q30[1] - 8, 'Day 30', '#B98A68') + lab(q60[0] + 16, q60[1] - 8, 'Day 60', '#B98A68') + lab(370, 24, 'Day ' + days, '#C2561A') + '</g>';
     if (nd <= days){ var h = pts[nd - 1];
       out += '<g class="bc-here"><rect x="' + (h[0] - 30) + '" y="' + (h[1] - 26) + '" width="60" height="16" rx="8"/><path d="M' + (h[0] - 4) + ' ' + (h[1] - 10.5) + ' l4 4.5 l4 -4.5Z" fill="var(--bc-main)"/>'
         + '<text x="' + h[0] + '" y="' + (h[1] - 14.5) + '" text-anchor="middle">' + esc(L('지금 여기', 'You are here')) + '</text></g>'; }
