@@ -470,16 +470,17 @@
       + '<path d="M' + top[0] + ' ' + (top[1] - 22) + ' l34 32 l-20 -2 l8 22 l-32 -18 l-20 8Z" fill="#fff" opacity=".9"/>'
       + '<path d="' + path + '" fill="none" stroke="#EFB98C" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" stroke-linejoin="round"/>'
       + (donePath ? '<path d="' + donePath + '" fill="none" stroke="var(--bc-main)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : '');
-    [30, 60, 90].forEach(function(m){ if (m > days) return; var q = pts[m - 1], goal = m === days;
-      // boss 2026-12-04: the goal flag (Day 90) is orange; Day 30 / 60 are checkpoints — plain flags
-      var pole = '#C2561A', cloth = goal ? '#EE8A2C' : '#FFFFFF', edge = '#EE8A2C', txt = '#C2561A';   // boss: orange flags; only the summit flag is filled
-      out += '<g class="bc-flag"><path d="M' + q[0] + ' ' + (q[1] - 12) + ' V' + (q[1] - 46) + '" stroke="' + pole + '" stroke-width="3"/><path d="M' + q[0] + ' ' + (q[1] - 46) + ' l24 8 l-24 8Z" fill="' + cloth + '" stroke="' + edge + '" stroke-width="2" stroke-linejoin="round"/>'
-        + '<text x="' + (q[0] + 28) + '" y="' + (q[1] - 34) + '" font-size="17" font-weight="800" fill="' + txt + '" stroke="#fff" stroke-width="5" paint-order="stroke">Day ' + m + '</text></g>'; });
     pts.forEach(function(q, i){
       var dd = i + 1, cls = done[dd] ? 'done' : (dd === nd ? 'now' : 'todo');
       out += '<g class="bc-tp ' + cls + (SEL && SEL.day === dd ? ' sel' : '') + '" data-d="' + dd + '" onclick="PXBootcamp.sel(' + dd + ')"><title>Day ' + dd + '</title>'
         + '<circle class="hit" cx="' + q[0] + '" cy="' + q[1] + '" r="17"/><circle class="dot" cx="' + q[0] + '" cy="' + q[1] + '" r="' + (dd === nd ? 11 : 7) + '"/></g>';
     });
+    // boss 2026-12-04 «원이 글씨와 깃발을 가렸어요»: flags and labels are drawn after the dots, so they sit on top
+    [30, 60, 90].forEach(function(m){ if (m > days) return; var q = pts[m - 1], goal = m === days;
+      // boss 2026-12-04: the goal flag (Day 90) is orange; Day 30 / 60 are checkpoints — plain flags
+      var pole = '#C2561A', cloth = goal ? '#EE8A2C' : '#FFFFFF', edge = '#EE8A2C', txt = '#C2561A';   // boss: orange flags; only the summit flag is filled
+      out += '<g class="bc-flag"><path d="M' + q[0] + ' ' + (q[1] - 12) + ' V' + (q[1] - 46) + '" stroke="' + pole + '" stroke-width="3"/><path d="M' + q[0] + ' ' + (q[1] - 46) + ' l24 8 l-24 8Z" fill="' + cloth + '" stroke="' + edge + '" stroke-width="2" stroke-linejoin="round"/>'
+        + '<text x="' + (q[0] + 28) + '" y="' + (q[1] - 34) + '" font-size="17" font-weight="800" fill="' + txt + '" stroke="#fff" stroke-width="5" paint-order="stroke">Day ' + m + '</text></g>'; });
     if (nd <= days){ var h = pts[nd - 1], lx = Math.min(Math.max(h[0], 90), 910);
       out += '<g class="bc-here"><rect x="' + (lx - 62) + '" y="' + (h[1] - 52) + '" width="124" height="30" rx="15"/><path d="M' + (h[0] - 7) + ' ' + (h[1] - 23) + ' l7 8 l7 -8Z" fill="var(--bc-main)"/><text x="' + lx + '" y="' + (h[1] - 32) + '" text-anchor="middle">' + esc(L('지금 여기', 'You are here')) + '</text></g>'; }
     out += '<text x="' + (pts[0][0] - 18) + '" y="' + (pts[0][1] + 6) + '" text-anchor="end" font-size="16" font-weight="800" fill="#B98A68">Day 1</text>';
