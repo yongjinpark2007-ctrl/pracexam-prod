@@ -514,7 +514,7 @@
     // boss 2026-12-04 «위 박스에 있는 중복 정보»: today's topics are already in the top box — the card shows only a hint for today
     var body = st === 'now'
       ? '<div class="bc-sel-hint">' + esc(L('지도의 점이나 화살표로 다른 날의 주제를 볼 수 있습니다.', 'Tap a dot or use the arrows to see other days.')) + '</div>'
-      : '<div class="bc-sel-body"><div class="bc-sel-meta">' + esc(meta) + '<div class="bc-sel-tt" title="' + esc(titles.join(' · ')) + '">' + esc(titles.join(' · ')) + '</div>' + foot + '</div>';
+      : '<div class="bc-sel-body"><div class="bc-sel-meta">' + esc(meta) + '</div><div class="bc-sel-tt" title="' + esc(titles.join(' · ')) + '">' + esc(titles.join(' · ')) + '</div>' + foot + '</div>';
     return '<div class="bc-sel ' + st + '">'
       + '<button class="bc-sel-nav" aria-label="prev"' + (d <= 1 ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d - 1) + ')">‹</button>'
       + '<div class="bc-sel-main"><div class="bc-sel-hd"><b>Day ' + d + '</b><span class="bc-chip ' + st + '">' + esc(chip) + '</span></div>' + body + '</div>'
