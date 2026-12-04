@@ -3259,6 +3259,33 @@ function loadWarRoomUse(){
   return _WR_USE_PROMISE;
 }
 function _wrUse(uid){ return (_WR_USE && _WR_USE[uid]) || null; }
+// ── 관리자: 90일 부트캠프 진도 (2026-12-04, 사장님 «해당 고객이 부트캠프를 하고 있는지, 어디까지 진도인지») ──
+//   RPC: admin_bootcamp_users(p_track) (SECURITY DEFINER · 관리자 대조 · 읽기 전용). 시작한 사람만 나온다.
+//   칸 = «코스 · Day N» + 아래 작은 글씨 «완료 n일». 시작 안 함 = «—». 조회 실패 = «?» (안 한 것과 구분)
+var _BC_USE = null, _BC_USE_OK = false, _BC_USE_PROMISE = null;
+function loadBootcampUse(){
+  if(!_BC_USE_PROMISE){
+    _BC_USE_PROMISE = (async function(){
+      var map = {};
+      try{
+        var res = await sb.rpc('admin_bootcamp_users', { p_track: 'ea' });
+        if(res.error) throw res.error;
+        (res.data || []).forEach(function(u){ map[u.user_id] = u; });
+        _BC_USE_OK = true;
+      }catch(e){ _BC_USE_OK = false; _BC_USE_PROMISE = null; try{ console.error('[Bootcamp] admin_bootcamp_users 실패:', e); }catch(_){} }
+      _BC_USE = map; return map;
+    })();
+  }
+  return _BC_USE_PROMISE;
+}
+function _bcCell(uid){
+  if(!_BC_USE_OK) return '<span title="조회 실패">?</span>';
+  var u = _BC_USE && _BC_USE[uid]; if(!u) return '—';
+  var c = String(u.current_course || '').replace(/^EA-P/, 'P').replace(/^RE-/, '');
+  var last = u.last_done_at ? new Date(u.last_done_at).toLocaleDateString('ko-KR') : '';
+  return '<span title="시작 '+(u.started_at ? new Date(u.started_at).toLocaleDateString('ko-KR') : '')+(last ? ' · 마지막 완료 '+last : '')+' · 문제 '+(u.answered||0)+' (정답 '+(u.correct||0)+')">'
+    + _anomEsc(c)+' · Day '+(u.current_day||1)+'<span class="sub" style="display:block;">완료 '+(u.days_done||0)+'일</span></span>';
+}
 // 표의 한 칸 — 안 쓴 사람은 붉게 0. 조회 자체가 안 됐으면 «—»(0 과 구별)
 function _wrCell(uid){
   if(!_WR_USE_OK) return '<span style="color:var(--text-muted);" title="'+_anomEsc(_WR_USE_ERR||(_WR_USE_DONE?'오류 내용이 비어 있음':'아직 조회 전(loadWarRoomUse 를 부르지 않았습니다)'))+'">—</span>';
@@ -3393,6 +3420,7 @@ async function renderAnomaly(){
   //    _WR_USE_OK 가 처음 값 false 인 채로 「조회 실패(원인 미상)」이 찍혔다 — 서버 오류가 아니었다.
   //    「모의고사 모니터를 먼저 열면 되고 아니면 안 되는」 오락가락도 이것 때문이다.
   await loadWarRoomUse();     // War Room 칼럼용 (미배포 시 '—')
+  await loadBootcampUse();    // 부트캠프 칼럼용 (시작 안 함 '—' · 조회 실패 '?')
 
   var rows = (res.data || []).map(function(r){
     var risk = computeAnomalyRisk(r);
@@ -3428,6 +3456,7 @@ async function renderAnomaly(){
       '<th class="num">누적<span class="sub">문제수</span></th>'+
       '<th class="num">소진</th>'+
       '<th class="num">War Room<span class="sub">시트 / 열람</span></th>'+
+      '<th class="num">부트캠프<span class="sub">진도</span></th>'+
       '<th class="act"></th>'+
     '</tr></thead><tbody>';
 
@@ -3448,6 +3477,7 @@ async function renderAnomaly(){
         '<td class="num">'+(r.total_answered||0)+'</td>'+
         '<td class="num">'+(r.coverage_pct||0)+'%</td>'+
         '<td class="num">'+_wrCell(r.user_id)+'</td>'+
+        '<td class="num nw">'+_bcCell(r.user_id)+'</td>'+
         '<td class="act"><button class="btn-ghost" style="padding:4px 10px;font-size:12px;" onclick="showAnomalyDetail('+i+')">상세</button></td>'+
       '</tr>';
   });
