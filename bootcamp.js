@@ -129,20 +129,20 @@
     + '.bc-sel-today{margin-left:auto;border:0;background:none;color:var(--bc-main);font-weight:700;font-size:13px;cursor:pointer;text-decoration:underline;}'
     + '.bc-chip{font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;}.bc-chip.done{background:var(--bc-main);color:#fff;}.bc-chip.now{background:#fff;color:var(--bc-main);box-shadow:inset 0 0 0 1.5px var(--bc-main);}.bc-chip.locked{background:#F1EBE6;color:#8A7766;}'
     + '.bc-sel-re{font-size:12px;color:#8A5A3A;}.bc-sel-tt{font-size:14.5px;line-height:1.5;color:var(--text-main);}.bc-sel-q{font-size:13.5px;color:var(--text-muted);margin:4px 0 10px;}'
-    + '.bc-sel-go{width:100%;}.bc-sel-lock{font-size:13px;color:#8A7766;}'
+    + '.bc-sel-go{width:100%;background:linear-gradient(135deg,var(--bc-main),var(--bc-main2))!important;border:0!important;color:#fff!important;}.bc-sel-lock{font-size:13px;color:#8A7766;}'
     + '.bc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;}'
     + '.bc-tile{background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:inherit;}'
     + '.bc-tile:first-child{flex-direction:row;align-items:center;gap:10px;}.bc-tile:first-child b{display:block;font-size:17px;}'
     + '.bc-tile .big{font-size:24px;font-weight:800;color:var(--bc-main);line-height:1.1;}.bc-tile .big small{font-size:14px;color:var(--text-muted);font-weight:700;}'
     + '.bc-tile span{font-size:12.5px;color:var(--text-muted);}.bc-tile.act{cursor:pointer;}.bc-tile.act:hover{border-color:var(--bc-main);}'
     + '.bc-tr-ring{width:54px;height:54px;flex:none;}'
-    + '.bc-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 4px;}'
+    + '.bc-stp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 4px;}'
     + '.bc-step2{position:relative;border:1px solid var(--bc-bd);border-radius:12px;background:#fff;padding:10px 10px 10px 40px;text-align:left;font:inherit;color:inherit;}'
     + 'button.bc-step2{cursor:pointer;}button.bc-step2:hover{border-color:var(--bc-main);}'
     + '.bc-step2 i{position:absolute;left:10px;top:11px;width:22px;height:22px;border-radius:50%;background:#F6D6B8;color:#8A4A22;font-style:normal;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;}'
     + '.bc-step2.on{border-color:var(--bc-main);background:var(--bc-tint);}.bc-step2.on i,.bc-step2.ok i{background:var(--bc-main);color:#fff;}'
     + '.bc-step2 b{display:block;font-size:13.5px;}.bc-step2 span{font-size:12px;color:var(--text-muted);}'
-    + '@media(max-width:640px){.bc-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}.bc-steps{grid-template-columns:repeat(2,minmax(0,1fr));}.bc-trail{margin:0 -10px 6px;}}'
+    + '@media(max-width:640px){.bc-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}.bc-stp{grid-template-columns:repeat(2,minmax(0,1fr));}.bc-trail{margin:0 -10px 6px;}}'
     + '@media(max-width:600px){.bc-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}'
     + '.bc-d{border:0;border-radius:8px;padding:8px 0;text-align:center;font-size:13px;background:var(--ring-track,#e6ebec);color:var(--text-muted);cursor:default;font-family:inherit;font-weight:600;}'
     + '.bc-d.done{background:var(--bc-main);color:#fff;cursor:pointer;}'
@@ -422,7 +422,7 @@
       [L('틀린 문제 다시 풀기', 'Redo missed questions'), L('오답 복습', 'Review'), "showScreen('quiz-setup')"],
       [L('모의고사', 'Mock exam'), L('실전 점검', 'Exam check'), "showScreen('mock')"]
     ];
-    var nx = '<div class="bc-card bc-next"><h3>🔁 ' + esc(L('90일 완주 후 다음 단계 — 합격은 반복에서 나옵니다', 'After day 90 — passing comes from repetition')) + '</h3><div class="bc-steps">'
+    var nx = '<div class="bc-card bc-next"><h3>🔁 ' + esc(L('90일 완주 후 다음 단계 — 합격은 반복에서 나옵니다', 'After day 90 — passing comes from repetition')) + '</h3><div class="bc-stp">'
       + steps.map(function(x, i){ var tag = x[2] ? 'button' : 'div';
           return '<' + tag + ' class="bc-step2' + (i === step ? ' on' : '') + (i < step ? ' ok' : '') + '"' + (x[2] ? ' onclick="' + x[2] + '"' : '') + '><i>' + (i < step ? '✓' : (i + 1)) + '</i><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></' + tag + '>'; }).join('')
       + '</div>'
@@ -438,12 +438,12 @@
   // ── trail map (boss 2026-12-04 «B. 등산로 지도») — 90 dots on switchbacks up the mountain, flags at Day 30/60/90 ──
   var SEL = null;
   function trailPts(days){
-    var pts = [], legs = 6, per = Math.ceil(days / legs);
+    // a winding trail: wide switchbacks at the bottom that narrow to the summit in the middle (Day 90 = the top)
+    var pts = [];
     for (var i = 0; i < days; i++){
-      var leg = Math.floor(i / per), k = i % per, t = per > 1 ? k / (per - 1) : 0;
-      var shrink = leg * 52, x0 = 120 + shrink, x1 = 880 - shrink;
-      var x = (leg % 2 === 0) ? x0 + t * (x1 - x0) : x1 - t * (x1 - x0);
-      var y = 410 - (i / Math.max(1, days - 1)) * 330;
+      var t = i / Math.max(1, days - 1), amp = 380 * Math.pow(1 - t, 0.85);
+      var x = 500 - amp * Math.cos(Math.PI * 5.5 * t);
+      var y = 415 - t * 345;
       pts.push([Math.round(x), Math.round(y)]);
     }
     return pts;
@@ -454,8 +454,8 @@
     var lastDone = 0; for (var d = 1; d <= days; d++) if (done[d]) lastDone = d;
     var donePath = lastDone > 1 ? pts.slice(0, Math.min(lastDone, nd) ).map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ') : '';
     var out = '<div class="bc-trail"><svg viewBox="0 0 1000 450" role="img" aria-label="' + esc(L('90일 등산로 진도', '90-day trail')) + '">'
-      + '<path d="M30 445 L' + top[0] + ' 40 L970 445Z" fill="#FBE7D6"/>'
-      + '<path d="M560 445 L780 230 L840 280 L870 255 L990 445Z" fill="#F6D6B8" opacity=".75"/>'
+      + '<path d="M20 445 L' + top[0] + ' 46 L980 445Z" fill="#FBE7D6"/>'
+      + '<path d="M620 445 L820 250 L870 290 L900 270 L1000 445Z" fill="#F6D6B8" opacity=".6"/>'
       + '<path d="M' + top[0] + ' 40 L' + (top[0] + 34) + ' 72 L' + (top[0] + 14) + ' 70 L' + (top[0] + 22) + ' 92 L' + (top[0] - 10) + ' 74 L' + (top[0] - 30) + ' 82Z" fill="#fff" opacity=".9"/>'
       + '<path d="' + path + '" fill="none" stroke="#EFB98C" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" stroke-linejoin="round"/>'
       + (donePath ? '<path d="' + donePath + '" fill="none" stroke="var(--bc-main)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : '');
