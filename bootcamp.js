@@ -465,9 +465,9 @@
     var lastDone = 0; for (var d = 1; d <= days; d++) if (done[d]) lastDone = d;
     var donePath = lastDone > 1 ? pts.slice(0, Math.min(lastDone, nd) ).map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ') : '';
     var out = '<div class="bc-trail"><svg viewBox="0 0 1000 450" role="img" aria-label="' + esc(L('90일 등산로 진도', '90-day trail')) + '">'
-      + '<path d="M-250 445 L' + top[0] + ' ' + (top[1] - 22) + ' L1250 445Z" fill="#FBE7D6"/>'
+      + '<path d="M-250 445 L' + top[0] + ' ' + (top[1] - 42) + ' L1250 445Z" fill="#FBE7D6"/>'
       + '<path d="M620 445 L820 250 L870 290 L900 270 L1000 445Z" fill="#F6D6B8" opacity=".6"/>'
-      + '<path d="M' + top[0] + ' ' + (top[1] - 22) + ' l34 32 l-20 -2 l8 22 l-32 -18 l-20 8Z" fill="#fff" opacity=".9"/>'
+      + '<path d="M' + top[0] + ' ' + (top[1] - 42) + ' l34 32 l-20 -2 l8 22 l-32 -18 l-20 8Z" fill="#fff" opacity=".9"/>'
       + '<path d="' + path + '" fill="none" stroke="#EFB98C" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" stroke-linejoin="round"/>'
       + (donePath ? '<path d="' + donePath + '" fill="none" stroke="var(--bc-main)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : '');
     pts.forEach(function(q, i){
