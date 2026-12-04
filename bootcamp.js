@@ -116,11 +116,11 @@
     + '.bc-tab[disabled]{opacity:.45;cursor:not-allowed;}'
     + '.bc-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;}'
     // trail map + selected-day card + stat tiles + stepper (boss 2026-12-04 «B. 등산로 지도»)
-    + '.bc-trail{margin:2px -6px 6px;}.bc-trail svg{display:block;width:100%;height:auto;}'
-    + '.bc-tp{cursor:pointer;}.bc-tp .hit{fill:transparent;}.bc-tp .dot{fill:#fff;stroke:#EFB98C;stroke-width:3;transition:r .15s;}'
-    + '.bc-tp.done .dot{fill:var(--bc-main);stroke:var(--bc-main);}.bc-tp.now .dot{fill:#fff;stroke:var(--bc-main);stroke-width:5;}'
-    + '.bc-tp.sel .dot{stroke:#14303A;stroke-width:4;}.bc-tp:hover .dot{stroke:#14303A;}'
-    + '.bc-here rect{fill:var(--bc-main);}.bc-here text{fill:#fff;font-size:16px;font-weight:800;}'
+    + '.bc-trail{margin:2px auto 8px;max-width:620px;}.bc-trail svg{display:block;width:100%;height:auto;}'
+    + '.bc-tp{cursor:pointer;}.bc-tp .hit{fill:transparent;}.bc-tp .dot{fill:#F2C39C;stroke:none;}'
+    + '.bc-tp.done .dot{fill:#EE8A2C;}.bc-tp.now .dot{fill:#fff;stroke:var(--bc-main);stroke-width:2;}'
+    + '.bc-tp.sel .dot{stroke:#14303A;stroke-width:1.6;}.bc-tp:hover .dot{stroke:#14303A;stroke-width:1.2;}'
+    + '.bc-here rect{fill:var(--bc-main);}.bc-here text{fill:#fff;font-size:9.5px;font-weight:800;font-family:sans-serif;}'
     + '.bc-sel{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:14px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:10px 14px;background:var(--bc-tint);}'
     + '.bc-sel.locked{background:#FCFAF8;border-color:#EFE3D8;}'
     + '.bc-sel-main{text-align:center;}.bc-sel-hd{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;}.bc-sel-hd b{font-size:16px;}'
@@ -470,31 +470,46 @@
       + '<path class="bc-mtn" d="' + P([[300, 270], [430, 154], [470, 190], [490, 176], [560, 270]]) + '" fill="#F6D6B8" opacity=".8"/>'
       + '<path d="' + P([[330, 44], [356, 64], [344, 66], [360, 82], [330, 70], [316, 76]]) + '" fill="#fff" opacity=".9"/>';
   }
+  // boss 2026-12-04 «pracexam.com/ea/bootcamp/ 여기에 있는 이미지로 원을 같은 식으로 찍어서»: the intro page image (HERO_ART,
+  // viewBox 520x270) as it is, and the 90 days are the dots of its own dotted trail (spaced evenly along it)
+  var HERO_PATH = [[120, 258], [250, 238], [170, 210], [292, 186], [215, 154], [310, 132], [262, 104], [322, 80], [330, 50]];
+  function heroPts(days){
+    var len = [0];
+    for (var j = 1; j < HERO_PATH.length; j++) len.push(len[j - 1] + Math.hypot(HERO_PATH[j][0] - HERO_PATH[j - 1][0], HERO_PATH[j][1] - HERO_PATH[j - 1][1]));
+    var total = len[len.length - 1], pts = [], k = 0;
+    for (var i = 0; i < days; i++){
+      var want = total * i / Math.max(1, days - 1);
+      while (k < HERO_PATH.length - 2 && len[k + 1] < want) k++;
+      var seg = len[k + 1] - len[k] || 1, f = Math.min(1, Math.max(0, (want - len[k]) / seg)), o = HERO_PATH[k], q = HERO_PATH[k + 1];
+      pts.push([+(o[0] + (q[0] - o[0]) * f).toFixed(1), +(o[1] + (q[1] - o[1]) * f).toFixed(1)]);
+    }
+    return pts;
+  }
   function trailSvg(cur, days, done, nd){
-    var pts = trailPts(days), top = pts[pts.length - 1];
-    var path = pts.map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ');
+    var pts = heroPts(days);
     var lastDone = 0; for (var d = 1; d <= days; d++) if (done[d]) lastDone = d;
-    var donePath = lastDone > 1 ? pts.slice(0, Math.min(lastDone, nd) ).map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ') : '';
-    var out = '<div class="bc-trail"><svg viewBox="0 0 1000 450" role="img" aria-label="' + esc(L('90일 등산로 진도', '90-day trail')) + '">'
-      + '<path class="bc-mtn" d="M30 445 L500 40 L970 445Z" fill="#FBE7D6"/>'
-      + '<path class="bc-mtn" d="M560 445 L780 230 L840 280 L870 255 L990 445Z" fill="#F6D6B8" opacity=".75"/>'
-      + '<path d="M500 40 L534 72 L514 70 L522 92 L490 74 L470 82Z" fill="#fff" opacity=".9"/>'
-      + '<path d="' + path + '" fill="none" stroke="#EFB98C" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" stroke-linejoin="round"/>'
-      + (donePath ? '<path d="' + donePath + '" fill="none" stroke="var(--bc-main)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : '');
+    var out = '<div class="bc-trail"><svg viewBox="0 0 520 270" role="img" aria-label="' + esc(L('90일 등산로 진도', '90-day trail')) + '">'
+      + '<path class="bc-mtn" d="M40 270 L330 44 L420 124 L455 100 L560 270Z" fill="#FBE7D6"/>'
+      + '<path class="bc-mtn" d="M300 270 L430 154 L470 190 L490 176 L560 270Z" fill="#F6D6B8" opacity=".8"/>'
+      + '<path d="M330 44 L356 64 L344 66 L360 82 L330 70 L316 76Z" fill="#fff" opacity=".9"/>';
+    if (lastDone > 1) out += '<path d="' + pts.slice(0, lastDone).map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ') + '" fill="none" stroke="#EE8A2C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
     pts.forEach(function(q, i){
       var dd = i + 1, cls = done[dd] ? 'done' : (dd === nd ? 'now' : 'todo');
       out += '<g class="bc-tp ' + cls + (SEL && SEL.day === dd ? ' sel' : '') + '" data-d="' + dd + '" onclick="PXBootcamp.sel(' + dd + ')"><title>Day ' + dd + '</title>'
-        + '<circle class="hit" cx="' + q[0] + '" cy="' + q[1] + '" r="17"/><circle class="dot" cx="' + q[0] + '" cy="' + q[1] + '" r="' + (dd === nd ? 11 : 7) + '"/></g>';
+        + '<circle class="hit" cx="' + q[0] + '" cy="' + q[1] + '" r="5.5"/><circle class="dot" cx="' + q[0] + '" cy="' + q[1] + '" r="' + (dd === nd ? 4.2 : 2.6) + '"/></g>';
     });
-    // boss 2026-12-04 «원이 글씨와 깃발을 가렸어요»: flags and labels are drawn after the dots, so they sit on top
-    [30, 60, 90].forEach(function(m){ if (m > days) return; var q = pts[m - 1], goal = m === days;
-      // boss 2026-12-04: the goal flag (Day 90) is orange; Day 30 / 60 are checkpoints — plain flags
-      var pole = '#C2561A', cloth = goal ? '#EE8A2C' : '#FFFFFF', edge = '#EE8A2C', txt = '#C2561A';   // boss: orange flags; only the summit flag is filled
-      out += '<g class="bc-flag"><path d="M' + q[0] + ' ' + (q[1] - 12) + ' V' + (q[1] - 46) + '" stroke="' + pole + '" stroke-width="3"/><path d="M' + q[0] + ' ' + (q[1] - 46) + ' l24 8 l-24 8Z" fill="' + cloth + '" stroke="' + edge + '" stroke-width="2" stroke-linejoin="round"/>'
-        + '<text x="' + (q[0] + 28) + '" y="' + (q[1] - 34) + '" font-size="17" font-weight="800" fill="' + txt + '" stroke="#fff" stroke-width="5" paint-order="stroke">Day ' + m + '</text></g>'; });
-    if (nd <= days){ var h = pts[nd - 1], lx = Math.min(Math.max(h[0], 90), 910);
-      out += '<g class="bc-here"><rect x="' + (lx - 62) + '" y="' + (h[1] - 52) + '" width="124" height="30" rx="15"/><path d="M' + (h[0] - 7) + ' ' + (h[1] - 23) + ' l7 8 l7 -8Z" fill="var(--bc-main)"/><text x="' + lx + '" y="' + (h[1] - 32) + '" text-anchor="middle">' + esc(L('지금 여기', 'You are here')) + '</text></g>'; }
-    out += '<text x="' + (pts[0][0] - 18) + '" y="' + (pts[0][1] + 6) + '" text-anchor="end" font-size="16" font-weight="800" fill="#B98A68">Day 1</text>';
+    // flags on top of the dots: Day 90 = goal, filled · Day 30 / 60 = checkpoints, orange outline
+    [30, 60].forEach(function(m){ if (m >= days) return; var q = pts[m - 1];
+      out += '<path d="M' + q[0] + ' ' + (q[1] - 4) + ' V' + (q[1] - 20) + '" stroke="#C2561A" stroke-width="1.8" stroke-linecap="round"/>'
+        + '<path d="M' + q[0] + ' ' + (q[1] - 20) + ' l13 4.5 l-13 4.5Z" fill="#fff" stroke="#EE8A2C" stroke-width="1.5" stroke-linejoin="round"/>'; });
+    out += '<path d="M330 48 V10" stroke="#C2561A" stroke-width="3.5" stroke-linecap="round"/><path d="M330 10 L362 20 L330 30Z" fill="#EE8A2C"/>';
+    var lab = function(x, y, t, c){ return '<text x="' + x + '" y="' + y + '" fill="' + c + '">' + t + '</text>'; };
+    var q30 = pts[Math.min(29, days - 1)], q60 = pts[Math.min(59, days - 1)];
+    out += '<g font-size="13" font-weight="800" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4">'
+      + lab(70, 246, 'Day 1', '#B98A68') + lab(q30[0] + 16, q30[1] - 8, 'Day 30', '#B98A68') + lab(q60[0] + 16, q60[1] - 8, 'Day 60', '#B98A68') + lab(370, 24, 'Day ' + days, '#C2561A') + '</g>';
+    if (nd <= days){ var h = pts[nd - 1];
+      out += '<g class="bc-here"><rect x="' + (h[0] - 30) + '" y="' + (h[1] - 26) + '" width="60" height="16" rx="8"/><path d="M' + (h[0] - 4) + ' ' + (h[1] - 10.5) + ' l4 4.5 l4 -4.5Z" fill="var(--bc-main)"/>'
+        + '<text x="' + h[0] + '" y="' + (h[1] - 14.5) + '" text-anchor="middle">' + esc(L('지금 여기', 'You are here')) + '</text></g>'; }
     return out + '</svg></div>';
   }
   function selCardHtml(cur, d){
