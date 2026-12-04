@@ -121,14 +121,14 @@
     + '.bc-tp.done .dot{fill:#EE8A2C;}.bc-tp.now .dot{fill:#fff;stroke:var(--bc-main);stroke-width:2;}'
     + '.bc-tp.sel .dot{stroke:#14303A;stroke-width:1.6;}.bc-tp:hover .dot{stroke:#14303A;stroke-width:1.2;}'
     + '.bc-here rect{fill:var(--bc-main);}.bc-here text{fill:#fff;font-size:9.5px;font-weight:800;font-family:sans-serif;}'
-    + '.bc-sel{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:14px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:10px 14px;background:var(--bc-tint);}'
+    + '.bc-sel{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:26px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:12px 16px;background:var(--bc-tint);}'
 
-    + '.bc-sel-main{min-width:0;}.bc-sel-hd{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;}.bc-sel-hd b{font-size:16px;}'
+    + '.bc-sel-main{min-width:0;}.bc-sel-hd{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;}.bc-sel-hd b{font-size:16px;}'
     + '.bc-sel-meta{font-size:12.5px;color:var(--text-muted);margin-bottom:2px;}.bc-sel-body{display:block;text-align:left;width:100%;}.bc-sel-hint{font-size:13px;color:var(--text-muted);text-align:center;}'
     + '.bc-sel-nav{width:32px;height:32px;border-radius:50%;border:1px solid var(--bc-bd);background:#fff;color:var(--bc-main);font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0;}'
     + '.bc-sel-nav:disabled{opacity:.3;cursor:default;}'
     + '.bc-chip{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;}.bc-chip.done{background:var(--bc-main);color:#fff;}.bc-chip.now{background:#fff;color:var(--bc-main);box-shadow:inset 0 0 0 1.5px var(--bc-main);}.bc-chip.locked{background:#EFE7E0;color:#8A7766;}'
-    + '.bc-sel-tt{margin:0;font-size:14px;line-height:1.5;min-height:3em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
+    + '.bc-sel-tt{margin:0;font-size:14px;line-height:1.5;min-height:3em;word-break:keep-all;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
     + '.bc-sel-again{border:1.5px solid var(--bc-main);background:#fff;color:var(--bc-main);font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:6px 14px;cursor:pointer;}'
     + '.bc-sel-ft{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px;}'
     + '.bc-sel-lock{font-size:13px;color:#8A7766;}'
@@ -551,10 +551,8 @@
       : st === 'now' ? ''
       : '<div class="bc-sel-ft"><button class="bc-sel-again" onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')">' + esc(L('다시 보기', 'Open again')) + '</button>'
         + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + ' →</button>' : '') + '</div>';
-    // boss 2026-12-04 «위 박스에 있는 중복 정보»: today's topics are already in the top box — the card shows only a hint for today
-    var body = st === 'now'
-      ? '<div class="bc-sel-hint">' + esc(L('지도의 점이나 화살표로 다른 날의 주제를 볼 수 있습니다.', 'Tap a dot or use the arrows to see other days.')) + '</div>'
-      : '<div class="bc-sel-body"><div class="bc-sel-tt" title="' + esc(titles.join(' · ')) + '">📖 ' + esc(titles.join(' · ') + ' · ' + meta) + '</div>' + foot + '</div>';
+    // boss 2026-12-04 «중복이 되더라도 Day1에도 … 동일하게»: every day, today included, shows the same content
+    var body = '<div class="bc-sel-body"><div class="bc-sel-tt" title="' + esc(titles.join(' · ')) + '">📖 ' + esc(titles.join(' · ') + ' · ' + meta) + '</div>' + foot + '</div>';
     return '<div class="bc-sel ' + st + '">'
       + '<button class="bc-sel-nav" aria-label="prev"' + (d <= 1 ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d - 1) + ')">‹</button>'
       + '<div class="bc-sel-main"><div class="bc-sel-hd"><b>Day ' + d + '</b><span class="bc-chip ' + st + '">' + esc(chip) + '</span></div>' + body + '</div>'
