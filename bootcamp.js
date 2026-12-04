@@ -523,12 +523,13 @@
     [30, 60].forEach(function(m){ if (m >= days) return; var q = pts[m - 1];
       out += '<path d="M' + q[0] + ' ' + (q[1] - 4) + ' V' + (q[1] - 20) + '" stroke="#C2561A" stroke-width="1.8" stroke-linecap="round"/>'
         + '<path d="M' + q[0] + ' ' + (q[1] - 20) + ' l13 4.5 l-13 4.5Z" fill="#fff" stroke="#EE8A2C" stroke-width="1.5" stroke-linejoin="round"/>'; });
-    out += '<path d="M330 48 V10" stroke="#C2561A" stroke-width="3.5" stroke-linecap="round"/><path d="M330 10 L362 20 L330 30Z" fill="#EE8A2C"/>';
+    // boss 2026-12-04 «Day90의 깃발을 너무 크게»: the summit flag is only a little bigger than the checkpoint flags
+    out += '<path d="M330 47 V24" stroke="#C2561A" stroke-width="2.2" stroke-linecap="round"/><path d="M330 24 L347 30 L330 36Z" fill="#EE8A2C" stroke="#EE8A2C" stroke-width="1.5" stroke-linejoin="round"/>';
     var lab = function(x, y, t, c){ return '<text x="' + x + '" y="' + y + '" fill="' + c + '">' + t + '</text>'; };
     var labA = function(x, y, t){ return '<text x="' + x + '" y="' + y + '" text-anchor="end" fill="#B98A68">' + t + '</text>'; };   // boss: labels must not cover the dots
     var q30 = pts[Math.min(29, days - 1)], q60 = pts[Math.min(59, days - 1)];
     out += '<g font-size="13" font-weight="800" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4">'
-      + labA(pts[0][0] - 8, pts[0][1] + 4, 'Day 1') + labA(q30[0] - 4, q30[1] - 12, 'Day 30') + labA(q60[0] - 4, q60[1] - 12, 'Day 60') + lab(370, 24, 'Day ' + days, '#C2561A') + '</g>';
+      + labA(pts[0][0] - 8, pts[0][1] + 4, 'Day 1') + labA(q30[0] - 4, q30[1] - 12, 'Day 30') + labA(q60[0] - 4, q60[1] - 12, 'Day 60') + lab(352, 34, 'Day ' + days, '#C2561A') + '</g>';
     if (nd <= days){ var h = pts[nd - 1];
       out += '<g class="bc-here"><rect x="' + (h[0] - 30) + '" y="' + (h[1] - 26) + '" width="60" height="16" rx="8"/><path d="M' + (h[0] - 4) + ' ' + (h[1] - 10.5) + ' l4 4.5 l4 -4.5Z" fill="var(--bc-main)"/>'
         + '<text x="' + h[0] + '" y="' + (h[1] - 14.5) + '" text-anchor="middle">' + esc(L('지금 여기', 'You are here')) + '</text></g>'; }
