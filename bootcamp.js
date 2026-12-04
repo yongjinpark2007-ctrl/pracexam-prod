@@ -128,7 +128,7 @@
     + '.bc-sel-nav{width:32px;height:32px;border-radius:50%;border:1px solid var(--bc-bd);background:#fff;color:var(--bc-main);font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0;}'
     + '.bc-sel-nav:disabled{opacity:.3;cursor:default;}'
     + '.bc-chip{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;}.bc-chip.done{background:var(--bc-main);color:#fff;}.bc-chip.now{background:#fff;color:var(--bc-main);box-shadow:inset 0 0 0 1.5px var(--bc-main);}.bc-chip.locked{background:#EFE7E0;color:#8A7766;}'
-    + '.bc-sel-tt{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.5;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
+    + '.bc-sel-tt{margin:0;font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
     + '.bc-sel-again{border:1.5px solid var(--bc-main);background:#fff;color:var(--bc-main);font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:6px 14px;cursor:pointer;}'
     + '.bc-sel-ft{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px;}'
     + '.bc-sel-lock{font-size:13px;color:#8A7766;}'
@@ -462,7 +462,7 @@
   // boss 2026-12-04 «소개페이지 이미지로»: the same mountain as the intro page (HERO_ART, viewBox 520x270, peak at 330,44),
   // scaled about its peak so the peak sits right above the trail's summit
   function introMountain(top){
-    var k = 1.95, px = top[0], py = top[1] - 34;
+    var k = 2.2, px = top[0], py = top[1] - 30;
     var T = function(x, y){ return Math.round(px + (x - 330) * k) + ' ' + Math.round(py + (y - 44) * k); };
     var P = function(list){ return 'M' + list.map(function(q){ return T(q[0], q[1]); }).join(' L') + 'Z'; };
     return '<path class="bc-mtn" d="' + P([[40, 270], [330, 44], [420, 124], [455, 100], [560, 270]]) + '" fill="#FBE7D6"/>'
@@ -514,7 +514,7 @@
     // boss 2026-12-04 «위 박스에 있는 중복 정보»: today's topics are already in the top box — the card shows only a hint for today
     var body = st === 'now'
       ? '<div class="bc-sel-hint">' + esc(L('지도의 점이나 화살표로 다른 날의 주제를 볼 수 있습니다.', 'Tap a dot or use the arrows to see other days.')) + '</div>'
-      : '<div class="bc-sel-body"><div class="bc-sel-meta">' + esc(meta) + '</div><ul class="bc-sel-tt">' + titles.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' + foot + '</div>';
+      : '<div class="bc-sel-body"><div class="bc-sel-meta">' + esc(meta) + '<div class="bc-sel-tt" title="' + esc(titles.join(' · ')) + '">' + esc(titles.join(' · ')) + '</div>' + foot + '</div>';
     return '<div class="bc-sel ' + st + '">'
       + '<button class="bc-sel-nav" aria-label="prev"' + (d <= 1 ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d - 1) + ')">‹</button>'
       + '<div class="bc-sel-main"><div class="bc-sel-hd"><b>Day ' + d + '</b><span class="bc-chip ' + st + '">' + esc(chip) + '</span></div>' + body + '</div>'
