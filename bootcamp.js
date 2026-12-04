@@ -33,6 +33,8 @@
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function n(x){ return Number(x || 0).toLocaleString(); }
   function toast(m){ try { showToast(m); } catch(e){} }
+  // Korean particle after «Day N»: 2·4·5·9 end in a vowel (이·사·오·구) -> 와, otherwise 과 (일·삼·육·칠·팔·십)
+  function waGwa(n){ return /[2459]$/.test(String(n)) ? '와' : '과'; }
   function NAME(){ return L('90일 단기 완성 부트캠프', '90-Day Exam Crash Course'); }
   function trialUser(){ try { return typeof isTrialLimited === 'function' && isTrialLimited(); } catch(e){ return false; } }
   function trialLeft(){ try { return Math.max(0, 10 - (S.dailyUsed || 0)); } catch(e){ return 10; } }
