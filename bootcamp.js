@@ -48,6 +48,12 @@
   var ICON_LINE = '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21h20"/><path d="M3.5 21l7-11.5 3.6 5.6 2.4-3.3L21 21"/><path d="M10.5 9.5V2.8"/><path d="M10.5 2.8l5.2 1.7-5.2 1.8"/></svg>';
   function ICON_CAL(size){ return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="48" rx="9" fill="#fff"/><path d="M6 19a9 9 0 0 1 9-9h34a9 9 0 0 1 9 9v5H6z" fill="#D9822B"/><rect x="18" y="5" width="5" height="11" rx="2.5" fill="#14303A"/><rect x="41" y="5" width="5" height="11" rx="2.5" fill="#14303A"/><text x="32" y="50" text-anchor="middle" font-family="Poppins,Inter,Arial,sans-serif" font-weight="800" font-size="22" fill="#14303A">90</text></svg>'; }
 
+  // EA (boss 2026-12-03): Part 3 opens first (it does not change with the tax year); Parts 1·2 come with P2027 in March.
+  // While EA_ONLY has one course the EA app behaves like RE: no Part-order step, the course starts directly.
+  var EA_ONLY = ['EA-P3'];
+  var SINGLE = IS_RE || EA_ONLY.length === 1;
+  function eaOnly(o){ if (!IS_RE && o && o.courses) o.courses = o.courses.filter(function(c){ return EA_ONLY.indexOf(c.code) >= 0; }); return o; }
+  function courseLabel(){ return IS_RE ? stateName() : (EA_ONLY.length === 1 ? EA_ONLY[0].replace('EA-P', 'Part ') : ''); }
   var ORDERS = [
     { o: ['EA-P1','EA-P2','EA-P3'], ko: '정통 코스', ko2: '세무 경험이 있고 1년 안에 취득을 목표로 하는 분', en: 'Standard track', en2: 'Tax experience, aiming to pass within a year' },
     { o: ['EA-P1','EA-P3','EA-P2'], ko: '시험 사이클 코스', ko2: '해를 걸러 시험을 준비하는 분', en: 'Exam-cycle track', en2: 'Preparing across testing windows' },
@@ -151,7 +157,7 @@
   function rpc(name, args){ return sb.rpc(name, args || {}).then(function(r){ if (r.error) throw r.error; return r.data; }); }
   function loadOV(force){
     if (!force && OV && Date.now() - OV_AT < 60000) return Promise.resolve(OV);
-    return rpc('bootcamp_overview', { p_track: TRACK }).then(function(o){ OV = o; OV_AT = Date.now(); return o; });
+    return rpc('bootcamp_overview', { p_track: TRACK }).then(function(o){ OV = eaOnly(o); OV_AT = Date.now(); return OV; });
   }
   function loadTitles(){
     return Promise.resolve(typeof _wrTitlesLoad === 'function' ? _wrTitlesLoad() : null).then(function(tm){
@@ -191,9 +197,9 @@
     var e = OV && OV.enrollment, code = curCourse(), c = code && courseOf(code);
     var dash = where === 'dash';
     var open = '<div class="bc-hero' + (dash ? ' dash' : '') + '"' + (dash ? ' onclick="showScreen(\'bootcamp\')"' : '') + '><div class="ic">' + ICON_LINE.replace('class="nav-ico"', '') + '</div><div>';
-    var title = '<div class="t">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + '</div>';
+    var title = '<div class="t">' + esc(NAME()) + (courseLabel() ? ' · ' + esc(courseLabel()) : '') + '</div>';
     if (!e || !c){
-      if (!dash && stateName()) title = '<div class="t">' + esc(L(stateName() + ' 코스', stateName() + ' course')) + '</div>';
+      if (!dash && courseLabel()) title = '<div class="t">' + esc(L(courseLabel() + ' 코스', courseLabel() + ' course')) + '</div>';
       return open + title
         + '<div class="s">' + esc(L('이론 학습과 문제 풀이를 한 코스로 · 하루 90분, 90일이면 시험 범위 완성', 'Theory and practice in one course · 90 minutes a day, 90 days for the whole exam')) + '</div>'
         + trialLine() + '</div>'
@@ -281,7 +287,7 @@
     var ring = '<div class="bc-ring' + (v >= 100 ? ' pr-full' : '') + '" role="img" aria-label="' + v + '%" style="background:conic-gradient(var(--bc-main) 0 ' + v + '%,#F6D6B8 ' + v + '% 100%);">'
       + (v > 0 ? '<span class="pr-cap"></span><span class="pr-cap" style="transform:rotate(' + (v * 3.6) + 'deg);"></span>' : '')
       + '<span class="pr-n"><b>' + v + '<i>%</i></b></span></div>';
-    return '<div class="sts-section-title">' + esc(NAME()) + (stateName() ? ' · ' + esc(stateName()) : '') + '</div>'
+    return '<div class="sts-section-title">' + esc(NAME()) + (courseLabel() ? ' · ' + esc(courseLabel()) : '') + '</div>'
       + '<div class="bc-pc" role="button" tabindex="0" onclick="showScreen(\'bootcamp\')" onkeydown="if(event.key===\'Enter\')showScreen(\'bootcamp\')">'
       + '<div class="ico">' + ICON_LINE.replace('class="nav-ico"', '') + '</div>'
       + '<div class="bd"><div class="tt">' + esc(head) + '</div>'
@@ -315,16 +321,16 @@
       return;
     }
     // boss 2026-12-03 «중복내용이 너무 많아요»: the start view says each thing once — no page subtitle here, the card and the 3 steps carry it
-    if (!OV.enrollment){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div>' + (IS_RE ? heroHtml('map') : '') + startHtml(courses); return; }
+    if (!OV.enrollment){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div>' + (SINGLE ? heroHtml('map') : '') + startHtml(courses); return; }
     el.innerHTML = head + mapHtml();
   }
 
   function startHtml(courses){
-    if (IS_RE){
+    if (SINGLE){
       return '<div class="bc-card"><h3>' + esc(L('이렇게 진행합니다', 'How it works')) + '</h3>'
         + '<div class="bc-stat"><span>' + esc(L('① 이론 30분', '① Theory · 30 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
-        + '<div class="bc-stat"><span>' + esc(L('② 문제 60분', '② Questions · 60 min')) + '</span><b>' + esc(L('같은 주제의 문제 · 하루 약 20문제', 'Same topic · about 20 a day')) + '</b></div>'
-        + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(L('내셔널과 주법을 함께, 이론과 실전 문제로 · 다 풀면 다음 날이 열립니다', 'National and state topics together, with theory and practice · finish a day to open the next')) + '</b></div></div>';
+        + '<div class="bc-stat"><span>' + esc(L('② 문제 60분', '② Questions · 60 min')) + '</span><b>' + esc(L('같은 주제의 문제' + (IS_RE ? ' · 하루 약 20문제' : ''), 'Same topic' + (IS_RE ? ' · about 20 a day' : ''))) + '</b></div>'
+        + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(IS_RE ? L('내셔널과 주법을 함께, 이론과 실전 문제로 · 다 풀면 다음 날이 열립니다', 'National and state topics together, with theory and practice · finish a day to open the next') : L('다 풀면 다음 날이 열립니다', 'Finish a day to open the next')) + '</b></div></div>';
     }
     return '<div class="bc-card" style="margin-bottom:14px;"><b>' + esc(L('먼저 Part 순서를 선택해 주세요.', 'First, choose your Part order.')) + '</b>'
       + '<div class="bc-note">' + esc(L('각 Part는 90일 코스입니다. 한 Part를 마친 후 모의고사를 보고 다음 Part로 넘어갑니다.', 'Each Part is a 90-day course. After a Part, take its mock exam, then move to the next Part.')) + '</div></div>'
@@ -650,7 +656,7 @@
       return r;
     }
     rpc('bootcamp_mark', { p_course: live.course, p_day: live.day, p_what: 'done', p_answered: p.ids.length, p_correct: p.correct }).then(function(ov){
-      OV = ov; OV_AT = Date.now(); clearPart(live.course, live.day);
+      OV = eaOnly(ov); OV_AT = Date.now(); clearPart(live.course, live.day);
       var c = courseOf(live.course), last = c && live.day >= c.days;
       var tomorrow = dayTopics(live.course, live.day + 1);
       setBtns(last
@@ -713,10 +719,10 @@
     _ids: [],
     start: async function(x){
       var order = (typeof x === 'number') ? ORDERS[x].o : x;
-      try { OV = await rpc('bootcamp_start', { p_track: TRACK, p_order: order }); OV_AT = Date.now(); } catch(e){ toast(L('⚠️ 시작하지 못했습니다.', '⚠️ Could not start.')); return; }
+      try { OV = eaOnly(await rpc('bootcamp_start', { p_track: TRACK, p_order: order })); OV_AT = Date.now(); } catch(e){ toast(L('⚠️ 시작하지 못했습니다.', '⚠️ Could not start.')); return; }
       VIEW = null; VIEW_COURSE = null; render();
     },
-    startDefault: function(){ var cs = (OV && OV.courses) || []; if (IS_RE && cs.length) PXBootcamp.start([cs[0].code]); else showScreen('bootcamp'); },
+    startDefault: function(){ var cs = (OV && OV.courses) || []; if (SINGLE && cs.length) PXBootcamp.start([cs[0].code]); else showScreen('bootcamp'); },
     tab: function(code){ VIEW_COURSE = code; VIEW = null; render(); },
     open: function(course, day){ VIEW = { course: course, day: day }; if (document.getElementById('screen-bootcamp') && !document.getElementById('screen-bootcamp').classList.contains('active')) showScreen('bootcamp'); else render(); },
     // resume a stopped day straight into its remaining questions (the theory was read already)
