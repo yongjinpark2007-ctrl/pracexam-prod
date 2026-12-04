@@ -472,7 +472,7 @@
   }
   // boss 2026-12-04 «pracexam.com/ea/bootcamp/ 여기에 있는 이미지로 원을 같은 식으로 찍어서»: the intro page image (HERO_ART,
   // viewBox 520x270) as it is, and the 90 days are the dots of its own dotted trail (spaced evenly along it)
-  var HERO_PATH = [[120, 258], [250, 238], [170, 210], [292, 186], [215, 154], [310, 132], [262, 104], [322, 80], [330, 50]];
+  var HERO_PATH = [[78, 258], [254, 238], [146, 210], [310, 186], [206, 154], [334, 132], [269, 104], [350, 80], [330, 50]];
   function heroPts(days){
     // the intro trail with its sharp bends rounded a little (radius 4): dots on both sides of a bend no longer touch
     // (closest two dots ~5.8 apart, dots r 2.4 — measured)
@@ -528,7 +528,7 @@
     var labA = function(x, y, t){ return '<text x="' + x + '" y="' + y + '" text-anchor="end" fill="#B98A68">' + t + '</text>'; };   // boss: labels must not cover the dots
     var q30 = pts[Math.min(29, days - 1)], q60 = pts[Math.min(59, days - 1)];
     out += '<g font-size="13" font-weight="800" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4">'
-      + lab(48, 262, 'Day 1', '#B98A68') + labA(q30[0] - 4, q30[1] - 12, 'Day 30') + labA(q60[0] - 4, q60[1] - 12, 'Day 60') + lab(370, 24, 'Day ' + days, '#C2561A') + '</g>';
+      + labA(pts[0][0] - 8, pts[0][1] + 4, 'Day 1') + labA(q30[0] - 4, q30[1] - 12, 'Day 30') + labA(q60[0] - 4, q60[1] - 12, 'Day 60') + lab(370, 24, 'Day ' + days, '#C2561A') + '</g>';
     if (nd <= days){ var h = pts[nd - 1];
       out += '<g class="bc-here"><rect x="' + (h[0] - 30) + '" y="' + (h[1] - 26) + '" width="60" height="16" rx="8"/><path d="M' + (h[0] - 4) + ' ' + (h[1] - 10.5) + ' l4 4.5 l4 -4.5Z" fill="var(--bc-main)"/>'
         + '<text x="' + h[0] + '" y="' + (h[1] - 14.5) + '" text-anchor="middle">' + esc(L('지금 여기', 'You are here')) + '</text></g>'; }
