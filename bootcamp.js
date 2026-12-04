@@ -74,7 +74,7 @@
     + '.bc-card{background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:16px 18px;margin-bottom:12px;}'
     + '.bc-card h3{font-size:15px;margin:0 0 10px;}'
     // dashboard box = the live site's prem-card language (icon square · title · sub · progress ring on the right), in bootcamp green (boss 2026-12-03)
-    + '.bc-pc{position:relative;background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;box-shadow:var(--card-shadow);margin:0 0 1.25rem;transition:transform .15s,box-shadow .15s;}'
+    + '.bc-pc{position:relative;background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;box-shadow:var(--card-shadow);margin:0 0 1.25rem;transition:transform .15s,box-shadow .15s;}'
     + '@media(hover:hover){.bc-pc:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.08);}}'
     + '.bc-pc .ico{width:34px;height:34px;border-radius:9px;background:rgba(194,86,26,.13);display:flex;align-items:center;justify-content:center;flex:none;color:var(--bc-main);}'
     + '.bc-pc .ico svg{width:19px;height:19px;}'
