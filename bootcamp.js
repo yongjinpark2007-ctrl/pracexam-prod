@@ -124,13 +124,13 @@
     + '.bc-sel{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:14px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:10px 14px;background:var(--bc-tint);}'
     + '.bc-sel.locked{background:#FCFAF8;border-color:#EFE3D8;}'
     + '.bc-sel-main{text-align:center;}.bc-sel-hd{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;}.bc-sel-hd b{font-size:16px;}'
-    + '.bc-sel-meta{flex-basis:100%;font-size:12.5px;color:var(--text-muted);}'
+    + '.bc-sel-meta{font-size:12.5px;color:var(--text-muted);margin-bottom:2px;}.bc-sel-body{display:inline-block;text-align:left;max-width:100%;}.bc-sel-hint{font-size:13px;color:var(--text-muted);}'
     + '.bc-sel-nav{width:32px;height:32px;border-radius:50%;border:1px solid var(--bc-bd);background:#fff;color:var(--bc-main);font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0;}'
     + '.bc-sel-nav:disabled{opacity:.3;cursor:default;}'
     + '.bc-chip{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;}.bc-chip.done{background:var(--bc-main);color:#fff;}.bc-chip.now{background:#fff;color:var(--bc-main);box-shadow:inset 0 0 0 1.5px var(--bc-main);}.bc-chip.locked{background:#EFE7E0;color:#8A7766;}'
     + '.bc-sel-tt{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.5;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
     + '.bc-sel-again{border:1.5px solid var(--bc-main);background:#fff;color:var(--bc-main);font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:6px 14px;cursor:pointer;}'
-    + '.bc-sel-ft{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:6px;}'
+    + '.bc-sel-ft{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px;}'
     + '.bc-sel-lock{font-size:13px;color:#8A7766;}'
     + '.bc-sel-today{border:0;background:none;color:var(--bc-main);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;}'
     + '.bc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;}'
@@ -465,7 +465,7 @@
     var lastDone = 0; for (var d = 1; d <= days; d++) if (done[d]) lastDone = d;
     var donePath = lastDone > 1 ? pts.slice(0, Math.min(lastDone, nd) ).map(function(q, i){ return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ') : '';
     var out = '<div class="bc-trail"><svg viewBox="0 0 1000 450" role="img" aria-label="' + esc(L('90일 등산로 진도', '90-day trail')) + '">'
-      + '<path d="M20 445 L' + top[0] + ' ' + (top[1] - 22) + ' L980 445Z" fill="#FBE7D6"/>'
+      + '<path d="M-250 445 L' + top[0] + ' ' + (top[1] - 22) + ' L1250 445Z" fill="#FBE7D6"/>'
       + '<path d="M620 445 L820 250 L870 290 L900 270 L1000 445Z" fill="#F6D6B8" opacity=".6"/>'
       + '<path d="M' + top[0] + ' ' + (top[1] - 22) + ' l34 32 l-20 -2 l8 22 l-32 -18 l-20 8Z" fill="#fff" opacity=".9"/>'
       + '<path d="' + path + '" fill="none" stroke="#EFB98C" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -499,14 +499,16 @@
       ? '<div class="bc-sel-ft"><span class="bc-sel-lock">🔒 ' + esc(L('이전 날의 학습을 먼저 완료해 주세요.', 'Finish the previous day first.')) + '</span>'
         + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + ' →</button>' : '') + '</div>'
       // boss 2026-12-04 «시작 버튼이 하나만»: the only start button is the one at the top (hero «이어서 하기»).
-      // Today = no button here · a finished day = a small outline «다시 보기» · locked = the note above
       : st === 'now' ? ''
       : '<div class="bc-sel-ft"><button class="bc-sel-again" onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')">' + esc(L('다시 보기', 'Open again')) + '</button>'
         + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + ' →</button>' : '') + '</div>';
+    // boss 2026-12-04 «위 박스에 있는 중복 정보»: today's topics are already in the top box — the card shows only a hint for today
+    var body = st === 'now'
+      ? '<div class="bc-sel-hint">' + esc(L('지도의 점이나 화살표로 다른 날의 주제를 볼 수 있습니다.', 'Tap a dot or use the arrows to see other days.')) + '</div>'
+      : '<div class="bc-sel-body"><div class="bc-sel-meta">' + esc(meta) + '</div><ul class="bc-sel-tt">' + titles.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' + foot + '</div>';
     return '<div class="bc-sel ' + st + '">'
       + '<button class="bc-sel-nav" aria-label="prev"' + (d <= 1 ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d - 1) + ')">‹</button>'
-      + '<div class="bc-sel-main"><div class="bc-sel-hd"><b>Day ' + d + '</b><span class="bc-chip ' + st + '">' + esc(chip) + '</span><span class="bc-sel-meta">' + esc(meta) + '</span></div>'
-      + '<ul class="bc-sel-tt">' + titles.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' + foot + '</div>'
+      + '<div class="bc-sel-main"><div class="bc-sel-hd"><b>Day ' + d + '</b><span class="bc-chip ' + st + '">' + esc(chip) + '</span></div>' + body + '</div>'
       + '<button class="bc-sel-nav" aria-label="next"' + (d >= last ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d + 1) + ')">›</button></div>';
   }
 
