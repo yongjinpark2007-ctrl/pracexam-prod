@@ -413,7 +413,7 @@
       + '<circle cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--bc-main)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (cc * v / 100).toFixed(1) + ' ' + cc.toFixed(1) + '" transform="rotate(-90 32 32)"/>'
       + '<text x="32" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="var(--bc-main)">' + v + '%</text></svg>'; };
     var tiles4 = '<div class="bc-tiles">'
-      + '<div class="bc-tile">' + ring(pct) + '<div><b>' + doneN + ' / ' + days + '</b><span>' + esc(L('완료한 날', 'Days done')) + '</span></div></div>'
+      + '<div class="bc-tile">' + ring(pct) + '<div><b>' + doneN + ' / ' + days + '</b><span>' + esc(L('완료 일수', 'Days done')) + '</span></div></div>'
       + '<div class="bc-tile"><div class="big">' + Object.keys(topics).length + '<small> / ' + Object.keys(allTopics).length + '</small></div><span>' + esc(L('학습한 이론 주제', 'Topics studied')) + '</span></div>'
       + '<div class="bc-tile"><div class="big">' + acc + '<small>%</small></div><span>' + esc(L('정답률', 'Accuracy')) + ' · ' + n(ans) + L('문제', ' answered') + '</span></div>'
       + '<button class="bc-tile act" onclick="showScreen(\'quiz-setup\')"><div class="big">' + n(ans - cor) + '</div><span>' + esc(L('틀린 문제', 'Missed')) + ' · ' + esc(L('복습하기', 'Review')) + ' →</span></button>'
@@ -421,7 +421,7 @@
     var step = doneN >= days ? 1 : 0;
     var steps = [
       [L('90일 부트캠프', '90-Day Crash Course'), doneN + ' / ' + days + L('일', ' days'), ''],
-      [L('연습문제 이어서 풀기', 'Keep going in Practice'), rest ? L('남은 약 ' + n(rest) + '문제', 'about ' + n(rest) + ' more') : L('주제별로 다시 풀기', 'Practice by topic'), "showScreen('quiz-setup')"],
+      [L('연습문제 이어서 풀기', 'Keep going in Practice'), rest ? L('남은 약 ' + n(rest) + '문제', 'about ' + n(rest) + ' more') : L('주제별 문제풀이', 'Practice by topic'), "showScreen('quiz-setup')"],
       [L('틀린 문제 다시 풀기', 'Redo missed questions'), L('오답 복습', 'Review'), "showScreen('quiz-setup')"],
       [L('모의고사', 'Mock exam'), L('실전 점검', 'Exam check'), "showScreen('mock')"]
     ];
@@ -509,7 +509,7 @@
   function trailSvg(cur, days, done, nd){
     var pts = heroPts(days);
     var lastDone = 0; for (var d = 1; d <= days; d++) if (done[d]) lastDone = d;
-    var out = '<div class="bc-trail"><svg viewBox="0 0 520 270" role="img" aria-label="' + esc(L('90일 등산로 진도', '90-day trail')) + '">'
+    var out = '<div class="bc-trail"><svg viewBox="0 0 520 270" role="img" aria-label="' + esc(L('90일 학습 진도', '90-day plan')) + '">'
       + '<path class="bc-mtn" d="M40 270 L330 44 L420 124 L455 100 L560 270Z" fill="#FBE7D6"/>'
       + '<path class="bc-mtn" d="M300 270 L430 154 L470 190 L490 176 L560 270Z" fill="#F6D6B8" opacity=".8"/>'
       + '<path d="M330 44 L356 64 L344 66 L360 82 L330 70 L316 76Z" fill="#fff" opacity=".9"/>';
@@ -532,7 +532,7 @@
       + labA(pts[0][0] - 8, pts[0][1] + 4, 'Day 1') + labA(q30[0] - 4, q30[1] - 12, 'Day 30') + labA(q60[0] - 4, q60[1] - 12, 'Day 60') + lab(352, 34, 'Day ' + days, '#C2561A') + '</g>';
     if (nd <= days){ var h = pts[nd - 1];
       out += '<g class="bc-here"><rect x="' + (h[0] - 30) + '" y="' + (h[1] - 26) + '" width="60" height="16" rx="8"/><path d="M' + (h[0] - 4) + ' ' + (h[1] - 10.5) + ' l4 4.5 l4 -4.5Z" fill="var(--bc-main)"/>'
-        + '<text x="' + h[0] + '" y="' + (h[1] - 14.5) + '" text-anchor="middle">' + esc(L('지금 여기', 'You are here')) + '</text></g>'; }
+        + '<text x="' + h[0] + '" y="' + (h[1] - 14.5) + '" text-anchor="middle">' + esc(L('현재 위치', 'You are here')) + '</text></g>'; }
     return out + '</svg></div>';
   }
   function selCardHtml(cur, d){
@@ -547,11 +547,11 @@
     var meta = row[3] + L('문제', ' questions') + (row[2] ? ' · ' + (IS_RE ? L('다시 읽기', 're-read') : L('문제풀이 추가 학습', 'extra practice')) : '');
     var foot = st === 'locked'
       ? '<div class="bc-sel-ft"><span class="bc-sel-lock">🔒 ' + esc(L('이전 날의 학습을 먼저 완료해 주세요.', 'Finish the previous day first.')) + '</span>'
-        + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + ' →</button>' : '') + '</div>'
+        + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로 이동', 'Today')) + ' →</button>' : '') + '</div>'
       // boss 2026-12-04 «시작 버튼이 하나만»: the only start button is the one at the top (hero «이어서 하기»).
       : st === 'now' ? ''
       : '<div class="bc-sel-ft"><button class="bc-sel-again" onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')">' + esc(L('다시 보기', 'Open again')) + '</button>'
-        + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + ' →</button>' : '') + '</div>';
+        + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로 이동', 'Today')) + ' →</button>' : '') + '</div>';
     // boss 2026-12-04 «중복이 되더라도 Day1에도 … 동일하게»: every day, today included, shows the same content
     var body = '<div class="bc-sel-body"><div class="bc-sel-tt" title="' + esc(titles.join(' · ')) + '">📖 ' + esc(titles.join(' · ') + ' · ' + meta) + '</div>' + foot + '</div>';
     return '<div class="bc-sel ' + st + '">'
