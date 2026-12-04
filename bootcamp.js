@@ -121,15 +121,18 @@
     + '.bc-tp.done .dot{fill:var(--bc-main);stroke:var(--bc-main);}.bc-tp.now .dot{fill:#fff;stroke:var(--bc-main);stroke-width:5;}'
     + '.bc-tp.sel .dot{stroke:#14303A;stroke-width:4;}.bc-tp:hover .dot{stroke:#14303A;}'
     + '.bc-here rect{fill:var(--bc-main);}.bc-here text{fill:#fff;font-size:16px;font-weight:800;}'
-    + '.bc-sel{border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:14px;padding:12px 14px;background:var(--bc-tint);}'
-    + '.bc-sel.locked{background:#fff;border-left-color:#E8C9AE;}'
+    + '.bc-sel{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:10px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:12px 10px;background:var(--bc-tint);}'
+    + '.bc-sel.locked{background:#FCFAF8;border-color:#EFE3D8;}'
     + '.bc-sel-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}.bc-sel-hd b{font-size:17px;}'
-    + '.bc-sel-nav{width:30px;height:30px;border-radius:50%;border:1px solid var(--bc-bd);background:#fff;color:var(--bc-main);font-size:18px;font-weight:800;cursor:pointer;line-height:1;}'
-    + '.bc-sel-nav:disabled{opacity:.35;cursor:default;}'
-    + '.bc-sel-today{margin-left:auto;border:0;background:none;color:var(--bc-main);font-weight:700;font-size:13px;cursor:pointer;text-decoration:underline;}'
-    + '.bc-chip{font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;}.bc-chip.done{background:var(--bc-main);color:#fff;}.bc-chip.now{background:#fff;color:var(--bc-main);box-shadow:inset 0 0 0 1.5px var(--bc-main);}.bc-chip.locked{background:#F1EBE6;color:#8A7766;}'
-    + '.bc-sel-re{font-size:12px;color:#8A5A3A;}.bc-sel-tt{font-size:14.5px;line-height:1.5;color:var(--text-main);}.bc-sel-q{font-size:13.5px;color:var(--text-muted);margin:4px 0 10px;}'
-    + '.bc-sel-go{width:100%;background:linear-gradient(135deg,var(--bc-main),var(--bc-main2))!important;border:0!important;color:#fff!important;}.bc-sel-lock{font-size:13px;color:#8A7766;}'
+    + '.bc-sel-meta{margin-left:auto;font-size:12.5px;color:var(--text-muted);}'
+    + '.bc-sel-nav{width:34px;height:34px;border-radius:50%;border:1px solid var(--bc-bd);background:#fff;color:var(--bc-main);font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0;}'
+    + '.bc-sel-nav:disabled{opacity:.3;cursor:default;}'
+    + '.bc-chip{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;}.bc-chip.done{background:var(--bc-main);color:#fff;}.bc-chip.now{background:#fff;color:var(--bc-main);box-shadow:inset 0 0 0 1.5px var(--bc-main);}.bc-chip.locked{background:#EFE7E0;color:#8A7766;}'
+    + '.bc-sel-tt{margin:0 0 10px;padding-left:18px;font-size:14.5px;line-height:1.55;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
+    + '.bc-sel-go{width:100%;background:linear-gradient(135deg,var(--bc-main),var(--bc-main2))!important;border:0!important;color:#fff!important;}'
+    + '.bc-sel-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;}'
+    + '.bc-sel-lock{font-size:13px;color:#8A7766;}'
+    + '.bc-sel-today{border:0;background:none;color:var(--bc-main);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;}'
     + '.bc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;}'
     + '.bc-tile{background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:inherit;}'
     + '.bc-tile:first-child{flex-direction:row;align-items:center;gap:10px;}.bc-tile:first-child b{display:block;font-size:17px;}'
@@ -418,15 +421,16 @@
     var step = doneN >= days ? 1 : 0;
     var steps = [
       [L('90일 부트캠프', '90-Day Crash Course'), doneN + ' / ' + days + L('일', ' days'), ''],
-      [L('연습문제 이어서 풀기', 'Keep going in Practice'), L('남은 약 ' + n(rest) + '문제', 'about ' + n(rest) + ' more'), "showScreen('quiz-setup')"],
+      [L('연습문제 이어서 풀기', 'Keep going in Practice'), rest ? L('남은 약 ' + n(rest) + '문제', 'about ' + n(rest) + ' more') : L('주제별로 다시 풀기', 'Practice by topic'), "showScreen('quiz-setup')"],
       [L('틀린 문제 다시 풀기', 'Redo missed questions'), L('오답 복습', 'Review'), "showScreen('quiz-setup')"],
       [L('모의고사', 'Mock exam'), L('실전 점검', 'Exam check'), "showScreen('mock')"]
     ];
-    var nx = '<div class="bc-card bc-next"><h3>🔁 ' + esc(L('90일 완주 후 다음 단계 — 합격은 반복에서 나옵니다', 'After day 90 — passing comes from repetition')) + '</h3><div class="bc-stp">'
+    // boss 2026-12-04: this card only matters after day 90 — hidden until the course is finished
+    var nx = doneN < days ? '' : '<div class="bc-card bc-next"><h3>🔁 ' + esc(L('90일 완주 후 다음 단계 — 합격은 반복에서 나옵니다', 'After day 90 — passing comes from repetition')) + '</h3><div class="bc-stp">'
       + steps.map(function(x, i){ var tag = x[2] ? 'button' : 'div';
           return '<' + tag + ' class="bc-step2' + (i === step ? ' on' : '') + (i < step ? ' ok' : '') + '"' + (x[2] ? ' onclick="' + x[2] + '"' : '') + '><i>' + (i < step ? '✓' : (i + 1)) + '</i><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></' + tag + '>'; }).join('')
       + '</div>'
-      + (c.bank_q ? '<div class="bc-note">' + esc(L('부트캠프는 전체 ' + n(c.bank_q) + '문제 가운데 약 ' + n(c.course_q) + '문제로 시험 범위를 한 바퀴 돕니다. 나머지 ' + n(rest) + '문제는 연습문제에서 계속 풀며 다져 주세요.',
+      + (c.bank_q && rest ? '<div class="bc-note">' + esc(L('부트캠프는 전체 ' + n(c.bank_q) + '문제 가운데 약 ' + n(c.course_q) + '문제로 시험 범위를 한 바퀴 돕니다. 나머지 ' + n(rest) + '문제는 연습문제에서 계속 풀며 다져 주세요.',
           'The course takes about ' + n(c.course_q) + ' of our ' + n(c.bank_q) + ' questions for one full lap. Keep practicing the other ' + n(rest) + ' in Practice.')) + '</div>' : '') + '</div>';
     return tabs + heroHtml('map')
       + '<div class="bc-card"><h3>' + esc(L('90일 학습 진도', '90-day plan')) + '</h3>' + trailSvg(cur, days, done, nd)
@@ -481,25 +485,27 @@
     return out + '</svg></div>';
   }
   function selCardHtml(cur, d){
+    // boss 2026-12-04 «깔끔하게 정리»: arrows at the card edges, Day + one status, topics one per line, one small meta line, one action
     var c = courseOf(cur); if (!c) return '';
-    var done = doneSet(cur), nd = nextDay(cur), row = null;
+    var done = doneSet(cur), nd = nextDay(cur), row = null, last = c.days || 90;
     (c.day_sheets || []).some(function(r){ if (r[0] === d){ row = r; return true; } return false; });
     if (!row) return '';
     var st = done[d] ? 'done' : (d === nd ? 'now' : 'locked');
     var chip = { done: L('완료', 'Done'), now: L('오늘', 'Today'), locked: L('잠김', 'Locked') }[st];
     var titles = (row[1] || []).map(titleOf).filter(Boolean);
-    var re = row[2] ? '<span class="bc-sel-re">' + esc(IS_RE ? L('다시 읽기', 're-read') : L('이어서 풀기', 'continued')) + '</span>' : '';
-    var act = st === 'locked'
-      ? '<div class="bc-sel-lock">' + esc(L('이전 날의 학습을 먼저 완료해 주세요.', 'Finish the previous day first.')) + '</div>'
-      : '<button class="btn-primary bc-sel-go" onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')">' + esc(st === 'done' ? L('다시 보기', 'Open again') : L('오늘 학습 시작하기', 'Start today')) + ' →</button>';
-    return '<div class="bc-sel ' + st + '"><div class="bc-sel-hd">'
+    var meta = row[3] + L('문제', ' questions') + (row[2] ? ' · ' + (IS_RE ? L('다시 읽기', 're-read') : L('이어서 풀기', 'continued')) : '');
+    var foot = st === 'locked'
+      ? '<div class="bc-sel-ft"><span class="bc-sel-lock">🔒 ' + esc(L('이전 날의 학습을 먼저 완료해 주세요.', 'Finish the previous day first.')) + '</span>'
+        + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + ' →</button>' : '') + '</div>'
+      : '<button class="btn-primary bc-sel-go" onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')">' + esc(st === 'done' ? L('다시 보기', 'Open again') : L('오늘 학습 시작하기', 'Start today')) + ' →</button>'
+        + (st === 'done' && nd <= last ? '<div class="bc-sel-ft"><span></span><button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + ' →</button></div>' : '');
+    return '<div class="bc-sel ' + st + '">'
       + '<button class="bc-sel-nav" aria-label="prev"' + (d <= 1 ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d - 1) + ')">‹</button>'
-      + '<b>Day ' + d + '</b><span class="bc-chip ' + st + '">' + esc(chip) + '</span>' + re
-      + '<button class="bc-sel-nav" aria-label="next"' + (d >= (c.days || 90) ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d + 1) + ')">›</button>'
-      + (d !== nd && nd <= (c.days || 90) ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로', 'Today')) + '</button>' : '')
-      + '</div><div class="bc-sel-tt">📖 ' + esc(titles.join(' · ')) + '</div>'
-      + '<div class="bc-sel-q">✍️ ' + row[3] + L('문제', ' questions') + '</div>' + act + '</div>';
+      + '<div class="bc-sel-main"><div class="bc-sel-hd"><b>Day ' + d + '</b><span class="bc-chip ' + st + '">' + esc(chip) + '</span><span class="bc-sel-meta">' + esc(meta) + '</span></div>'
+      + '<ul class="bc-sel-tt">' + titles.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' + foot + '</div>'
+      + '<button class="bc-sel-nav" aria-label="next"' + (d >= last ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d + 1) + ')">›</button></div>';
   }
+
 
   // ── one day: ① read the theory → ② questions → ③ results ──
   async function sheetBody(code, lang){
