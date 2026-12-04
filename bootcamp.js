@@ -244,6 +244,14 @@
       b.innerHTML = ICON_LINE + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
       an.parentNode.insertBefore(b, an.nextSibling);
     }
+    // boss 2026-12-03 «모바일에서 부트 캠프 메뉴가 없어 집니다»: the phone menu (drawer) gets the same item, right after War Room
+    var mw = document.getElementById('mob-warroom');
+    if (mw && mw.parentNode && !document.getElementById('mob-bootcamp')){
+      var mb = document.createElement('button'); mb.className = 'mobile-nav-item'; mb.id = 'mob-bootcamp'; mb.type = 'button';
+      mb.onclick = function(){ showScreen('bootcamp'); try { closeDrawer(); } catch(e){} };
+      mb.innerHTML = ICON_LINE.replace('class="nav-ico"', 'class="mob-ico"') + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
+      mw.parentNode.insertBefore(mb, mw.nextSibling);
+    }
     // boss 2026-12-03: the menu label follows the language switch (KO «부트캠프» / EN «Crash Course»); the dashboard box too
     if (typeof window.applyLang === 'function' && !window.applyLang._bc){
       var _al = window.applyLang;
@@ -251,6 +259,7 @@
         var r = _al.apply(this, arguments);
         try {
           var sp = document.querySelector('#nav-bootcamp span'); if (sp) sp.textContent = L('부트캠프', 'Crash Course');
+          var sm = document.querySelector('#mob-bootcamp span'); if (sm) sm.textContent = L('부트캠프', 'Crash Course');
           if (typeof window.updateResumeBadge === 'function' && document.getElementById('resume-badge')) window.updateResumeBadge();   // boss: the floating button follows the language too
           refreshDash();
           var bs = document.getElementById('screen-bootcamp'); if (bs && bs.classList.contains('active')) showScreen('bootcamp');
@@ -637,6 +646,7 @@
     finally { if (nbb && nbbParent) nbbParent.insertBefore(nbb, nbbNext && nbbNext.parentNode === nbbParent ? nbbNext : null); }
     var nb = document.getElementById('nav-bootcamp');
     if (nb) nb.classList.toggle('active', name === 'bootcamp');
+    var mbb = document.getElementById('mob-bootcamp'); if (mbb) mbb.classList.toggle('active', name === 'bootcamp');
     if (name === 'bootcamp') render();
     if (name === 'dashboard') refreshDash();
     return r;
