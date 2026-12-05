@@ -633,7 +633,7 @@
     ov.querySelectorAll('.bc-ovlang button').forEach(function(x){
       x.onclick = function(e){ e.stopPropagation(); var l = x.getAttribute('data-l'); if (l === ovLang) return; ovLang = l; load(); };
     });
-    ov._pl = en() ? 'en' : 'ko'; ov._relang = function(){ close(); openTopic(code, course); };   // boss 2026-12-04: hotkey L / page KO·EN rebuilds the open notes
+    ov._pl = en() ? 'en' : 'ko'; ov._relang = function(){ close(); var re = function(){ openTopic(code, course); }; loadTitles().then(re, re); };   // boss 2026-12-04: hotkey L / page KO·EN rebuilds the open notes
     load();
   }
   // boss 2026-12-04: in a bootcamp question session the explanation badge opens «오늘의 스터디 노트» —
@@ -690,7 +690,7 @@
     ov.querySelectorAll('.bc-ovlang button').forEach(function(x){
       x.onclick = function(e){ e.stopPropagation(); var l = x.getAttribute('data-l'); if (l === ovLang) return; ovLang = l; load(); };
     });
-    ov._pl = en() ? 'en' : 'ko'; ov._relang = function(){ close(); openDayNotes(course, day, cur); };   // boss 2026-12-04: hotkey L / page KO·EN rebuilds the open notes (same tab)
+    ov._pl = en() ? 'en' : 'ko'; ov._relang = function(){ close(); var re = function(){ openDayNotes(course, day, cur); }; loadTitles().then(re, re); };   // boss 2026-12-04: hotkey L / page KO·EN rebuilds the open notes (same tab)
     ov.querySelectorAll('.bc-nt-tabs button').forEach(function(x){
       x.onclick = function(e){ e.stopPropagation(); var c = x.getAttribute('data-c'); if (c === cur) return; cur = c; load(); };
     });
