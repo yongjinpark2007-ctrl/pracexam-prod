@@ -106,7 +106,7 @@ details.bc-plan{scroll-margin-top:84px}
 .bc-pace{margin:22px 0 0;background:#FFF6EC;border:1px solid #F2C39C;border-left:4px solid #EE8A2C;border-radius:14px;padding:16px 20px;word-break:keep-all}
 .bc-pace-h{font-weight:800;font-size:17px;color:#C2561A;margin:0 0 6px}
 .bc-pace p{margin:0;line-height:1.7}
-.bc-pace .bc-pace-s{margin-top:8px;font-size:14px;color:var(--text-muted)}
+.bc-pace .bc-pace-s{margin-top:12px;background:#fff;border:1px solid #F2C39C;border-radius:10px;padding:9px 14px;font-size:15px;font-weight:600;color:#9A4515;line-height:1.6}
 .bc-cta a{display:inline-block;font-weight:700;font-size:16px;padding:14px 24px;border-radius:12px;text-decoration:none;margin:0 10px 10px 0}
 .bc-cta .p{background:linear-gradient(135deg,#C2561A,#EE8A2C);color:#fff}.bc-cta .s{border:1.5px solid #C2561A;color:#C2561A;background:#fff}
 .bc-why{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -114,10 +114,10 @@ details.bc-plan{scroll-margin-top:84px}
 .bc-card .i{font-size:28px}.bc-card b{display:block;font-size:17px;margin:8px 0 6px;word-break:keep-all}.bc-card p{margin:0;color:var(--text-muted);line-height:1.65;font-size:15px;word-break:keep-all}
 .bc-day{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .bc-loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;align-items:stretch}
-.bc-lp{background:var(--card-bg);border:1px solid var(--border-clr);border-radius:16px;padding:18px;position:relative}
+.bc-lp{background:var(--card-bg);border:1px solid var(--border-clr);border-radius:16px;padding:18px;position:relative;display:flex;flex-direction:column;align-items:flex-start}
 .bc-lp .no{display:inline-block;background:var(--navy);color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px}
 .bc-lp b{display:block;font-size:16px;margin:10px 0 6px;word-break:keep-all}.bc-lp p{margin:0;color:var(--text-muted);font-size:14px;line-height:1.6;word-break:keep-all}
-.bc-lp .big{font:800 22px var(--font-sans);color:#C2561A;margin-top:10px}
+.bc-lp .big{margin-top:auto;padding-top:14px}.bc-lp .big span{display:inline-block;font-size:13px;font-weight:700;color:#9A4515;background:#FFF6EC;border:1px solid #F2C39C;border-radius:999px;padding:4px 12px;line-height:1.4}
 .bc-lp:not(:last-child)::after{content:"→";position:absolute;right:-29px;top:50%;width:30px;height:30px;line-height:30px;margin-top:-15px;text-align:center;font-size:20px;font-weight:800;color:#C2561A}
 .bc-again{margin-top:16px;background:#FFF6EC;border:1.5px dashed #EE8A2C;border-radius:14px;padding:14px 18px;font-size:15px;line-height:1.6;word-break:keep-all}
 .bc-plan{border:1px solid var(--border-clr);border-radius:14px;margin-bottom:10px;background:var(--card-bg);overflow:hidden}
@@ -177,12 +177,12 @@ details.bc-plan{scroll-margin-top:84px}
 <section class="st-sec"><div class="wrap">
   <h2>How a day goes</h2>
   <div class="bc-day"><div class="bc-card"><div class="i">📖</div><b>Study notes · about 30 min</b><p>Read today&#x27;s study notes. Mark them read when you&#x27;re done.</p></div><div class="bc-card"><div class="i">✍️</div><b>Questions · about 60 min</b><p>About 20 questions on the same topics, with full explanations.</p></div><div class="bc-card"><div class="i">📈</div><b>Results · next day</b><p>See your score, then tomorrow opens. Your streak and Day 1–90 progress grow as you go.</p></div></div>
-  <div class="bc-pace"><div class="bc-pace-h">⏩ Go at your own pace, and finish sooner if you can</div><p>90 minutes a day is a comfortable pace, planned with plenty of study time. If you already know the basics, you will move much faster. The next day opens as soon as you finish today&#x27;s questions, so you can do two or three days in one sitting and reach the summit well before day 90.</p><p class="bc-pace-s">On the free trial you can answer up to 10 questions a day. Upgrade to Pro to move ahead with no daily limit.</p></div>
+  <div class="bc-pace"><div class="bc-pace-h">⏩ Go at your own pace, and finish sooner if you can</div><p>90 minutes a day is a comfortable pace, planned with plenty of study time. If you already know the basics, you will move much faster. The next day opens as soon as you finish today&#x27;s questions, so you can do two or three days in one sitting and reach the summit well before day 90.</p><p class="bc-pace-s">🎁 On the free trial you can answer up to 10 questions a day. Upgrade to Pro to move ahead with no daily limit.</p></div>
 </div></section>
 
 <section class="st-sec st-white"><div class="wrap">
   <h2>Day 90 completes one full lap. Then you repeat.</h2><p style="color:var(--text-muted);margin:-8px 0 20px">After 90 days you have studied every topic once and checked it with questions. Passing comes from repetition.</p>
-  <div class="bc-loop"><div class="bc-lp"><span class="no">Step 1</span><b>90-Day Crash Course</b><p>Study every topic and check it with matching questions.</p><div class="big">About 1,800 questions</div></div><div class="bc-lp"><span class="no">Step 2</span><b>Keep going in Practice</b><p>Thousands of questions are still waiting. Practice them by topic and reread the notes as you go.</p><div class="big">3,000+ more</div></div><div class="bc-lp"><span class="no">Step 3</span><b>Redo missed questions</b><p>Go back to the questions you missed and fill weak topics with the explanations and notes.</p><div class="big">Review</div></div><div class="bc-lp"><span class="no">Step 4</span><b>Mock exam</b><p>Check your readiness in the real exam format.</p><div class="big">Exam check</div></div></div>
+  <div class="bc-loop"><div class="bc-lp"><span class="no">Step 1</span><b>90-Day Crash Course</b><p>Study every topic and check it with matching questions.</p><div class="big"><span>About 1,800 questions</span></div></div><div class="bc-lp"><span class="no">Step 2</span><b>Keep going in Practice</b><p>Thousands of questions are still waiting. Practice them by topic and reread the notes as you go.</p><div class="big"><span>3,000+ more</span></div></div><div class="bc-lp"><span class="no">Step 3</span><b>Redo missed questions</b><p>Go back to the questions you missed and fill weak topics with the explanations and notes.</p><div class="big"><span>Review</span></div></div><div class="bc-lp"><span class="no">Step 4</span><b>Mock exam</b><p>Check your readiness in the real exam format.</p><div class="big"><span>Exam check</span></div></div></div>
   
 </div></section>
 
