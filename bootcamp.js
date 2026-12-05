@@ -183,6 +183,7 @@
     + '.bc-nt-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;}.bc-nt-tabs button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--bc-bd);background:#fff;color:var(--text-main);border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left;line-height:1.35;}'
     + '.bc-nt-tabs button .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--bc-tint);color:var(--bc-main);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;}'
     + '.bc-nt-tabs button.on{background:var(--bc-main);border-color:var(--bc-main);color:#fff;}.bc-nt-tabs button.on .n{background:#fff;}'
+    + '.bc-ov .box.bc-ntbox{height:86vh;display:flex;flex-direction:column;}.bc-ntbox > *{flex-shrink:0;}.bc-ntbox #bc-ov-body{flex:1 0 auto;transition:opacity .15s;}.bc-ntbox .bc-nt-wait{opacity:.35;}@media(min-width:700px){.bc-ov .box.bc-ntbox{height:min(86vh,860px);}}'
     + '.bc-nt-one{font-size:15px;font-weight:700;color:var(--bc-main);margin:0 0 12px;}'
     + '#exp-topic-badge.bc-nt-badge{background:#FFF6EC !important;color:#C2561A !important;border:1px solid #F2C39C !important;font-weight:700;}#exp-topic-badge.bc-nt-badge b{color:#C2561A !important;}#exp-topic-badge.bc-nt-badge:hover{background:#FDEBD8 !important;}'
     + '.bc-ov .wr-body{line-height:1.75;}.bc-ov .wr-body h2,.bc-ov .wr-body h3{line-height:1.4;margin:22px 0 10px;}.bc-ov .wr-body > :first-child{margin-top:4px;}'
@@ -634,6 +635,7 @@
   }
   // boss 2026-12-04: in a bootcamp question session the explanation badge opens «오늘의 스터디 노트» —
   // every topic of the day (2~3 on some days), not one War Room topic. Tabs; the question's own topic opens first.
+  var NT_CACHE = {};
   function openDayNotes(course, day, firstCode){
     var row = dayRow(course, day), codes = (row && row[1] || []).slice();
     if (!codes.length){ if (firstCode) openTopic(firstCode, course); return; }
@@ -644,7 +646,7 @@
     ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
     document.addEventListener('keydown', onKey);
     var ovLang = en() ? 'en' : 'ko';
-    ov.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd" style="display:flex;align-items:center;gap:10px;"><b style="flex:1;min-width:0;">📖 ' + esc(L('Day ' + day + ' 스터디 노트', 'Day ' + day + ' study notes')) + '</b>'
+    ov.innerHTML = '<div class="box bc-ntbox" role="dialog" aria-modal="true"><div class="hd" style="display:flex;align-items:center;gap:10px;"><b style="flex:1;min-width:0;">📖 ' + esc(L('Day ' + day + ' 학습 노트', 'Day ' + day + ' study notes')) + '</b>'
       + '<span class="bc-ovlang" style="display:inline-flex;border:1px solid var(--bc-bd);border-radius:8px;overflow:hidden;flex:none;">'
       + '<button type="button" data-l="ko" style="border:0;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">KO</button>'
       + '<button type="button" data-l="en" style="border:0;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">EN</button></span></div>'
@@ -662,16 +664,25 @@
       });
       ov.querySelectorAll('.bc-nt-tabs button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-c') === cur); });
     };
+    var get = function(code, lang){
+      var k = code + '|' + lang;
+      if (!NT_CACHE[k]) NT_CACHE[k] = sheetBody(code, lang).catch(function(e){ delete NT_CACHE[k]; throw e; });
+      return NT_CACHE[k];
+    };
+    var first = true;
     var load = function(){
       paint();
-      var want = cur, b0 = ov.querySelector('#bc-ov-body'); if (b0) b0.textContent = L('불러오는 중…', 'Loading…');
-      sheetBody(want, ovLang).then(function(body){
-        var b = ov.querySelector('#bc-ov-body'); if (!b || want !== cur) return;
+      var want = cur, wl = ovLang, b0 = ov.querySelector('#bc-ov-body');
+      if (b0 && !first) b0.classList.add('bc-nt-wait');
+      get(want, wl).then(function(body){
+        var b = ov.querySelector('#bc-ov-body'); if (!b || want !== cur || wl !== ovLang) return;
+        b.classList.remove('bc-nt-wait'); first = false;
         if (!body){ b.textContent = L('지금은 이 노트를 열 수 없습니다.', 'These notes cannot be opened right now.'); return; }
         b.innerHTML = _wrNbspJoin(body); try { _wrPostProcess(b); } catch(e){}
         labelXrefs(b);
         try { ov.querySelector('.box').scrollTop = 0; } catch(e){}
-      }, function(){ var b = ov.querySelector('#bc-ov-body'); if (b) b.textContent = L('불러오지 못했습니다.', 'Could not load.'); });
+        codes.forEach(function(c){ get(c, wl).catch(function(){}); });   // the other tabs, ready before they are clicked
+      }, function(){ var b = ov.querySelector('#bc-ov-body'); if (b){ b.classList.remove('bc-nt-wait'); b.textContent = L('불러오지 못했습니다.', 'Could not load.'); } });
     };
     ov.querySelectorAll('.bc-ovlang button').forEach(function(x){
       x.onclick = function(e){ e.stopPropagation(); var l = x.getAttribute('data-l'); if (l === ovLang) return; ovLang = l; load(); };
@@ -941,9 +952,9 @@
     if (!bootcampQuizLive()) return;
     var b = document.getElementById('exp-topic-badge'); if (!b || !b.dataset.oc) return;
     var code = b.dataset.oc;
-    b.innerHTML = '📖 <span class="bc-nt-txt"><b>' + esc(L('오늘의 스터디 노트', 'Today\'s study notes')) + '</b></span>';
+    b.innerHTML = '📖 <span class="bc-nt-txt"><b>' + esc(L('오늘의 학습 노트', 'Today\'s study notes')) + '</b></span>';
     b.classList.add('bc-nt-badge');
-    b.title = L('오늘 공부한 스터디 노트 전체를 봅니다', 'Open all of today\'s study notes');
+    b.title = L('오늘 공부한 학습 노트 전체를 봅니다', 'Open all of today\'s study notes');
     b.onclick = function(){
       var sa = S.sessionAnswers && S.sessionAnswers[S.quizIdx]; if (sa) sa.wrSeen = true;
       b.classList.remove('wr-glow');

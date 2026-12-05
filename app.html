@@ -2219,20 +2219,20 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
   <div class="result-hero">
     <div class="result-circle">
       <div class="result-pct" id="r-pct">0%</div>
-      <div style="font-size:12px;color:var(--text-muted);">Score</div>
+      <div style="font-size:12px;color:var(--text-muted);" data-i18n="res_score">Score</div>
     </div>
     <div class="section-title" id="r-title" style="margin-bottom:4px;"></div>
     <div style="font-size:13px;color:var(--text-muted);" id="r-sub"></div>
   </div>
   <div class="result-breakdown">
-    <div class="rb-card"><div class="rb-num" id="r-correct" style="color:var(--text-main);"></div><div class="rb-lab">Correct</div></div>
-    <div class="rb-card"><div class="rb-num" id="r-wrong" style="color:var(--text-main);"></div><div class="rb-lab">Incorrect</div></div>
-    <div class="rb-card"><div class="rb-num" id="r-total" style="color:var(--text-main);"></div><div class="rb-lab">Answered</div></div>
-    <div class="rb-card"><div class="rb-num" id="r-flagged" style="color:var(--text-main);"></div><div class="rb-lab">Flagged</div></div>
+    <div class="rb-card"><div class="rb-num" id="r-correct" style="color:var(--text-main);"></div><div class="rb-lab" data-i18n="res_correct">Correct</div></div>
+    <div class="rb-card"><div class="rb-num" id="r-wrong" style="color:var(--text-main);"></div><div class="rb-lab" data-i18n="res_wrong">Incorrect</div></div>
+    <div class="rb-card"><div class="rb-num" id="r-total" style="color:var(--text-main);"></div><div class="rb-lab" data-i18n="res_answered">Answered</div></div>
+    <div class="rb-card"><div class="rb-num" id="r-flagged" style="color:var(--text-main);"></div><div class="rb-lab" data-i18n="res_flagged">Flagged</div></div>
   </div>
   <div class="result-btns" id="result-btns-area">
-    <button class="btn-navy" style="flex:1;" onclick="showScreen('dashboard')">Dashboard</button>
-    <button class="btn-primary" style="flex:1;" onclick="clearLiveQuiz();_openStudySetup()">New Session →</button>
+    <button class="btn-navy" style="flex:1;" onclick="showScreen('dashboard')" data-i18n="res_dash">Dashboard</button>
+    <button class="btn-primary" style="flex:1;" onclick="clearLiveQuiz();_openStudySetup()" data-i18n="res_new">New Session →</button>
   </div>
 </div>
 
@@ -5554,6 +5554,13 @@ var UI_TEXT = {
   mob_videos:    {ko:'동영상',   en:'Videos'},
   vid_title:     {ko:'EA 문제풀이 & TAX TIP', en:'EA Practice Questions & Tax Tips'},
   vid_back:      {ko:'← 대시보드로 돌아가기', en:'← Back to dashboard'},
+  res_score:     {ko:'점수', en:'Score'},
+  res_correct:   {ko:'정답', en:'Correct'},
+  res_wrong:     {ko:'오답', en:'Incorrect'},
+  res_answered:  {ko:'푼 문제', en:'Answered'},
+  res_flagged:   {ko:'플래그', en:'Flagged'},
+  res_dash:      {ko:'대시보드', en:'Dashboard'},
+  res_new:       {ko:'새로 풀기 →', en:'New Session →'},
   nav_account:   {ko:'내 계정',  en:'My Account'},
   nav_settings:  {ko:'설정',     en:'Settings'},
   nav_admin:     {ko:'관리자',   en:'Admin'},
@@ -9960,11 +9967,11 @@ function showResults(){
     if(returnDest === 'bookmarks'){
       btns.innerHTML =
         '<button class="btn-navy" style="flex:1;" onclick="showScreen(\'bookmarks\');switchReviewTab(\'sessions\')">' + (LANG === 'en' ? 'Back to Review' : 'Review로 돌아가기') + '</button>' +
-        '<button class="btn-primary" style="flex:1;" onclick="clearLiveQuiz();showScreen(\'quiz-setup\')">New Session →</button>';
+        '<button class="btn-primary" style="flex:1;" onclick="clearLiveQuiz();showScreen(\'quiz-setup\')">' + (LANG === 'en' ? 'New Session →' : '새로 풀기 →') + '</button>';
     } else {
       btns.innerHTML =
-        '<button class="btn-navy" style="flex:1;" onclick="showScreen(\'dashboard\')">Dashboard</button>' +
-        '<button class="btn-primary" style="flex:1;" onclick="clearLiveQuiz();showScreen(\'quiz-setup\')">New Session →</button>';
+        '<button class="btn-navy" style="flex:1;" onclick="showScreen(\'dashboard\')">' + (LANG === 'en' ? 'Dashboard' : '대시보드') + '</button>' +
+        '<button class="btn-primary" style="flex:1;" onclick="clearLiveQuiz();showScreen(\'quiz-setup\')">' + (LANG === 'en' ? 'New Session →' : '새로 풀기 →') + '</button>';
     }
   }
   showScreen('results');
@@ -12198,6 +12205,6 @@ document.addEventListener('click', function(ev){
   if (code) { try { openWarRoomTopic(code); } catch(e){} }
 });
 </script>
-<script src="/bootcamp.js?v=20261204notes2" defer></script>
+<script src="/bootcamp.js?v=20261204notes3" defer></script>
 </body>
 </html>
