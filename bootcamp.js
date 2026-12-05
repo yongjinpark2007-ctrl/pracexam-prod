@@ -298,6 +298,7 @@
           var sp = document.querySelector('#nav-bootcamp span'); if (sp) sp.textContent = L('부트캠프', 'Crash Course');
           var sm = document.querySelector('#mob-bootcamp span'); if (sm) sm.textContent = L('부트캠프', 'Crash Course');
           if (typeof window.updateResumeBadge === 'function' && document.getElementById('resume-badge')) window.updateResumeBadge();
+          try { [].forEach.call(document.querySelectorAll('.bc-ov'), function(o){ if (o._setLang) o._setLang(en() ? 'en' : 'ko'); }); } catch(e){}
           try { var eb = document.getElementById('exp-topic-badge'); if (eb && eb.classList.contains('bc-nt-badge')) notesBadge(); } catch(e){}   // boss: «오늘의 학습 노트» follows the language switch   // boss: the floating button follows the language too
           refreshDash();
           var bs = document.getElementById('screen-bootcamp'); if (bs && bs.classList.contains('active')) showScreen('bootcamp');
@@ -632,6 +633,7 @@
     ov.querySelectorAll('.bc-ovlang button').forEach(function(x){
       x.onclick = function(e){ e.stopPropagation(); var l = x.getAttribute('data-l'); if (l === ovLang) return; ovLang = l; load(); };
     });
+    ov._setLang = function(l){ if (l === ovLang) return; ovLang = l; load(); };   // boss 2026-12-04: hotkey L / the page KO·EN switch also flips the open notes
     load();
   }
   // boss 2026-12-04: in a bootcamp question session the explanation badge opens «오늘의 스터디 노트» —
@@ -688,6 +690,7 @@
     ov.querySelectorAll('.bc-ovlang button').forEach(function(x){
       x.onclick = function(e){ e.stopPropagation(); var l = x.getAttribute('data-l'); if (l === ovLang) return; ovLang = l; load(); };
     });
+    ov._setLang = function(l){ if (l === ovLang) return; ovLang = l; load(); };   // boss 2026-12-04: hotkey L / the page KO·EN switch also flips the open notes
     ov.querySelectorAll('.bc-nt-tabs button').forEach(function(x){
       x.onclick = function(e){ e.stopPropagation(); var c = x.getAttribute('data-c'); if (c === cur) return; cur = c; load(); };
     });
