@@ -299,6 +299,7 @@
           var sm = document.querySelector('#mob-bootcamp span'); if (sm) sm.textContent = L('부트캠프', 'Crash Course');
           if (typeof window.updateResumeBadge === 'function' && document.getElementById('resume-badge')) window.updateResumeBadge();
           try { [].forEach.call(document.querySelectorAll('.bc-ov'), function(o){ if (o._relang && o._pl !== (en() ? 'en' : 'ko')) o._relang(); }); } catch(e){}
+          try { sessionLabel(); } catch(e){}
           try { var eb = document.getElementById('exp-topic-badge'); if (eb && eb.classList.contains('bc-nt-badge')) notesBadge(); } catch(e){}   // boss: «오늘의 학습 노트» follows the language switch   // boss: the floating button follows the language too
           refreshDash();
           var bs = document.getElementById('screen-bootcamp'); if (bs && bs.classList.contains('active')) showScreen('bootcamp');
@@ -968,6 +969,23 @@
       var go = function(){ openDayNotes(live.course, live.day, code); };
       if (!OV) loadOV(true).then(function(){ return loadTitles(); }).then(go, go); else loadTitles().then(go, go);
     };
+  }
+  // boss 2026-12-04: a bootcamp question session is titled «부트캠프 · Day N» / «Crash Course · Day N», not «NORMAL SESSION · 2026 EA EXAM»
+  function sessionLabel(){
+    if (!bootcampQuizLive()) return;
+    var el = document.getElementById('q-session-label'); if (!el) return;
+    var live = null; try { live = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); } catch(e){}
+    el.textContent = L('부트캠프', 'Crash Course') + (live && live.day ? ' · Day ' + live.day : '');
+  }
+  if (typeof window.loadQuestion === 'function' && !window.loadQuestion._bc){
+    var _lq = window.loadQuestion;
+    window.loadQuestion = function(){
+      var r = _lq.apply(this, arguments);
+      try { sessionLabel(); } catch(e){}
+      try { if (r && r.then) r.then(function(){ try { sessionLabel(); } catch(e){} }); } catch(e){}
+      return r;
+    };
+    window.loadQuestion._bc = true;
   }
   if (typeof window.showExplanation === 'function' && !window.showExplanation._bc){
     var _se = window.showExplanation;
