@@ -5926,6 +5926,13 @@ function applyLang(){
         document.getElementById('exp-body').textContent = (expT && expT.trim().length > 2) ? expT : '—';
         document.getElementById('tip-body').textContent = (tipT && tipT.trim().length > 1) ? tipT : '—';
       }
+      // boss 2026-12-04: the 정답/오답 banner follows the language switch too
+      var bn = document.getElementById('result-banner');
+      if(bn && bn.textContent){
+        var tmo = /시간 종료|Time's up/.test(bn.textContent), okB = bn.classList.contains('ok');
+        bn.innerHTML = tmo ? _resultIcon('time') + ((LANG === 'en') ? 'Time\'s up' : '시간 종료')
+                           : _resultIcon(okB ? 'ok' : 'fail') + ((LANG === 'en') ? (okB ? 'Correct!' : 'Incorrect') : (okB ? '정답입니다!' : '오답입니다'));
+      }
     }
   }catch(e){}
   // 동적으로 그려지는 화면 갱신 (현재 보이는 화면이 즉시 반영되도록 전체 재렌더)
@@ -12205,6 +12212,6 @@ document.addEventListener('click', function(ev){
   if (code) { try { openWarRoomTopic(code); } catch(e){} }
 });
 </script>
-<script src="/bootcamp.js?v=20261204notes3" defer></script>
+<script src="/bootcamp.js?v=20261204notes4" defer></script>
 </body>
 </html>

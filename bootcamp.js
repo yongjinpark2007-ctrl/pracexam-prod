@@ -297,7 +297,8 @@
         try {
           var sp = document.querySelector('#nav-bootcamp span'); if (sp) sp.textContent = L('부트캠프', 'Crash Course');
           var sm = document.querySelector('#mob-bootcamp span'); if (sm) sm.textContent = L('부트캠프', 'Crash Course');
-          if (typeof window.updateResumeBadge === 'function' && document.getElementById('resume-badge')) window.updateResumeBadge();   // boss: the floating button follows the language too
+          if (typeof window.updateResumeBadge === 'function' && document.getElementById('resume-badge')) window.updateResumeBadge();
+          try { var eb = document.getElementById('exp-topic-badge'); if (eb && eb.classList.contains('bc-nt-badge')) notesBadge(); } catch(e){}   // boss: «오늘의 학습 노트» follows the language switch   // boss: the floating button follows the language too
           refreshDash();
           var bs = document.getElementById('screen-bootcamp'); if (bs && bs.classList.contains('active')) showScreen('bootcamp');
         } catch(e){}
