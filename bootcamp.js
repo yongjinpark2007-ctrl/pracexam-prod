@@ -829,14 +829,14 @@
     if (p.ids.length < total){
       savePart(live.course, live.day, p);
       if (trialUser() && trialLeft() <= 0){
-        setBtns('<button class="btn-primary" style="flex:1;" onclick="showPricingModal()">' + esc(L('Pro로 오늘 바로 이어서 학습하기', 'Go Pro and continue today')) + '</button>'
-          + '<button class="bc-o" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('내일 이어서 하기', 'Continue tomorrow')) + '</button>');
+        setBtns('<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('내일 이어서 하기', 'Continue tomorrow')) + '</button>'
+          + '<button class="btn-primary" style="flex:1;" onclick="showPricingModal()">' + esc(L('Pro로 오늘 바로 이어서 학습하기', 'Go Pro and continue today')) + '</button>');
         if (btns) btns.insertAdjacentHTML('beforebegin', '<div class="bc-warn" style="margin:10px 0;">🎁 ' + esc(L('오늘 체험 문제 10개를 다 풀었습니다. Day ' + live.day + '의 나머지 ' + (total - p.ids.length) + '문제는 내일 이 자리에서 이어서 풀 수 있습니다.',
           'You used today\'s 10 trial questions. The other ' + (total - p.ids.length) + ' questions of Day ' + live.day + ' continue here tomorrow.')) + '</div>');
         return r;
       }
-      setBtns('<button class="bc-b" style="flex:1;" onclick="PXBootcamp.resume(\'' + esc(live.course) + '\',' + live.day + ')">' + esc(L('이어서 하기 · ' + p.ids.length + '/' + total + '문제', 'Continue · ' + p.ids.length + '/' + total)) + '</button>'
-        + '<button class="bc-o" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>');
+      setBtns('<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>'
+        + '<button class="btn-primary" style="flex:1;" onclick="PXBootcamp.resume(\'' + esc(live.course) + '\',' + live.day + ')">' + esc(L('이어서 하기 · ' + p.ids.length + '/' + total + '문제', 'Continue · ' + p.ids.length + '/' + total)) + ' →</button>');
       return r;
     }
     rpc('bootcamp_mark', { p_course: live.course, p_day: live.day, p_what: 'done', p_answered: p.ids.length, p_correct: p.correct }).then(function(ov){
@@ -844,9 +844,9 @@
       var c = courseOf(live.course), last = c && live.day >= c.days;
       var tomorrow = dayTopics(live.course, live.day + 1);
       setBtns(last
-          ? '<button class="bc-b" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('시험 범위 한 바퀴 완성! 다음 단계 보기', 'One full lap done! See next steps')) + '</button>'
-          : '<button class="bc-b" style="flex:1;" onclick="PXBootcamp.open(\'' + esc(live.course) + '\',' + (live.day + 1) + ')">' + esc(L('Day ' + (live.day + 1) + ' 시작 →', 'Start Day ' + (live.day + 1) + ' →')) + '</button>'
-            + '<button class="bc-o" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>');
+          ? '<button class="btn-primary" style="flex:1;" onclick="PXBootcamp.back()">' + esc(L('시험 범위 한 바퀴 완성! 다음 단계 보기', 'One full lap done! See next steps')) + '</button>'
+          : '<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>'
+            + '<button class="btn-primary" style="flex:1;" onclick="PXBootcamp.open(\'' + esc(live.course) + '\',' + (live.day + 1) + ')">' + esc(L('Day ' + (live.day + 1) + ' 시작 →', 'Start Day ' + (live.day + 1) + ' →')) + '</button>');
       if (tomorrow && !last && btns) btns.insertAdjacentHTML('beforebegin', '<div class="bc-note" style="text-align:center;margin:8px 0;">' + esc(L('Day ' + live.day + ' 완료 · 내일 미리보기 Day ' + (live.day + 1) + ': ' + tomorrow, 'Day ' + live.day + ' complete · Tomorrow, Day ' + (live.day + 1) + ': ' + tomorrow)) + '</div>');
       toast(L('Day ' + live.day + ' 완료', 'Day ' + live.day + ' complete'));
     }, function(){
