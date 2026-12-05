@@ -448,7 +448,7 @@
       + '</div>'   // boss 2026-12-04: RE note in the map card removed
       + tiles4 + nx
       // boss 2026-12-04: the pace message from the intro pages, at the bottom of the course screen (same approved copy)
-      + '<div class="bc-pace"><div class="bc-pace-h">⏩ ' + esc(L('원하는 페이스대로 진행하시고, 가능하시다면 더 일찍 끝마치셔도 좋습니다.', 'Go at your own pace, and finish sooner if you can')) + '</div>'
+      + '<div class="bc-pace"><div class="bc-pace-h">' + esc(L('원하는 페이스대로 진행하시고, 가능하시다면 더 일찍 끝마치셔도 좋습니다.', 'Go at your own pace, and finish sooner if you can')) + '</div>'
       + '<p>' + esc(L('하루 90분은 충분한 이론 학습 시간을 고려하여 계획된 여유로운 페이스입니다. 초보자가 아니시라면 훨씬 더 빠르게 진행하실 수 있습니다. 오늘의 문제를 완료하는 즉시 다음 날의 학습이 열리므로, 한 번에 2일이나 3일 분량을 진행하여 Day 90보다 훨씬 전에 정상에 도달하실 수 있습니다.',
         '90 minutes a day is a comfortable pace, planned with plenty of study time. If you already know the basics, you will move much faster. The next day opens as soon as you finish today\'s questions, so you can do two or three days in one sitting and reach the summit well before day 90.')) + '</p></div>';
   }
