@@ -180,6 +180,11 @@
     + '.bc-ov .box{background:var(--card-bg,#fff);width:min(760px,100%);max-height:86vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 0;}'
     + '@media(min-width:700px){.bc-ov .box{border-radius:18px;}}'
     + '.bc-ov .hd{padding:4px 0 12px;margin-bottom:12px;border-bottom:1px solid var(--bc-bd);}.bc-ov .hd b{font-size:21px;font-weight:800;line-height:1.4;color:var(--text-main);}'
+    + '.bc-nt-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;}.bc-nt-tabs button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--bc-bd);background:#fff;color:var(--text-main);border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left;line-height:1.35;}'
+    + '.bc-nt-tabs button .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--bc-tint);color:var(--bc-main);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;}'
+    + '.bc-nt-tabs button.on{background:var(--bc-main);border-color:var(--bc-main);color:#fff;}.bc-nt-tabs button.on .n{background:#fff;}'
+    + '.bc-nt-one{font-size:15px;font-weight:700;color:var(--bc-main);margin:0 0 12px;}'
+    + '#exp-topic-badge.bc-nt-badge{background:var(--bc-tint,#FFF6EC);color:#C2561A;border:1px solid #F2C39C;}'
     + '.bc-ov .wr-body{line-height:1.75;}.bc-ov .wr-body h2,.bc-ov .wr-body h3{line-height:1.4;margin:22px 0 10px;}.bc-ov .wr-body > :first-child{margin-top:4px;}'
     + '@media(max-width:640px){.bc-ov .hd b{font-size:18.5px;}}.bc-ov .tag{display:inline-block;background:var(--bc-tint);color:var(--text-mid);font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 8px;margin:6px 0 8px;}'
     + '.bc-ov .ft{position:sticky;bottom:0;background:var(--card-bg,#fff);padding:12px 0 14px;border-top:1px solid var(--border,#eef2f3);margin-top:10px;}'
@@ -627,6 +632,55 @@
     });
     load();
   }
+  // boss 2026-12-04: in a bootcamp question session the explanation badge opens «오늘의 스터디 노트» —
+  // every topic of the day (2~3 on some days), not one War Room topic. Tabs; the question's own topic opens first.
+  function openDayNotes(course, day, firstCode){
+    var row = dayRow(course, day), codes = (row && row[1] || []).slice();
+    if (!codes.length){ if (firstCode) openTopic(firstCode, course); return; }
+    var cur = codes.indexOf(firstCode) >= 0 ? firstCode : codes[0];
+    var ov = document.createElement('div'); ov.className = 'bc-ov';
+    var onKey = function(e){ if (e.key === 'Escape') close(); };
+    var close = function(){ try { ov.remove(); } catch(e){} document.removeEventListener('keydown', onKey); };
+    ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
+    document.addEventListener('keydown', onKey);
+    var ovLang = en() ? 'en' : 'ko';
+    ov.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd" style="display:flex;align-items:center;gap:10px;"><b style="flex:1;min-width:0;">📖 ' + esc(L('Day ' + day + ' 스터디 노트', 'Day ' + day + ' study notes')) + '</b>'
+      + '<span class="bc-ovlang" style="display:inline-flex;border:1px solid var(--bc-bd);border-radius:8px;overflow:hidden;flex:none;">'
+      + '<button type="button" data-l="ko" style="border:0;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">KO</button>'
+      + '<button type="button" data-l="en" style="border:0;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">EN</button></span></div>'
+      + (codes.length > 1 ? '<div class="bc-nt-tabs">' + codes.map(function(c, i){ return '<button type="button" data-c="' + esc(c) + '"><span class="n">' + (i + 1) + '</span>' + esc(titleOf(c) || c) + '</button>'; }).join('') + '</div>'
+                          : '<div class="bc-nt-one">' + esc(titleOf(codes[0]) || '') + '</div>')
+      + '<div class="wr-body" id="bc-ov-body">' + esc(L('불러오는 중…', 'Loading…')) + '</div>'
+      + '<div class="ft"><button class="bc-b" id="bc-ov-close">' + esc(L('닫고 문제로 돌아가기', 'Close and back to the question')) + '</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#bc-ov-close').onclick = close;
+    var paint = function(){
+      ov.querySelectorAll('.bc-ovlang button').forEach(function(x){
+        var on = x.getAttribute('data-l') === ovLang;
+        x.style.background = on ? 'var(--bc-main)' : 'transparent'; x.style.color = on ? '#fff' : 'var(--bc-main)';
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      ov.querySelectorAll('.bc-nt-tabs button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-c') === cur); });
+    };
+    var load = function(){
+      paint();
+      var want = cur, b0 = ov.querySelector('#bc-ov-body'); if (b0) b0.textContent = L('불러오는 중…', 'Loading…');
+      sheetBody(want, ovLang).then(function(body){
+        var b = ov.querySelector('#bc-ov-body'); if (!b || want !== cur) return;
+        if (!body){ b.textContent = L('지금은 이 노트를 열 수 없습니다.', 'These notes cannot be opened right now.'); return; }
+        b.innerHTML = _wrNbspJoin(body); try { _wrPostProcess(b); } catch(e){}
+        labelXrefs(b);
+        try { ov.querySelector('.box').scrollTop = 0; } catch(e){}
+      }, function(){ var b = ov.querySelector('#bc-ov-body'); if (b) b.textContent = L('불러오지 못했습니다.', 'Could not load.'); });
+    };
+    ov.querySelectorAll('.bc-ovlang button').forEach(function(x){
+      x.onclick = function(e){ e.stopPropagation(); var l = x.getAttribute('data-l'); if (l === ovLang) return; ovLang = l; load(); };
+    });
+    ov.querySelectorAll('.bc-nt-tabs button').forEach(function(x){
+      x.onclick = function(e){ e.stopPropagation(); var c = x.getAttribute('data-c'); if (c === cur) return; cur = c; load(); };
+    });
+    load();
+  }
   function stepsHtml(day, qn, doneQ, rr){
     var s = function(i, cls, title, sub){
       return '<div class="bc-s ' + cls + '"><div class="k">' + (cls === 'done' ? '✓' : i) + '</div><div><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div></div>'; };
@@ -882,6 +936,34 @@
       return r;
     };
     window.updateResumeBadge._bc = true;
+  }
+  function notesBadge(){
+    if (!bootcampQuizLive()) return;
+    var b = document.getElementById('exp-topic-badge'); if (!b || !b.dataset.oc) return;
+    var code = b.dataset.oc;
+    b.innerHTML = '📖 <span class="bc-nt-txt"><b>' + esc(L('오늘의 스터디 노트', 'Today\'s study notes')) + '</b></span>';
+    b.classList.add('bc-nt-badge');
+    b.title = L('오늘 공부한 스터디 노트 전체를 봅니다', 'Open all of today\'s study notes');
+    b.onclick = function(){
+      var sa = S.sessionAnswers && S.sessionAnswers[S.quizIdx]; if (sa) sa.wrSeen = true;
+      b.classList.remove('wr-glow');
+      var live = null; try { live = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); } catch(e){}
+      if (!live) return;
+      CURDAY = live.day;
+      var go = function(){ openDayNotes(live.course, live.day, code); };
+      if (!OV) loadOV(true).then(function(){ return loadTitles(); }).then(go, go); else loadTitles().then(go, go);
+    };
+  }
+  if (typeof window.showExplanation === 'function' && !window.showExplanation._bc){
+    var _se = window.showExplanation;
+    window.showExplanation = function(){
+      var b = document.getElementById('exp-topic-badge'); if (b) b.classList.remove('bc-nt-badge');
+      var r = _se.apply(this, arguments);
+      try { notesBadge(); } catch(e){}
+      try { if (r && r.then) r.then(function(){ try { notesBadge(); } catch(e){} }); } catch(e){}
+      return r;
+    };
+    window.showExplanation._bc = true;
   }
   var _openWr = window.openWarRoomTopic;
   if (typeof _openWr === 'function'){
