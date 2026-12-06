@@ -118,8 +118,11 @@
     // trail map + selected-day card + stat tiles + stepper (boss 2026-12-04 «B. 등산로 지도»)
     + '.bc-trail{margin:2px auto 20px;max-width:620px;}.bc-trail svg{display:block;width:100%;height:auto;}'
     + '.bc-tp{cursor:pointer;}.bc-tp .hit{fill:transparent;}.bc-tp .dot{fill:#F2C39C;stroke:none;}'
-    + '.bc-tp.done .dot{fill:#EE8A2C;}.bc-tp.now .dot{fill:#fff;stroke:var(--bc-main);stroke-width:2;}'
-    + '.bc-tp.sel .dot{stroke:#14303A;stroke-width:1.6;}.bc-tp:hover .dot{stroke:#14303A;stroke-width:1.2;}'
+    + '.bc-tp.done .dot{fill:#EE8A2C;}'
+    // boss 2026-12-06: today = blinking orange dot · the day picked with the arrows = white dot with an orange ring
+    + '.bc-tp.sel .dot{fill:#fff;stroke:#EE8A2C;stroke-width:2;}.bc-tp:hover .dot{stroke:#EE8A2C;stroke-width:1.6;}'
+    + '.bc-tp.now .dot,.bc-tp.now.sel .dot{fill:#EE8A2C;stroke:none;animation:bcBlink 1.4s ease-in-out infinite;}'
+    + '@keyframes bcBlink{0%,100%{opacity:1;}50%{opacity:.3;}}@media (prefers-reduced-motion:reduce){.bc-tp.now .dot{animation:none;}}'
     + '.bc-here rect{fill:var(--bc-main);}.bc-here text{fill:#fff;font-size:9.5px;font-weight:800;font-family:sans-serif;}'
     + '.bc-sel{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:44px;align-items:center;border:1px solid var(--bc-bd);border-radius:14px;padding:12px 26px;background:var(--bc-tint);}'
 
