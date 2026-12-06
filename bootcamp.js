@@ -130,6 +130,12 @@
     + '.bc-sel-meta{font-size:12.5px;color:var(--text-muted);margin-bottom:2px;}.bc-sel-body{display:block;text-align:left;width:100%;}.bc-sel-hint{font-size:13px;color:var(--text-muted);text-align:center;}'
     + '.bc-sel-nav{width:32px;height:32px;border-radius:50%;border:1px solid var(--bc-bd);background:#fff;color:var(--bc-main);font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0;}'
     + '.bc-sel-nav:disabled{opacity:.3;cursor:default;}'
+    + '.bc-sel-nav{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}'
+    // boss 2026-12-06 «클릭 반응이 필요»: hover tint + a short press-in on click/tap
+    + '.bc-sel-nav{transition:background .15s,transform .08s,box-shadow .15s,border-color .15s;}'
+    + '.bc-sel-nav:not(:disabled):hover{background:#FFF1E2;border-color:#EE8A2C;box-shadow:0 2px 6px rgba(194,86,26,.18);}'
+    + '.bc-sel-nav:not(:disabled):active{transform:scale(.88);background:#FDE0C2;box-shadow:none;}'
+    + '.bc-sel-nav:focus-visible{outline:2px solid #EE8A2C;outline-offset:2px;}'
     + '.bc-chip{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;}.bc-chip.done{background:var(--bc-main);color:#fff;}.bc-chip.now{background:#fff;color:var(--bc-main);box-shadow:inset 0 0 0 1.5px var(--bc-main);}.bc-chip.locked{background:#EFE7E0;color:#8A7766;}'
     + '.bc-sel-tt{margin:0;font-size:14px;line-height:1.5;min-height:3em;word-break:keep-all;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
     + '.bc-sel-again{border:1.5px solid var(--bc-main);background:#fff;color:var(--bc-main);font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:6px 14px;cursor:pointer;}'
@@ -1034,7 +1040,20 @@
     sel: function(d){
       var cur = curCourse(), c = courseOf(cur); if (!c) return;
       d = Math.max(1, Math.min(c.days || 90, d)); SEL = { course: cur, day: d };
-      var box = document.getElementById('bc-selcard'); if (box) box.innerHTML = selCardHtml(cur, d);
+      // boss 2026-12-06 «화살표로 이동하면 터치가 먹통» (iPhone): never delete the arrow button that was just tapped —
+      // iOS Safari can stop taking touches in a scrolling area when the tapped element is removed. Keep the card and its
+      // two arrows, update only the middle content, the arrows' targets and the card state.
+      var box = document.getElementById('bc-selcard');
+      if (box){
+        var tmp = document.createElement('div'); tmp.innerHTML = selCardHtml(cur, d);
+        var nu = tmp.querySelector('.bc-sel'), old = box.querySelector('.bc-sel');
+        var oNav = old ? old.querySelectorAll('.bc-sel-nav') : [], nNav = nu ? nu.querySelectorAll('.bc-sel-nav') : [];
+        var oMain = old && old.querySelector('.bc-sel-main'), nMain = nu && nu.querySelector('.bc-sel-main');
+        if (old && nu && oNav.length === 2 && nNav.length === 2 && oMain && nMain){
+          old.className = nu.className; oMain.innerHTML = nMain.innerHTML;
+          [0, 1].forEach(function(i){ oNav[i].disabled = nNav[i].disabled; oNav[i].setAttribute('onclick', nNav[i].getAttribute('onclick')); });
+        } else box.innerHTML = tmp.innerHTML;
+      }
       [].forEach.call(document.querySelectorAll('.bc-tp'), function(g){ g.classList.toggle('sel', Number(g.getAttribute('data-d')) === d); });
     },
     open: function(course, day){ VIEW = { course: course, day: day }; if (document.getElementById('screen-bootcamp') && !document.getElementById('screen-bootcamp').classList.contains('active')) showScreen('bootcamp'); else render(); },
