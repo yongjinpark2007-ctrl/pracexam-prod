@@ -763,11 +763,32 @@ function rnRss(rows, lang) {
     + "<description>" + nwEsc(L.listDesc) + "</description><language>" + (lang === "ko" ? "ko" : "en-us") + "</language>"
     + items + "</channel></rss>";
 }
+// boss 2026-12-07 «네»: Real Estate Weekly pages get their own sitemap (like /ea/irs-news/sitemap.xml) so Bing and
+// ChatGPT search can find every issue. Listed in robots.txt.
+function rnSitemap(rows) {
+  const by = {};
+  rows.forEach(r => { (by[r.slug] = by[r.slug] || {})[r.lang] = r; });
+  const alt = (slug, has) => ["en", "ko"].filter(l => has[l]).map(l => '<xhtml:link rel="alternate" hreflang="' + l + '" href="' + rnUrl(l, slug) + '"/>').join("");
+  let out = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
+  const last = rows.length ? String(rows[0].updated_at || rows[0].issue_date).slice(0, 10) : "";
+  ["en", "ko"].forEach(l => { out += "<url><loc>" + rnUrl(l, "") + "</loc>" + (last ? "<lastmod>" + last + "</lastmod>" : "") + alt("", { en: 1, ko: 1 }) + "</url>"; });
+  Object.keys(by).sort().reverse().forEach(slug => {
+    ["en", "ko"].forEach(l => {
+      const r = by[slug][l]; if (!r) return;
+      out += "<url><loc>" + rnUrl(l, slug) + "</loc><lastmod>" + String(r.updated_at || r.issue_date).slice(0, 10) + "</lastmod>" + alt(slug, by[slug]) + "</url>";
+    });
+  });
+  return out + "</urlset>";
+}
 async function reNews(context, p) {
   const url = new URL(context.request.url);
   const lang = p.startsWith("/re/news/ko/") ? "ko" : "en";
   const rest = p.slice(lang === "ko" ? "/re/news/ko/".length : "/re/news/".length);
   const L = RN_TXT[lang], K = lang === "ko";
+  if (lang === "en" && rest === "sitemap.xml") {
+    const rows = (await rnRows()) || [];
+    return new Response(rnSitemap(rows), { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+  }
   if (rest === "rss.xml") {
     const rows = (await rnRows()) || [];
     return new Response(rnRss(rows, lang), { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=600" } });
