@@ -426,14 +426,15 @@ function nwPostText(lang, titles, h) {
   // Boss 2026-11-24: FB gives native text more reach than a bare link post, so the post carries the tips themselves:
   // per tip = title + its opening sentences + the section heads as checkmarks; the full article stays at the link.
   const K = lang === "ko", tips = nwTipParts(h);
-  if (!tips.length) return titles[0] + "\n\n" + (K ? "쉬운 한국어 정리는 링크에서 확인하세요. 👇" : "Read the plain-English summary at the link. 👇");
+  // boss 2026-12-07: Facebook post = card image + text, NO link (Meta allows a Page only 2 link posts a month)
+  if (!tips.length) return titles[0] + "\n\n" + (K ? "쉬운 한국어 정리는 PracExam 웹사이트에서 확인하실 수 있습니다. 링크는 프로필에 있습니다." : "Read the plain-English summary on the PracExam website. The link is in our profile.");
   const o = [K ? "이번 주 IRS Tax Tip, 쉬운 한국어로 정리했습니다." : "This week's IRS Tax Tips in plain English."];
   tips.forEach(function (x) {
     o.push("", "▪ " + x.title);
     if (x.lead) o.push(x.lead);
     x.heads.forEach(s => o.push("✔ " + s));
   });
-  o.push("", K ? "전체 내용은 링크에서 확인하세요. 👇" : "Read the full summary at the link. 👇");
+  o.push("", K ? "전체 정리는 PracExam 웹사이트에서 확인하실 수 있습니다. 링크는 프로필에 있습니다." : "Read the full summary on the PracExam website. The link is in our profile.");
   return o.join("\n");
 }
 // Each Tax Tip in an issue: title (<h2> after the «IRS TAX TIP» label), first 1-2 sentences of its first <p>, its <h3> heads.
@@ -451,6 +452,11 @@ function nwTipParts(h) {
   }
   return out;
 }
+// boss 2026-12-07: card image (title + ✔ list, pop quiz style) drawn by the Supabase Edge Function «news-card»
+function newsCardUrl(exam, lang, slug) {
+  return "https://ufrhvodruulpgnmudzwh.supabase.co/functions/v1/news-card?exam=" + exam + "&lang=" + lang + "&slug=" + slug + "&f=card.png";
+}
+function rssEnclosure(url) { return '<enclosure url="' + nwEsc(url) + '" type="image/png" length="0"/>'; }
 function nwRss(rows, lang) {
   const L = NW_TXT[lang];
   const delayMs = lang === "en" ? 3 * 86400000 : 0, now = Date.now();
@@ -460,6 +466,7 @@ function nwRss(rows, lang) {
     const titles = nwTitles(r.html);
     return "<item><title>" + nwEsc(nwHeadline(r, L)) + "</title><link>" + link + "</link><guid isPermaLink=\"true\">" + link + "</guid>"
       + "<pubDate>" + d + "</pubDate><description>" + nwEsc(nwPostText(lang, titles.length ? titles : [nwText(r.subject)], r.html)) + "</description>"
+      + rssEnclosure(newsCardUrl("ea", lang, r.slug))
       + "<content:encoded><![CDATA[" + nwClean(r.html).replace(/\]\]>/g, "]]&gt;") + "]]></content:encoded></item>";
   }).join("");
   return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
@@ -729,6 +736,15 @@ function rnSources(h) {
   while ((m = re.exec(h || ""))) { const hr = /href="(https?:[^"]+)"/gi; let k; while ((k = hr.exec(m[0]))) if (out.indexOf(k[1]) < 0) out.push(k[1]); }
   return out;
 }
+// boss 2026-12-07: no «…at the link» line in the Facebook text (image + text post, no link)
+function rnNoLink(t, lang) {
+  const end = lang === "ko" ? "관련 연습문제는 PracExam 웹사이트에서 확인하실 수 있습니다. 링크는 프로필에 있습니다." : "See the related practice question on the PracExam website. The link is in our profile.";
+  const lines = String(t || "").split("\n");
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (/link|링크/i.test(lines[i])) { lines[i] = end; break; }
+  }
+  return lines.join("\n").replace(/https?:\/\/\S+/g, "").trimEnd();
+}
 function rnRss(rows, lang) {
   const L = RN_TXT[lang];
   // boss 2026-11-24: same as IRS Weekly - the English post goes out 3 days after the Korean one (no double post the same day)
@@ -737,7 +753,8 @@ function rnRss(rows, lang) {
     const link = rnUrl(lang, r.slug);
     const d = new Date(Date.parse(r.issue_date + "T15:00:00Z") + delayMs).toUTCString();
     return "<item><title>" + nwEsc(r.headline) + "</title><link>" + link + "</link><guid isPermaLink=\"true\">" + link + "</guid>"
-      + "<pubDate>" + d + "</pubDate><description>" + nwEsc(r.post_text || r.summary || r.headline) + "</description>"
+      + "<pubDate>" + d + "</pubDate><description>" + nwEsc(rnNoLink(r.post_text || r.summary || r.headline, lang)) + "</description>"
+      + rssEnclosure(newsCardUrl("re", lang, r.slug))
       + "<content:encoded><![CDATA[" + nwClean(r.html).replace(/\]\]>/g, "]]&gt;") + "]]></content:encoded></item>";
   }).join("");
   return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
