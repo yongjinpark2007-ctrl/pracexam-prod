@@ -184,7 +184,8 @@
     + '.bc-dock{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--border,#e5e7eb);padding:10px 14px calc(10px + env(safe-area-inset-bottom));}'
     + '.bc-dock .in{max-width:980px;margin:0 auto;display:flex;gap:10px;}'
     + '.bc-dock button{flex:1;}'
-    + '.bc-pace{margin:14px 0 0;background:#FFF6EC;border:1px solid #F2C39C;border-left:4px solid #EE8A2C;border-radius:14px;padding:14px 18px;word-break:keep-all;}.bc-pace-h{font-weight:800;font-size:15.5px;color:#C2561A;margin:0 0 6px;}.bc-pace p{margin:0;font-size:14.5px;line-height:1.7;color:var(--text-main);}'
+    // boss 2026-12-06 «주저리 주저리 … 강조선 필요 없음, 참조 내용»: a plain grey footnote, no box, no heading
+    + '.bc-pace{margin:16px 4px 0;word-break:keep-all;}.bc-pace p{margin:0;font-size:13.5px;line-height:1.6;color:var(--text-muted);}'
     + '.bc-ov{position:fixed;inset:0;z-index:200;background:rgba(10,24,28,.55);display:flex;align-items:flex-end;justify-content:center;}'
     + '@media(min-width:700px){.bc-ov{align-items:center;}}'
     + '.bc-ov .box{background:var(--card-bg,#fff);width:min(760px,100%);max-height:86vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 0;}'
@@ -457,9 +458,8 @@
       + '</div>'   // boss 2026-12-04: RE note in the map card removed
       + tiles4 + nx
       // boss 2026-12-04: the pace message from the intro pages, at the bottom of the course screen (same approved copy)
-      + '<div class="bc-pace"><div class="bc-pace-h">' + esc(L('원하는 페이스대로 진행하시고, 가능하시다면 더 일찍 끝마치셔도 좋습니다.', 'Go at your own pace, and finish sooner if you can')) + '</div>'
-      + '<p>' + esc(L('하루 90분은 충분한 이론 학습 시간을 고려하여 계획된 여유로운 페이스입니다. 초보자가 아니시라면 훨씬 더 빠르게 진행하실 수 있습니다. 오늘의 문제를 완료하는 즉시 다음 날의 학습이 열리므로, 한 번에 2일이나 3일 분량을 진행하여 Day 90보다 훨씬 전에 정상에 도달하실 수 있습니다.',
-        '90 minutes a day is a comfortable pace, planned with plenty of study time. If you already know the basics, you will move much faster. The next day opens as soon as you finish today\'s questions, so you can do two or three days in one sitting and reach the summit well before day 90.')) + '</p></div>';
+      + '<div class="bc-pace"><p>' + esc(L('하루 90분은 여유로운 페이스입니다. 오늘의 문제를 완료하면 다음 날의 학습이 바로 열립니다. 더 빠르게 진행하여 Day 90 전에 마칠 수도 있습니다.',
+        '90 minutes a day is a comfortable pace. The next day opens as soon as you finish today\'s questions, so you can go faster and finish before Day 90.')) + '</p></div>';
   }
 
   // ── trail map (boss 2026-12-04 «B. 등산로 지도») — 90 dots on switchbacks up the mountain, flags at Day 30/60/90 ──
