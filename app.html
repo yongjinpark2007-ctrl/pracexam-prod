@@ -8242,7 +8242,8 @@ function selectRepeat(val){S.repeatFilter=val;save();updateAvailCount();}
 function roundOf(){ var m=/^r([1-4])$/.exec(S.repeatFilter||''); return m ? +m[1] : 1; }
 function updateRepeatHint(){
   var off = (S.subset==='all' || S.subset==='flagged');
-  var row=document.getElementById('repeat-row'); if(row) row.classList.toggle('rep-off', off);
+  var row=document.getElementById('repeat-row'); if(row){ row.classList.toggle('rep-off', off);
+    var r=roundOf(); [].forEach.call(row.querySelectorAll('.setup-repeat-btn'), function(b,i){ b.classList.toggle('selected', i===r-1); }); }
   var h=document.getElementById('repeat-hint'); if(h) h.textContent = t(off ? 'rep_hint_off' : ('rep_hint_'+roundOf()));
 }
 
