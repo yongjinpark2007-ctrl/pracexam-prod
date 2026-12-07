@@ -5933,8 +5933,8 @@ var UI_TEXT = {
   cnt_extended:   {ko:'확장',    en:'Extended'},
   cnt_full:       {ko:'풀',      en:'Full'},
   sub_random:     {ko:'무작위',  en:'Random'},
-  sub_unseen:     {ko:'안 푼 문제', en:'To do'},
-  sub_practiced:  {ko:'푼 문제', en:'Done'},
+  sub_unseen:     {ko:'안 푼 문제', en:'Unanswered'},
+  sub_practiced:  {ko:'푼 문제', en:'Answered'},
   sub_flagged:    {ko:'플래그',  en:'Flagged'},
   rep_1:          {ko:'1회차',   en:'Round 1'},
   rep_2:          {ko:'2회차',   en:'Round 2'},
@@ -9219,8 +9219,8 @@ async function startQuiz(){
   if(!pool.length){
     var hint = '';
     if(LANG === 'en'){
-      if(S.subset==='unseen') hint = ' (Round ' + roundOf() + ' · To do — every question in this round has been answered)';
-      else if(S.subset==='practiced') hint = ' (Round ' + roundOf() + ' · Done — no question has been answered in this round yet)';
+      if(S.subset==='unseen') hint = ' (Round ' + roundOf() + ' · Unanswered — every question in this round has been answered)';
+      else if(S.subset==='practiced') hint = ' (Round ' + roundOf() + ' · Answered — no question has been answered in this round yet)';
       else if(S.subset==='flagged') hint = ' (Scope: Flagged — no flagged questions)';
       else if(S.mode==='review') hint = ' (Mode: Review Wrong — no wrong answers yet)';
       showToast('⚠️ No questions match the selected filters.' + hint + ' Try changing scope/mode.');
