@@ -1955,7 +1955,7 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
     <div id="trial-quota-banner" style="display:none;background:var(--accent-tint);border:1px solid var(--accent);border-radius:12px;padding:.85rem 1rem;margin-bottom:1.25rem;font-size:13px;color:var(--text-main);line-height:1.6;"></div>
     <div style="margin-bottom:1.25rem;">
       <div class="section-title" data-i18n="setup_title">Study Setup</div>
-      <div style="font-size:14px;color:var(--text-muted);" data-i18n="setup_subtitle">문제 수, 범위, 반복 횟수, 학습 모드를 선택 후 시작하세요.</div>
+      <div style="font-size:14px;color:var(--text-muted);" data-i18n="setup_subtitle">문제 수, 범위, 풀이 회차, 학습 모드를 선택 후 시작하세요.</div>
     </div>
     <div class="start-card has-cta-dock">
 
@@ -5660,7 +5660,7 @@ var UI_TEXT = {
   hero_freq_unit:{ko:'일', en:'&nbsp;days'},
   // ── Study Setup 화면 ──
   setup_title:    {ko:'학습 설정', en:'Study Setup'},
-  setup_subtitle: {ko:'문제 수, 범위, 반복 횟수, 학습 모드를 선택 후 시작하세요.', en:'Choose question count, scope, repeats, and mode, then start.'},
+  setup_subtitle: {ko:'문제 수, 범위, 풀이 회차, 학습 모드를 선택 후 시작하세요.', en:'Choose question count, scope, round, and mode, then start.'},
   setup_change:   {ko:'변경 ›', en:'Change ›'},
   setup_count:    {ko:'문제 수', en:'Questions'},
   setup_subset:   {ko:'범위',    en:'Scope'},
@@ -5671,8 +5671,8 @@ var UI_TEXT = {
   topic_only:     {ko:'선택한 주제에서만 출제됩니다', en:'Drawing from selected topics only'},
   topic_none:     {ko:'Part를 선택하면 해당 Part의 주제를 선택할 수 있습니다.',
                    en:'Pick a single Part to choose topics within it.'},
-  topic_empty:    {ko:'이 주제에 지금 풀 수 있는 문제가 없습니다. 위의 범위·반복 조건을 넓혀 보세요.',
-                   en:'No questions available in the chosen topics. Try widening Scope or Repeats above.'},
+  topic_empty:    {ko:'이 주제에 지금 풀 수 있는 문제가 없습니다. 위의 범위나 풀이 회차를 바꿔 보세요.',
+                   en:'No questions available in the chosen topics. Try a different Scope or Round above.'},
   topic_onexam:   {ko:'실제 시험 출제', en:'on exam'},
   topic_bar_all:  {ko:'주제 전체', en:'All topics'},
   topic_bar_none: {ko:'선택하지 않으면 Part 전체에서 출제됩니다',
