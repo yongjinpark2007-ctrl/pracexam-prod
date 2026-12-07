@@ -458,7 +458,7 @@
       + '</div>'   // boss 2026-12-04: RE note in the map card removed
       + tiles4 + nx
       // boss 2026-12-04: the pace message from the intro pages, at the bottom of the course screen (same approved copy)
-      + '<div class="bc-pace"><p>' + esc(L('하루 90분은 여유로운 페이스입니다. 오늘의 문제를 완료하면 다음 날의 학습이 바로 열립니다. 더 빠르게 진행하여 Day 90 전에 마칠 수도 있습니다.',
+      + '<div class="bc-pace"><p>💡 ' + esc(L('하루 90분은 여유로운 페이스입니다. 오늘의 문제를 완료하면 다음 날의 학습이 바로 열립니다. 더 빠르게 진행하여 Day 90 전에 마칠 수도 있습니다.',
         '90 minutes a day is a comfortable pace. The next day opens as soon as you finish today\'s questions, so you can go faster and finish before Day 90.')) + '</p></div>';
   }
 
