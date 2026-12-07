@@ -623,6 +623,8 @@ html, body {
 }
 @media(hover:hover){.setup-repeat-btn:hover .setup-repeat-circle{border-color:var(--sel-border);}}
 .setup-repeat-sub{font-size:15px;font-weight:600;color:var(--text-muted);text-align:center;}
+.setup-repeat-hint{font-size:14px;line-height:1.5;color:var(--text-muted);margin-top:10px;text-align:center;}
+#repeat-row.rep-off{opacity:.45;}
 .setup-repeat-btn.selected .setup-repeat-sub{color:var(--sel-text);font-weight:700;}
 /* 저장 뱃지 */
 .setup-saved-badge{
@@ -1637,9 +1639,11 @@ textarea.ann-input{resize:vertical;min-height:60px;}
   .submit-bar #btn-next{order:5;flex:1;}
 
   /* ── Explanation ── */
-  .exp-body{font-size:19px;line-height:1.85;overflow-wrap:anywhere;}
-  .update-body{font-size:19px;line-height:1.85;overflow-wrap:anywhere;}
-  .tip-body{font-size:19px;line-height:1.85;overflow-wrap:anywhere;}
+  .exp-body{font-size:19px;line-height:1.75;overflow-wrap:anywhere;}
+  .update-body{font-size:19px;line-height:1.75;overflow-wrap:anywhere;}
+  .tip-body{font-size:19px;line-height:1.75;overflow-wrap:anywhere;}
+  /* boss 2026-12-06: phones — line spacing 1.75 for both languages; Korean font 18px (EN 19px) */
+  html[lang=ko] .exp-body,html[lang=ko] .update-body,html[lang=ko] .tip-body{font-size:18px;line-height:1.75;}
   .explanation-card .exp-label{font-size:19px;}
   .tip-label{font-size:19px;}
   .exp-section{margin-bottom:.7rem;}
@@ -2123,26 +2127,28 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
 
       <!-- ③ 반복 횟수 -->
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div class="setup-section-label" style="margin-bottom:0;" data-i18n="setup_repeat">반복 횟수</div>
+        <div class="setup-section-label" style="margin-bottom:0;" data-i18n="setup_repeat">풀이 회차</div>
       </div>
+      <!-- boss 2026-12-06: 풀이 회차 — Round R = questions answered exactly R-1 times (see getPool) -->
       <div class="setup-repeat-grid" id="repeat-row">
-        <button class="setup-repeat-btn selected" onclick="selectRepeatIcon('all',this)">
-          <div class="setup-repeat-circle">∞</div>
-          <div class="setup-repeat-sub" data-i18n="rep_all">전체</div>
+        <button class="setup-repeat-btn selected" onclick="selectRepeatIcon('r1',this)">
+          <div class="setup-repeat-circle">1</div>
+          <div class="setup-repeat-sub" data-i18n="rep_1">1회차</div>
         </button>
-        <button class="setup-repeat-btn" onclick="selectRepeatIcon('le1',this)">
-          <div class="setup-repeat-circle">≤1</div>
-          <div class="setup-repeat-sub" data-i18n="rep_1">1회</div>
+        <button class="setup-repeat-btn" onclick="selectRepeatIcon('r2',this)">
+          <div class="setup-repeat-circle">2</div>
+          <div class="setup-repeat-sub" data-i18n="rep_2">2회차</div>
         </button>
-        <button class="setup-repeat-btn" onclick="selectRepeatIcon('le2',this)">
-          <div class="setup-repeat-circle">≤2</div>
-          <div class="setup-repeat-sub" data-i18n="rep_2">2회</div>
+        <button class="setup-repeat-btn" onclick="selectRepeatIcon('r3',this)">
+          <div class="setup-repeat-circle">3</div>
+          <div class="setup-repeat-sub" data-i18n="rep_3">3회차</div>
         </button>
-        <button class="setup-repeat-btn" onclick="selectRepeatIcon('le3',this)">
-          <div class="setup-repeat-circle">≤3</div>
-          <div class="setup-repeat-sub" data-i18n="rep_3">3회</div>
+        <button class="setup-repeat-btn" onclick="selectRepeatIcon('r4',this)">
+          <div class="setup-repeat-circle">4</div>
+          <div class="setup-repeat-sub" data-i18n="rep_4">4회차</div>
         </button>
       </div>
+      <div class="setup-repeat-hint" id="repeat-hint"></div>
 
       </div><!-- /setup-advanced-options -->
 
@@ -4537,7 +4543,7 @@ function applyTrialSetupRestrictions(){
     // 무료 고정: 문제수 5·반복 무제한. Part는 자유(All/1/2/3), 범위는 전체·Unseen만 허용.
     // 2026-11-10: trial = 10 a day, so 5 or 10 may be picked (boss). Anything else falls back to 5.
     if(S.count !== 5 && S.count !== 10) S.count = 5;
-    S.repeatFilter = 'all';
+    S.repeatFilter = 'r1';
     document.querySelectorAll('#setup-count-grid .setup-count-card').forEach(function(b){ var n = parseInt((b.querySelector('.setup-count-num')||{}).textContent, 10); b.classList.toggle('selected', n === S.count); });
     if(S.subset !== 'all' && S.subset !== 'unseen') S.subset = 'unseen';
     if(S.setupMode !== 'normal' && S.setupMode !== 'tpiq') S.setupMode = 'tpiq';
@@ -5903,7 +5909,7 @@ var UI_TEXT = {
   topic_bar_all:  {ko:'주제 전체', en:'All topics'},
   topic_bar_none: {ko:'선택하지 않으면 Part 전체에서 출제됩니다',
                    en:'Nothing selected — questions come from the whole Part'},
-  setup_repeat:   {ko:'반복 횟수', en:'Repeats'},
+  setup_repeat:   {ko:'풀이 회차', en:'Round'},
   setup_saved:    {ko:'기억됨',  en:'Saved'},
   setup_mode:     {ko:'학습 모드', en:'Study Mode'},
   setup_start:    {ko:'세션 시작', en:'Start Session'},
@@ -5927,14 +5933,18 @@ var UI_TEXT = {
   cnt_extended:   {ko:'확장',    en:'Extended'},
   cnt_full:       {ko:'풀',      en:'Full'},
   sub_random:     {ko:'무작위',  en:'Random'},
-  sub_unseen:     {ko:'안 푼 문제', en:'Unseen'},
-  sub_practiced:  {ko:'푼 문제', en:'Practiced'},
+  sub_unseen:     {ko:'안 푼 문제', en:'To do'},
+  sub_practiced:  {ko:'푼 문제', en:'Done'},
   sub_flagged:    {ko:'플래그',  en:'Flagged'},
-  rep_all:        {ko:'전체',    en:'All'},
-  rep_1:          {ko:'1회',     en:'1×'},
-  rep_2:          {ko:'2회',     en:'2×'},
-  rep_3:          {ko:'3회',     en:'3×'},
-  rep_4:          {ko:'4회',     en:'4×'},
+  rep_1:          {ko:'1회차',   en:'Round 1'},
+  rep_2:          {ko:'2회차',   en:'Round 2'},
+  rep_3:          {ko:'3회차',   en:'Round 3'},
+  rep_4:          {ko:'4회차',   en:'Round 4'},
+  rep_hint_1:     {ko:'1회차 — 안 푼 문제를 풉니다.', en:'Round 1 — questions you have not answered yet.'},
+  rep_hint_2:     {ko:'2회차 — 한 번 푼 문제를 두 번째로 풉니다.', en:'Round 2 — a second pass over the questions you have answered once.'},
+  rep_hint_3:     {ko:'3회차 — 두 번 푼 문제를 세 번째로 풉니다.', en:'Round 3 — a third pass over the questions you have answered twice.'},
+  rep_hint_4:     {ko:'4회차 — 세 번 푼 문제를 네 번째로 풉니다.', en:'Round 4 — a fourth pass over the questions you have answered three times.'},
+  rep_hint_off:   {ko:'Random과 플래그는 회차에 상관없이 모든 문제에서 뽑습니다.', en:'Random and Flagged pick from every question, whatever the round.'},
   // ── 대시보드 동적 ──
   dash_progress:  {ko:'진도',    en:'Progress'},
   dash_accuracy:  {ko:'정답률',  en:'Accuracy'},
@@ -8472,6 +8482,13 @@ function selectRepeatIcon(val,btn){
 }
 // 기존 selectRepeat(dropdown용) — 호환 유지
 function selectRepeat(val){S.repeatFilter=val;save();updateAvailCount();}
+// 풀이 회차 (boss 2026-12-06): 'r1'..'r4'. Older saved values ('all', 'le1'…) meant something else → Round 1.
+function roundOf(){ var m=/^r([1-4])$/.exec(S.repeatFilter||''); return m ? +m[1] : 1; }
+function updateRepeatHint(){
+  var off = (S.subset==='all' || S.subset==='flagged');
+  var row=document.getElementById('repeat-row'); if(row) row.classList.toggle('rep-off', off);
+  var h=document.getElementById('repeat-hint'); if(h) h.textContent = t(off ? 'rep_hint_off' : ('rep_hint_'+roundOf()));
+}
 
 // 배너 업데이트 (Part 변경 시)
 function updateSetupBanner(){
@@ -8510,10 +8527,10 @@ function setupShowPartPicker(){
 
 // repeat-row UI 동기화 (화면 진입 시)
 function syncRepeatIconUI(){
-  var val=S.repeatFilter||'all';
+  var r=roundOf();
   var btns=document.querySelectorAll('#repeat-row .setup-repeat-btn');
-  var vals=['all','le1','le2','le3','le4'];
-  btns.forEach(function(b,i){b.classList.toggle('selected',vals[i]===val);});
+  btns.forEach(function(b,i){b.classList.toggle('selected',i===r-1);});
+  updateRepeatHint();
 }
 // mode-row UI 동기화 (화면 진입 시) — 무료 체험 사용자도 모드 선택 유지
 function syncModeIconUI(){
@@ -8719,6 +8736,7 @@ function topicSelectAll(){
 }
 
 function updateAvailCount(){
+  if(typeof updateRepeatHint==='function') updateRepeatHint();
   const p=getPool(),avail=p.length,take=Math.min(S.count,avail);
   const el=document.getElementById('avail-count');
   if(!el) return;
@@ -8739,14 +8757,12 @@ function getPool(){
   else if(S.part==='part2') p=p.filter(q=>q.part==='Part 2');
   else if(S.part==='part3') p=p.filter(q=>q.part==='Part 3');
 
-  if(S.subset==='unseen') p=p.filter(q=>!((S.answered[q.id]?.times || 0) > 0));
-  else if(S.subset==='practiced') p=p.filter(q=>S.answered[q.id] && (S.answered[q.id].times||0) >= 1);
+  // 풀이 회차 (boss 2026-12-06): Round R → 안 푼 문제 = answered exactly R-1 times, 푼 문제 = answered R times or more.
+  //   Round 1 = the old behaviour (never answered / answered at least once). Random and Flagged ignore the round.
+  const R = roundOf();
+  if(S.subset==='unseen') p=p.filter(q=>(S.answered[q.id]?.times || 0) === R-1);
+  else if(S.subset==='practiced') p=p.filter(q=>(S.answered[q.id]?.times || 0) >= R);
   else if(S.subset==='flagged') p=p.filter(q=>S.flagged.has(q.id));
-
-  if(S.repeatFilter !== 'all'){
-    const maxTimes = parseInt(S.repeatFilter.replace('le',''));
-    p = p.filter(q => (S.answered[q.id]?.times || 0) <= maxTimes);
-  }
 
   if(S.mode==='review') p=p.filter(q=>S.answered[q.id]&&S.answered[q.id].wrong>0);
 
@@ -9203,17 +9219,15 @@ async function startQuiz(){
   if(!pool.length){
     var hint = '';
     if(LANG === 'en'){
-      if(S.subset==='unseen') hint = ' (Scope: Unseen — every question has been attempted)';
-      else if(S.subset==='practiced') hint = ' (Scope: Practiced — no questions attempted yet)';
+      if(S.subset==='unseen') hint = ' (Round ' + roundOf() + ' · To do — every question in this round has been answered)';
+      else if(S.subset==='practiced') hint = ' (Round ' + roundOf() + ' · Done — no question has been answered in this round yet)';
       else if(S.subset==='flagged') hint = ' (Scope: Flagged — no flagged questions)';
-      else if(S.repeatFilter!=='all') hint = ' (Repeat filter: no questions match ' + S.repeatFilter + ')';
       else if(S.mode==='review') hint = ' (Mode: Review Wrong — no wrong answers yet)';
       showToast('⚠️ No questions match the selected filters.' + hint + ' Try changing scope/mode.');
     } else {
-      if(S.subset==='unseen') hint = ' (범위: Unseen — 이미 다 풀어본 문제만 있어서 0개)';
-      else if(S.subset==='practiced') hint = ' (범위: Practiced — 한 번도 안 푼 문제만 있어서 0개)';
+      if(S.subset==='unseen') hint = ' (' + roundOf() + '회차 · 안 푼 문제 — 이 회차의 모든 문제를 풀었습니다)';
+      else if(S.subset==='practiced') hint = ' (' + roundOf() + '회차 · 푼 문제 — 이 회차의 문제를 아직 하나도 풀지 않았습니다)';
       else if(S.subset==='flagged') hint = ' (범위: Flagged — 깃발 표시한 문제가 없어서 0개)';
-      else if(S.repeatFilter!=='all') hint = ' (반복 횟수 필터: ' + S.repeatFilter + ' 조건에 맞는 문제 없음)';
       else if(S.mode==='review') hint = ' (학습 모드: Review Wrong — 틀린 문제가 없어서 0개)';
       showToast('⚠️ 선택한 조건에 맞는 문제가 없습니다.' + hint + ' 범위/모드를 변경해주세요.');
     }
