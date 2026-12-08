@@ -2116,7 +2116,7 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
       <div class="preset-grid" id="preset-row">
         <button class="preset-card" data-preset="new" onclick="applyPreset('new',this)">
           <span class="preset-ico"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></span>
-          <span class="preset-txt"><b data-i18n="preset_new">새 문제 풀기</b><small data-i18n="preset_new_sub"></small><em class="preset-n"></em></span>
+          <span class="preset-txt"><b data-i18n="preset_new">아직 안 푼 문제 풀기</b><small data-i18n="preset_new_sub"></small><em class="preset-n"></em></span>
         </button>
         <button class="preset-card" data-preset="wrong" onclick="applyPreset('wrong',this)">
           <span class="preset-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>
@@ -4615,7 +4615,7 @@ function applyTrialLocks(limited){
     ['#part-row .setup-icon-btn',           [0,1,2]],    // Part: 1·2·3 모두 허용 (All 은 2026-08-21 삭제)
     ['#subset-row .setup-icon-btn',         [0,2]],      // 범위: Unseen(0)·Random(2) 허용 — 2026-08-20 자리 이동
     ['#repeat-row .setup-repeat-btn',       []],         // 반복: 전부 잠금
-    ['#preset-row .preset-card',            [0]]         // 추천 학습: «새 문제 풀기» only (2026-12-06)
+    ['#preset-row .preset-card',            [0]]         // 추천 학습: «아직 안 푼 문제 풀기» only (2026-12-06)
   ];
   groups.forEach(function(g){
     var btns  = document.querySelectorAll(g[0]);
@@ -5994,8 +5994,9 @@ var UI_TEXT = {
   rep_hint_4:     {ko:'4회차 — 세 번 푼 문제를 네 번째로 풉니다.', en:'Round 4 — a fourth pass over the questions you have answered three times.'},
   rep_hint_off:   {ko:'무작위와 플래그는 회차에 상관없이 모든 문제에서 뽑습니다.', en:'Random and Flagged pick from every question, whatever the round.'},
   preset_title:     {ko:'추천 학습', en:'Quick start'},
-  preset_new:       {ko:'새 문제 풀기', en:'New questions'},
-  preset_new_sub:   {ko:'아직 안 푼 문제, 자주 나오는 주제부터', en:'Questions you have not answered yet, most tested topics first'},
+  preset_new:       {ko:'아직 안 푼 문제 풀기', en:'Unanswered questions'},   // boss 2026-12-08: «새 문제» → «아직 안 푼 문제» (다음 회차와 헷갈림)
+  preset_new_sub:   {ko:'1회차 · 자주 나오는 주제부터', en:'Round 1 · most tested topics first'},
+  preset_new_done:  {ko:'모두 풀었어요 · 다음 회차 풀어보세요', en:'All answered · try Next round'},
   preset_wrong:     {ko:'틀린 문제 다시 풀기', en:'Retry wrong answers'},
   preset_wrong_sub: {ko:'틀린 문제만', en:'Only the questions you have got wrong'},
   preset_next:      {ko:'다음 회차 풀기', en:'Next round'},
@@ -8579,7 +8580,7 @@ function renderPresets(){
     var n = r ? _presetPoolSize(p.subset, r, p.mode) : 0;
     var lbl = c.querySelector('.preset-n');
     if(lbl){
-      if(!n) lbl.textContent = t('preset_none');
+      if(!n) lbl.textContent = t(k === 'new' ? 'preset_new_done' : 'preset_none');
       else if(k === 'next') lbl.textContent = (LANG === 'en' ? ('Round ' + r + ' · ') : (r + '회차 · ')) + uQuestions(n);
       else lbl.textContent = uQuestions(n);
     }
@@ -8593,7 +8594,7 @@ function applyPreset(k, btn){
   if(_trialLockGuard(btn)) return;
   var p = PRESETS[k]; if(!p) return;
   var r = (p.round === 'auto') ? _presetNextRound() : p.round;
-  if(!r || !_presetPoolSize(p.subset, r, p.mode)){ showToast(t('preset_none')); return; }
+  if(!r || !_presetPoolSize(p.subset, r, p.mode)){ showToast(t(k === 'new' ? 'preset_new_done' : 'preset_none')); return; }
   S.subset = p.subset; S.repeatFilter = 'r' + r; S.mode = p.mode; S.setupMode = p.mode; save();
   if(typeof syncSubsetIconUI === 'function') syncSubsetIconUI();
   if(typeof syncRepeatIconUI === 'function') syncRepeatIconUI();
