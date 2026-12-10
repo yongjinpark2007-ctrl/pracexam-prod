@@ -452,7 +452,7 @@ function nwSentences(t, n, max) {
   return out;
 }
 // Text of a block with inline tags (<b>, <a> …) removed WITHOUT adding a space («<b>$1,000</b>까지» → «$1,000까지»).
-function nwInline(h) { return nwText(String(h || "").replace(/<\/?(b|strong|i|em|a|span|code)(\s[^>]*)?>/gi, "")); }
+function nwInline(h) { return nwText(String(h || "").replace(/<\/?(b|strong|i|em|a|span|code)(\s[^>]*)?>/gi, "").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n))); }
 // Each Tax Tip in an issue: title (<h2> after the «IRS TAX TIP» label), first 1-2 sentences of its first <p>, its <h3> heads.
 function nwTipParts(h) {
   const s = String(h || ""), out = [], re = /IRS TAX TIP[^<]*<\/p>\s*<h2[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<p[^>]*>IRS TAX TIP|$)/gi;
@@ -468,7 +468,7 @@ function nwTipParts(h) {
       const head = nwText(part.slice(0, end)).replace(/^\d+\.\s*/, ""), rest = part.slice(end + 5);
       if (skip.test(head)) return;
       const fp = /<p>([\s\S]*?)<\/p>/i.exec(rest), points = [];
-      const lr = /<li[^>]*>([\s\S]*?)<\/li>/gi; let li; while ((li = lr.exec(rest)) && points.length < 4) points.push(nwSentences(nwInline(li[1]), 1, 200));
+      const lr = /<li[^>]*>([\s\S]*?)<\/li>/gi; let li; while ((li = lr.exec(rest)) && points.length < 4) { const one = nwSentences(nwInline(li[1]), 1, 200); points.push(one.length < 30 ? nwSentences(nwInline(li[1]), 2, 240) : one); }
       sections.push({ head: head, text: fp ? nwSentences(nwInline(fp[1]), 2, 260) : "", points: points });
     });
     out.push({ title: nwText(m[1]), lead: lead, heads: heads.slice(0, 5), sections: sections.slice(0, 5) });
