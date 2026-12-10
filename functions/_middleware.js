@@ -429,14 +429,30 @@ function nwPostText(lang, titles, h) {
   // boss 2026-12-07: Facebook post = card image + text, NO link (Meta allows a Page only 2 link posts a month)
   if (!tips.length) return titles[0] + "\n\n" + (K ? "쉬운 한국어 정리는 PracExam 웹사이트에서 확인하실 수 있습니다. 링크는 프로필에 있습니다." : "Read the plain-English summary on the PracExam website. The link is in our profile.");
   const o = [K ? "이번 주 IRS Tax Tip, 쉬운 한국어로 정리했습니다." : "This week's IRS Tax Tips in plain English."];
+  // boss 2026-12-10 «주간 뉴스의 제목만 있고 읽을 거리가 없습니다 … 부동산 위클리처럼 읽을 거리가 글 내용 안에»:
+  // each ✔ head now carries its own text (1-2 sentences + up to 4 list points), so the post can be read without the link.
   tips.forEach(function (x) {
     o.push("", "▪ " + x.title);
     if (x.lead) o.push(x.lead);
-    x.heads.forEach(s => o.push("✔ " + s));
+    x.sections.forEach(function (sec) {
+      o.push("", "✔ " + sec.head);
+      if (sec.text) o.push(sec.text);
+      sec.points.forEach(p => o.push("• " + p));
+    });
   });
   o.push("", K ? "전체 정리는 PracExam 웹사이트에서 확인하실 수 있습니다. 링크는 프로필에 있습니다." : "Read the full summary on the PracExam website. The link is in our profile.");
   return o.join("\n");
 }
+// First n sentences of a text (KO ends «다.», EN «.»); a dot inside «IRS.gov» or «$1.5» is not a sentence end. Long → fewer sentences.
+function nwSentences(t, n, max) {
+  t = String(t || "").trim(); if (!t) return "";
+  const sent = t.split(/(?<=[.!?])(?<!\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|No|Nos|U\.S|Mr|Mrs|Ms|Dr|St|vs|e\.g|i\.e|etc)\.)\s+/);
+  let out = sent.slice(0, n).join(" ").trim();
+  if (out.length > max) out = sent[0].trim();
+  return out;
+}
+// Text of a block with inline tags (<b>, <a> …) removed WITHOUT adding a space («<b>$1,000</b>까지» → «$1,000까지»).
+function nwInline(h) { return nwText(String(h || "").replace(/<\/?(b|strong|i|em|a|span|code)(\s[^>]*)?>/gi, "")); }
 // Each Tax Tip in an issue: title (<h2> after the «IRS TAX TIP» label), first 1-2 sentences of its first <p>, its <h3> heads.
 function nwTipParts(h) {
   const s = String(h || ""), out = [], re = /IRS TAX TIP[^<]*<\/p>\s*<h2[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<p[^>]*>IRS TAX TIP|$)/gi;
@@ -444,11 +460,18 @@ function nwTipParts(h) {
   let m; while ((m = re.exec(s))) {
     const body = m[2], p = /<p>([\s\S]*?)<\/p>/i.exec(body), heads = [];
     const hr = /<h3[^>]*>([\s\S]*?)<\/h3>/gi; let q; while ((q = hr.exec(body))) { const x = nwText(q[1]).replace(/^\d+\.\s*/, ""); if (!skip.test(x)) heads.push(x); }
-    let lead = p ? nwText(p[1]) : "";
-    const sent = lead.match(/[^.!?]+(?:[.!?](?=\s|$))/g) || [lead];
-    lead = sent.slice(0, 2).join("").trim();
-    if (lead.length > 220) lead = sent[0].trim();
-    out.push({ title: nwText(m[1]), lead: lead, heads: heads.slice(0, 5) });
+    const lead = nwSentences(p ? nwInline(p[1]) : "", 2, 220);
+    // sections: each <h3> with the text up to the next <h3> (its first <p> and its <li> points)
+    const sections = [], parts = body.split(/<h3[^>]*>/i).slice(1);
+    parts.forEach(function (part) {
+      const end = part.indexOf("</h3>"); if (end < 0) return;
+      const head = nwText(part.slice(0, end)).replace(/^\d+\.\s*/, ""), rest = part.slice(end + 5);
+      if (skip.test(head)) return;
+      const fp = /<p>([\s\S]*?)<\/p>/i.exec(rest), points = [];
+      const lr = /<li[^>]*>([\s\S]*?)<\/li>/gi; let li; while ((li = lr.exec(rest)) && points.length < 4) points.push(nwSentences(nwInline(li[1]), 1, 200));
+      sections.push({ head: head, text: fp ? nwSentences(nwInline(fp[1]), 2, 260) : "", points: points });
+    });
+    out.push({ title: nwText(m[1]), lead: lead, heads: heads.slice(0, 5), sections: sections.slice(0, 5) });
   }
   return out;
 }
