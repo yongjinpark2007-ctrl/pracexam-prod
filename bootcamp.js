@@ -335,15 +335,23 @@
   // dashboard box: click = open the bootcamp page; the day starts there (boss 2026-12-03 «부트 버튼을 누르면 부트 페이지로 들어가서 거기서 시작»)
   function dashCardHtml(){
     var e = OV && OV.enrollment, code = curCourse(), c = code && courseOf(code);
-    var pct = 0, sub, head = L('하루 90분, 90일 코스', '90 minutes a day for 90 days');
+    // boss 2026-12-10 «박스를 보는 사람들이 90일 부트캠프는 이론을 공부하고 실전 문제를 푼다는 것을 알 수 있도록 … 날짜와 진도에 너무 강조하지 않도록»:
+    // the box leads with «theory → practice questions»; Day N of 90 is a small detail line, no «days left»
+    var pct = 0, sub, head = L('이론을 공부하고 실전 문제를 풉니다', 'Study the theory, then solve practice questions');
     if (!e || !c){
-      sub = L('하루 90분, 90일이면 시험 범위 완성 · 이론 학습과 문제 풀이를 한 코스로', '90 minutes a day, 90 days for the whole exam · study notes and practice questions in one course');
+      sub = L('📖 오늘의 이론 읽기 → ✍️ 같은 주제의 실전 문제 풀기\n하루 90분 · 90일이면 시험 범위 완성', "📖 Read the day's study notes → ✍️ practice questions on the same topics\n90 minutes a day · the whole exam in 90 days");
     } else {
-      var nd = nextDay(code), done = c.done, p = part(code, nd), qn = dayQ(code, nd);
+      var nd = nextDay(code), done = c.done, qn = dayQ(code, nd);
       pct = Math.round(100 * done / c.days);
-      sub = done >= c.days ? L('시험 범위 한 바퀴 완성! 다음 단계를 확인하세요', 'One full lap done! See your next steps')
-        : '📖 ' + L('오늘: ', 'Today: ') + (dayTopics(code, nd) || ('Day ' + nd));
-      head = done >= c.days ? L('90일 완주!', 'All 90 days done!') : 'Day ' + nd + ' / ' + c.days + ' · ' + L('남은 날 ' + (c.days - done) + '일', (c.days - done) + ' days left');
+      if (done >= c.days){
+        head = L('90일 완주!', 'All 90 days done!');
+        sub = L('시험 범위 한 바퀴 완성! 다음 단계를 확인하세요', 'One full lap done! See your next steps');
+      } else {
+        head = L('오늘: 이론 공부 → 실전 문제 풀이', 'Today: study notes → practice questions');
+        sub = '📖 ' + (dayTopics(code, nd) || ('Day ' + nd)) + '\n'
+          + (qn ? L('✍️ 이 주제의 실전 문제 ' + qn + '개 · ' + c.days + '일 중 Day ' + nd, '✍️ ' + qn + ' practice questions on these topics · Day ' + nd + ' of ' + c.days)
+                : L('✍️ 이 주제의 실전 문제 · ' + c.days + '일 중 Day ' + nd, '✍️ Practice questions on these topics · Day ' + nd + ' of ' + c.days));
+      }
     }
     var v = Math.max(0, Math.min(100, pct));
     var ring = '<div class="bc-ring' + (v >= 100 ? ' pr-full' : '') + '" role="img" aria-label="' + v + '%" style="background:conic-gradient(var(--bc-main) 0 ' + v + '%,#F6D6B8 ' + v + '% 100%);">'
