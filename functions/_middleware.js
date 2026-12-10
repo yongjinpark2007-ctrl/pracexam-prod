@@ -491,7 +491,7 @@ function newsCardUrl(exam, lang, slug) {
 function rssEnclosure(url) { return '<enclosure url="' + nwEsc(url) + '" type="image/png" length="0"/>'; }
 function nwRss(rows, lang) {
   const L = NW_TXT[lang];
-  const delayMs = lang === "en" ? 3 * 86400000 : 0, now = Date.now();
+  const delayMs = lang === "ko" ? 2 * 3600000 : 0, now = Date.now();   // boss 2026-12-10 «항상 영어 버전을 먼저 포스트하고, 그다음에 한글 버전»: EN at 7 AM PT, KO 2 h later
   const items = rows.filter(r => r.lang === lang && Date.parse(r.issue_date + "T15:00:00Z") + delayMs <= now).slice(0, 30).map(function (r) {
     const link = nwUrl(lang, r.slug);
     const d = new Date(Date.parse(r.issue_date + "T15:00:00Z") + delayMs).toUTCString();
@@ -780,7 +780,7 @@ function rnNoLink(t, lang) {
 function rnRss(rows, lang) {
   const L = RN_TXT[lang];
   // boss 2026-11-24: same as IRS Weekly - the English post goes out 3 days after the Korean one (no double post the same day)
-  const delayMs = lang === "en" ? 3 * 86400000 : 0, now = Date.now();
+  const delayMs = lang === "ko" ? 2 * 3600000 : 0, now = Date.now();   // boss 2026-12-10 «항상 영어 버전을 먼저 포스트하고, 그다음에 한글 버전»: EN at 7 AM PT, KO 2 h later
   const items = rows.filter(r => r.lang === lang && r.post_text && Date.parse(r.issue_date + "T15:00:00Z") + delayMs <= now).slice(0, 30).map(function (r) {   // boss 2026-12-03 «웹페이지만 올리세요»: empty post_text = web-only issue, kept out of RSS so Zapier does not post it to Facebook
     const link = rnUrl(lang, r.slug);
     const d = new Date(Date.parse(r.issue_date + "T15:00:00Z") + delayMs).toUTCString();
