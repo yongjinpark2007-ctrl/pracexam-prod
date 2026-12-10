@@ -441,7 +441,16 @@ function nwPostText(lang, titles, h) {
     });
   });
   o.push("", K ? "전체 정리는 PracExam 웹사이트에서 확인하실 수 있습니다. 링크는 프로필에 있습니다." : "Read the full summary on the PracExam website. The link is in our profile.");
-  return o.join("\n");
+  return nwNoLinks(o.join("\n"), K);
+}
+// boss 2026-12-07/12-10: Meta counts any web address in a Page post as a link post (2 a month without Meta One),
+// so the FB text never carries one: «IRS.gov/…» → «IRS 웹사이트» / «the IRS website», other «name.com/…» → «name».
+function nwNoLinks(s, K) {
+  return String(s || "")
+    .replace(/\b(on|at|from|via) IRS\.gov(\/[A-Za-z0-9_\-\/]*)?/g, (m, w) => K ? m.replace(/IRS\.gov(\/[A-Za-z0-9_\-\/]*)?/, "IRS 웹사이트") : w + " the IRS website")
+    .replace(/\bIRS\.gov(\/[A-Za-z0-9_\-\/]*)?/g, K ? "IRS 웹사이트" : "the IRS website")
+    .replace(/\b([A-Za-z][\w-]*)\.(com|org|net|gov|us)(\/[A-Za-z0-9_\-\/]*)?/g, "$1")
+    .replace(/웹사이트 (에서|의|에|를)/g, "웹사이트$1");
 }
 // First n sentences of a text (KO ends «다.», EN «.»); a dot inside «IRS.gov» or «$1.5» is not a sentence end. Long → fewer sentences.
 function nwSentences(t, n, max) {
