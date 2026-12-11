@@ -4190,6 +4190,24 @@ function updateSyncStatus(){
           showToast(t('checkout_processing'));
           try{ pollEntitlement(0); }catch(e){}
         }
+        // ── 팝퀴즈 → War Room 딥링크 (boss 2026-12-10): /app?wrq=<question_id> 또는 팝퀴즈가 남긴 px_pending_wrq(2시간) ──
+        //    로그인 뒤 그 문항의 outline_code 로 War Room 시트를 «한 번» 연다. 다른 시험 문항이면 조용히 지나간다.
+        if(!window._wrqDone){
+          var _wrq = _sp.get('wrq') || '';
+          try{
+            var _pw = JSON.parse(localStorage.getItem('px_pending_wrq') || 'null');
+            if(!_wrq && _pw && _pw.qid && (Date.now() - (_pw.ts || 0)) < 2*3600*1000) _wrq = _pw.qid;
+            localStorage.removeItem('px_pending_wrq');
+          }catch(e){}
+          if(_wrq){
+            window._wrqDone = true;
+            if(_sp.get('wrq')) history.replaceState(null, '', window.location.pathname);
+            sb.from('questions').select('question_id,outline_code,topic,text').eq('question_id', _wrq).maybeSingle().then(function(r){
+              var row = r && r.data; var oc = row && ((row.outline_code || '') + '').trim();
+              if(oc){ setTimeout(function(){ try{ openWarRoomTopic(oc, row); }catch(e){} }, 300); }
+            }, function(){});
+          }
+        }
         // ── 구독 의도 딥링크: index Pro 카드 → app.html?intent=subscribe ──
         // 로그인/가입 완료 후 결제창 자동 오픈. 이미 유료·관리자면 조용히 통과.
         // URL이 인증 콜백에 의해 이미 지워졌을 수 있으므로 sessionStorage 값도 확인.

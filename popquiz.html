@@ -394,7 +394,7 @@ html{scrollbar-gutter:stable;}
     <div class="pm-title"><span class="ko">War Room은 로그인 후 볼 수 있어요</span><span class="en">War Room is available after you log in</span></div>
     <div class="pm-sub"><span class="ko">아직 계정이 없다면 무료로 가입해 시작해 보세요.</span><span class="en">Don&rsquo;t have an account yet? Signing up is free.</span></div>
     <div class="pm-btns">
-      <a href="app.html" class="btn btn-ghost"><span class="ko">로그인</span><span class="en">Log in</span></a>
+      <a href="app.html" id="pq-login-link" data-base="app.html" class="btn btn-ghost"><span class="ko">로그인</span><span class="en">Log in</span></a>
       <a href="/ea/?signup=1" class="btn btn-primary"><span class="ko">무료 가입</span><span class="en">Sign up free</span></a>
     </div>
     <button type="button" class="pm-later" onclick="pqCloseLogin()"><span class="ko">나중에 할게요</span><span class="en">Maybe later</span></button>
@@ -487,6 +487,15 @@ function renderQuestion(q){
 
 // War Room 상자 클릭 — 공개 페이지라 열람 대신 로그인·가입 팝업 (사용자 지시 2026-08-25)
 function wrLoginNotice(){
+  // 🆕 2026-12-10 (boss) — remember which question this was, so the app opens THAT War Room sheet after login.
+  try{
+    var _q = window._pqQid || '';
+    if(_q){
+      localStorage.setItem('px_pending_wrq', JSON.stringify({qid:_q, ts:Date.now()}));
+      var _a = document.getElementById('pq-login-link');
+      if(_a) _a.href = _a.getAttribute('data-base') + '?wrq=' + encodeURIComponent(_q);
+    }
+  }catch(e){}
   var bg = document.getElementById('pq-login-bg');
   if(bg) bg.classList.add('open');
 }
@@ -513,7 +522,7 @@ function onAnswer(chosen, correctIdx){
     if(res.error){ console.error(res.error); show('state-empty'); return; }
     var row = Array.isArray(res.data) ? res.data[0] : res.data;
     if(!row || !row.text || !row.options){ show('state-empty'); return; }
-    renderQuestion(row);
+    window._pqQid = row.question_id || ''; renderQuestion(row);
   }).catch(function(e){ console.error(e); show('state-empty'); });
 })();
 </script>
