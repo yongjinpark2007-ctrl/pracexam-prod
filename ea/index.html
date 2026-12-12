@@ -756,7 +756,7 @@
         <p class="fs-desc" id="fs-desc"></p>
       </div>
       </div>
-      <div class="cs-btns"><a class="cs-btn p" id="fs-yt" href="https://www.youtube.com/@PracExam-EA" target="_blank" rel="noopener"><span class="tri" aria-hidden="true">&#9654;</span>&nbsp;<span class="ko">YouTube에서 보기</span><span class="en">Watch on YouTube</span></a></div>
+      <div class="cs-btns"><a class="cs-btn p" id="fs-yt" href="https://www.youtube.com/playlist?list=PLPr1-yXbj2eA" target="_blank" rel="noopener"><span class="tri" aria-hidden="true">&#9654;</span>&nbsp;<span class="ko">YouTube에서 보기</span><span class="en">Watch on YouTube</span></a></div>
     </article>
   </div>
 </div></section>
@@ -2146,7 +2146,8 @@ window.addEventListener('DOMContentLoaded', function(){
       descEl.textContent = PXVideos.descOf(row, l);
       pill.textContent = PXVideos.pillOf(row, l);
       var id = PXVideos.idOf(row, l);
-      yt.href = 'https://www.youtube.com/shorts/' + id;
+      // 2026-12-12 boss: the Short card button opens the Shorts playlist (like the lecture card opens its series playlist)
+      yt.href = 'https://www.youtube.com/playlist?list=' + (l === 'ko' ? 'PLRgIwnpDX2g0' : 'PLPr1-yXbj2eA');
       yt.hidden = false;
     }
     draw(lang);
