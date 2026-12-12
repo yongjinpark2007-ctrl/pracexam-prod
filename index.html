@@ -200,8 +200,9 @@
   <section class="hero hub-hero"><div class="hub-grid">
     <div class="hub-left">
       <div class="eyebrow" data-ko="미국 자격시험 실전 문제은행" data-en="U.S. License Exam Practice">U.S. License Exam Practice</div>
-      <h1><span data-ko="미국 세무사 · EA, 부동산 시험 준비의 새로운 기준" data-en="Master Your U.S. License Exam">Master Your U.S. License Exam</span><br><em><span data-ko="EA, 부동산 라이센스 준비생을 위한 맞춤형 실전 문제" data-en="Tailored practice for Enrolled Agent and Real Estate candidates">Tailored practice for Enrolled Agent and Real Estate candidates</span></em></h1>
-      <p class="lede" data-ko="미국 자격시험, 실전처럼 풀고 한 번에 합격하세요. PracExam의 압도적 문제은행과 맞춤형 해설이 당신의 합격을 앞당깁니다." data-en="Practice the way you&#x27;ll be tested and pass on your first try. PracExam&#x27;s deep question bank and tailored explanations get you to a pass sooner.">Practice the way you'll be tested and pass on your first try. PracExam's deep question bank and tailored explanations get you to a pass sooner.</p>
+      <h1><span data-ko="미국 세무사 · EA, 부동산 시험 준비의 새로운 기준" data-en="Master Your U.S. License Exam">Master Your U.S. License Exam</span><br><em><span data-ko="EA 및 부동산 라이센스 취득을 위한 맞춤형 실전 솔루션" data-en="Tailored exam prep for Enrolled Agent and Real Estate licensing">Tailored exam prep for Enrolled Agent and Real Estate licensing</span></em></h1>
+      <!-- 2026-12-12 boss: sub-heading + lede = the boss's own wording (after drafts with Gemini). Never «문제만 푸는 곳이 아닙니다». -->
+      <p class="lede" data-ko="핵심을 꿰뚫는 War Room 이론부터 실전 감각을 극대화하는 고품질 문제 은행까지 한곳에 담았습니다. 단기간에 집중 완주를 원하는 수험생을 위해, 90일 내에 전 범위를 정복하는 체계적인 부트캠프 크래시 코스도 준비되어 있습니다." data-en="From War Room theory that gets straight to the core to a high-quality question bank that sharpens your exam instincts, it is all in one place. For candidates who want to finish fast, a structured 90-Day Exam Crash Course covers the whole exam in 90 days.">From War Room theory that gets straight to the core to a high-quality question bank that sharpens your exam instincts, it is all in one place. For candidates who want to finish fast, a structured 90-Day Exam Crash Course covers the whole exam in 90 days.</p>
       <a class="btn btn-primary hero-cta" href="#choose" data-ko="시험 선택 ↓" data-en="Select Your Exam ↓">Select Your Exam ↓</a>
       <p class="hub-free"><img src="/img/check-mark-light.png" alt="" width="22" height="20"><span data-ko="카드 등록 없이 30일 무료 · 매일 10문제" data-en="No credit card · 30 days free · 10 questions a day">No credit card · 30 days free · 10 questions a day</span></p>
     </div>
@@ -273,6 +274,56 @@
   </section>
 
   <!-- ═══ Crawlable text (plain HTML; Korean swaps in with the language toggle) ═══ -->
+  <!-- 2026-12-12 boss: one shared 90-Day Crash Course band for EA + Real Estate (no Part / state split). Boss: placed right under
+       «Which license are you working toward?»; its one button goes back up to the exam choice. No «Pro 플랜에 포함» pill here (boss: home only; landings keep it). Mountain-with-flag picture = the landing's (boss). -->
+  <style>
+.bcb-sec{padding-top:0;padding-bottom:48px}
+.bcb{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr);gap:22px 28px;align-items:center;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-left:5px solid #E07B2C;border-radius:16px;padding:30px 34px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(16,48,76,.06)}
+.bcb-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bcb-tag{font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#C2561A,#EE8A2C);border-radius:99px;padding:4px 11px}
+.bcb-pro{font-size:12px;font-weight:800;color:#C2561A;background:#FFF1E6;border:1px solid #F6D6B8;border-radius:99px;padding:3px 10px}
+.bcb h2{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em;font-size:clamp(22px,2.2vw,27px);margin:0 0 6px}
+.bcb-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px}.bcb-head h2{margin:0 6px 0 0}
+.bcb-exs{display:inline-flex;gap:6px;flex-wrap:nowrap}.bcb-ex{font-size:13px;font-weight:700;border-radius:99px;padding:4px 11px;border:1px solid currentColor;white-space:nowrap}.bcb-ex.ea{color:#3E716C}.bcb-ex.re{color:#10304C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bcb-ex.ea{color:#86C2BB}:root:not([data-theme="light"]) .bcb-ex.re{color:#9CC0E3}}:root[data-theme="dark"] .bcb-ex.ea{color:#86C2BB}:root[data-theme="dark"] .bcb-ex.re{color:#9CC0E3}
+.bcb-em{margin:0 0 18px;font-weight:700;color:#C2561A;font-size:17px}
+.bcb-btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1.5px solid #C2561A;color:#C2561A;font-weight:700;font-size:15px;text-decoration:none}
+.bcb-btn:hover{background:#C2561A;color:#fff}
+.bcb-top{grid-column:1/-1;grid-row:1;margin-bottom:-10px}
+.bcb-txt{grid-column:1;grid-row:2}
+.bcb-steps{grid-column:1;grid-row:3;display:grid;grid-template-columns:1fr;gap:10px}
+.bcb{position:relative}.bcb-top,.bcb-txt,.bcb-steps{position:relative;z-index:1}
+.bcb-art{position:absolute;z-index:0;right:-110px;bottom:0;width:66%;height:84%;display:block;pointer-events:none}
+html[lang="en"] .bcb-art{height:75%}
+.bcb-steps>div{display:flex;align-items:baseline;gap:14px;border:1px solid #F6D6B8;border-radius:12px;padding:12px 16px;background:#FFF8F2}
+.bcb-steps b{flex:0 0 165px;color:#C2561A;font-size:16px;white-space:nowrap}
+html[lang="ko"] .bcb-steps b{flex-basis:118px}
+.bcb-steps span{display:block;white-space:nowrap;font-size:14px;line-height:1.45;color:var(--ink-mid)}
+@media (min-width:1101px){.bcb{grid-template-columns:560px minmax(0,1fr)}html[lang="ko"] .bcb{grid-template-columns:490px minmax(0,1fr)}}
+@media (max-width:1100px){.bcb-steps span{white-space:normal}}
+@media (max-width:860px){.bcb{grid-template-columns:1fr;padding:24px 20px}.bcb-top,.bcb-txt,.bcb-steps,.bcb-art{grid-column:1;grid-row:auto}.bcb-top{margin-bottom:0}.bcb-art{position:static;width:100%;height:150px;order:1}.bcb-steps{order:2}}
+@media (max-width:520px){.bcb-steps>div{flex-direction:column;gap:2px}.bcb-steps b{flex:none}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bcb-pro{background:transparent;color:#F3A262;border-color:#7A4A26}:root:not([data-theme="light"]) .bcb-em,:root:not([data-theme="light"]) .bcb-steps b{color:#F3A262}:root:not([data-theme="light"]) .bcb-steps>div{border-color:#5A3B22;background:var(--surface)}:root:not([data-theme="light"]) .bcb-btn{color:#F3A262;border-color:#F3A262}}
+:root[data-theme="dark"] .bcb-pro{background:transparent;color:#F3A262;border-color:#7A4A26}:root[data-theme="dark"] .bcb-em,:root[data-theme="dark"] .bcb-steps b{color:#F3A262}:root[data-theme="dark"] .bcb-steps>div{border-color:#5A3B22;background:var(--surface)}:root[data-theme="dark"] .bcb-btn{color:#F3A262;border-color:#F3A262}
+</style>
+  <section class="wrap bcb-sec" id="crash-course" aria-labelledby="bcb-h">
+    <div class="bcb">
+      <div class="bcb-top">
+        <div class="bcb-tags"><span class="bcb-tag" data-ko="NEW · 부트캠프" data-en="NEW · CRASH COURSE">NEW · CRASH COURSE</span></div>
+        <div class="bcb-head"><h2 id="bcb-h" data-ko="90일 단기 완성 부트캠프" data-en="90-Day Exam Crash Course">90-Day Exam Crash Course</h2><span class="bcb-exs"><span class="bcb-ex ea" data-ko="미국 세무사 · EA" data-en="Enrolled Agent, EA">Enrolled Agent, EA</span><span class="bcb-ex re" data-ko="미국 부동산 라이센스" data-en="Real Estate License">Real Estate License</span></span></div>
+      </div>
+      <div class="bcb-txt">
+        <p class="bcb-em" data-ko="하루 90분, 90일이면 시험 범위 완성." data-en="90 minutes a day, 90 days for the whole exam.">90 minutes a day, 90 days for the whole exam.</p>
+        <a class="bcb-btn" href="#choose" data-ko="위에서 시험을 고르고 시작하세요 ↑" data-en="Pick your exam above to start ↑">Pick your exam above to start ↑</a>
+      </div>
+      <svg class="bcb-art" viewBox="0 0 520 270" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M40 270 L330 44 L420 124 L455 100 L560 270Z" fill="#FBE7D6"/><path d="M300 270 L430 154 L470 190 L490 176 L560 270Z" fill="#F6D6B8" opacity=".8"/><path d="M330 44 L356 64 L344 66 L360 82 L330 70 L316 76Z" fill="#fff" opacity=".9"/><path d="M120 258 L250 238 L170 210 L292 186 L215 154 L310 132 L262 104 L322 80 L330 50" fill="none" stroke="#EE8A2C" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="258" r="6" fill="#EE8A2C"/><circle cx="292" cy="186" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><circle cx="310" cy="132" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><path d="M330 48 V10" stroke="#C2561A" stroke-width="3.5" stroke-linecap="round"/><path d="M330 10 L362 20 L330 30Z" fill="#EE8A2C"/><g font-size="13" font-weight="800" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4"><text x="70" y="246" fill="#B98A68">Day 1</text><text x="302" y="192" fill="#B98A68">Day 30</text><text x="320" y="137" fill="#B98A68">Day 60</text><text x="370" y="24" fill="#C2561A">Day 90</text></g></svg>
+      <div class="bcb-steps">
+        <div><b data-ko="핵심 이론 30분" data-en="Core theory · 30 min">Core theory · 30 min</b><span data-ko="그날의 필수 개념을 집중적으로 익힙니다." data-en="Focus on the day's must-know concepts.">Focus on the day's must-know concepts.</span></div>
+        <div><b data-ko="실전 문제 60분" data-en="Practice · 60 min">Practice · 60 min</b><span data-ko="배운 주제를 실제 문제에 바로 적용해 봅니다." data-en="Apply what you just learned to exam-style questions.">Apply what you just learned to exam-style questions.</span></div>
+        <div><b>Day 1 → Day 90</b><span data-ko="시험 전 범위를 처음부터 끝까지 빈틈없이 완주합니다." data-en="Cover the whole exam from start to finish, with no gaps.">Cover the whole exam from start to finish, with no gaps.</span></div>
+      </div>
+    </div>
+  </section>
   <section class="wrap hub-text">
     <!-- ═══ ABOUT (사업자 정보 고지 — 광고 심사용, 강조 최소화) ═══ -->
 <section id="about"><div>
