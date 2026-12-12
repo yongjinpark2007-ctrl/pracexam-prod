@@ -6635,7 +6635,7 @@ function ensureVideoLib(){
   if(_VID.ready) return _VID.ready;
   _VID.ready = new Promise(function(res, rej){
     try{
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/videos.css?v=20261129a'; document.head.appendChild(l);
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/videos.css?v=20261212yt'; document.head.appendChild(l);
       var s = document.createElement('script'); s.src = '/videos.js?v=20261104t';
       s.onload = function(){ _vidInit(); res(); };
       s.onerror = function(){ _VID.ready = null; rej(new Error('videos.js load failed')); };

@@ -86,7 +86,7 @@
 }
 .fs-text .vx-toggle{margin-bottom:22px;}
 .fs-actions{display:flex; flex-wrap:wrap; gap:12px; align-items:center;}
-.fs-yt{display:inline-block; margin-top:14px; font-size:13px; color:var(--text-muted);}
+.fs-yt{display:inline-flex; align-items:center; gap:6px; margin-top:14px; font-size:13px; color:var(--text-muted);}
 .fs-yt:hover{color:var(--navy);}
 .fs-skel-line{height:18px; border-radius:8px; margin-bottom:12px;}
 @media (max-width:767px){
@@ -137,3 +137,6 @@
    Keep whole words on every page that uses these blocks, and balance title lines so one word is not left alone. */
 .fs-text h2, .fs-text .fs-desc, .vp-card h3, .vx-pill{word-break:keep-all; overflow-wrap:break-word;}
 .fs-text h2, .vp-card h3{text-wrap:balance;}
+
+/* boss 2026-12-12: red YouTube icon only on the «YouTube에서 보기 / Watch on YouTube» buttons */
+.yt-ic{width:22px; height:16px; flex:none; display:inline-block; vertical-align:-3px;}
