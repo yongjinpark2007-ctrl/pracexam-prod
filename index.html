@@ -293,8 +293,11 @@
 .bcb-txt{grid-column:1;grid-row:2}
 .bcb-steps{grid-column:1;grid-row:3;display:grid;grid-template-columns:1fr;gap:10px}
 .bcb{position:relative}.bcb-top,.bcb-txt,.bcb-steps{position:relative;z-index:1}
-.bcb-art{position:absolute;z-index:0;right:-150px;bottom:0;width:80%;height:94%;display:block;pointer-events:none}
-html[lang="en"] .bcb-art{height:84%}
+.bcb-art{position:absolute;z-index:0;right:0;bottom:0;height:86%;width:auto;aspect-ratio:520/270;transform:translateX(16%);display:block;pointer-events:none}
+html[lang="en"] .bcb-art{height:74%}
+@media (min-width:1101px) and (max-width:1149px){.bcb-art{height:80%}html[lang="en"] .bcb-art{height:68%}}
+@media (min-width:861px) and (max-width:1100px){.bcb-art,html[lang="en"] .bcb-art{height:56%}}
+@media (min-width:861px) and (max-width:960px){.bcb-art,html[lang="en"] .bcb-art{height:46%}}
 .bcb-steps>div{display:flex;align-items:baseline;gap:14px;border:1px solid #F6D6B8;border-radius:12px;padding:12px 16px;background:#FFF8F2}
 .bcb-steps b{flex:0 0 212px;color:#C2561A;font-size:16px;white-space:nowrap}
 html[lang="ko"] .bcb-steps b{flex-basis:118px}
