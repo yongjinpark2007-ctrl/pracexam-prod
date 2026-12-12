@@ -22,3 +22,6 @@
 /ea/videos     /ea/#videos  302
 /ea/videos/    /ea/#videos  302
 /ea/%23videos  /ea/#videos  302
+# 2026-12-12  Boss typed pracexam.com/ea/video (no «s») and got 404 → same section.
+/ea/video      /ea/#videos  302
+/ea/video/     /ea/#videos  302
