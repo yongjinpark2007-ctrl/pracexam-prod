@@ -17,3 +17,8 @@
 /real-estate/english/  /re/     301
 /real-estate           /re/     301
 /real-estate/*         /re/     301
+# 2026-12-12  Instagram saves «#» in profile links as «%23» (pracexam.com/ea/%23videos was 404). Short link for social profiles:
+# pracexam.com/ea/videos → the EA landing «동영상 강의 / VIDEO LESSONS» section. 302 so the target can change later.
+/ea/videos     /ea/#videos  302
+/ea/videos/    /ea/#videos  302
+/ea/%23videos  /ea/#videos  302
