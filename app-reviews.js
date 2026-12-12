@@ -418,10 +418,15 @@
   }
 
   // Dashboard ask card: shown once the customer can review; «나중에» hides it for 14 days.
+  // boss 2026-12-12: the «나중에» time is also kept on the account (profiles.review_ask_later_at via snooze_review_ask),
+  // so the card stays hidden on the customer's other browsers and devices too, not only the one they tapped on.
   var ASK_DAYS = 14;
   function askKey(){ try { return 'px_review_ask_later_' + (SB_USER ? SB_USER.id : 'anon'); } catch(e){ return 'px_review_ask_later'; } }
   function askSnoozed(){
-    try { var t = +localStorage.getItem(askKey()) || 0; return !!t && (Date.now() - t) < ASK_DAYS * 864e5; } catch(e){ return false; }
+    var win = ASK_DAYS * 864e5, now = Date.now();
+    try { var t = +localStorage.getItem(askKey()) || 0; if (t && (now - t) < win) return true; } catch(e){}
+    var s = INFO && INFO.ask_later_at ? Date.parse(String(INFO.ask_later_at).replace(/(\.\d{3})\d+/, '$1')) : 0;   // Postgres sends microseconds; older Safari wants 3 digits
+    return !!s && (now - s) < win;
   }
   function renderDashAsk(){
     // boss 2026-11-16: right ABOVE «약점 보강» (was above the mock card) - it shows only to some customers and needs their attention
@@ -435,7 +440,12 @@
       + '<div class="rv-ask-b"><button class="btn-navy" type="button" id="rv-ask-write">' + esc(L('리뷰 작성하기', 'Write a Review')) + '</button>'
       + '<button class="btn-ghost" type="button" id="rv-ask-later">' + esc(L('나중에', 'Later')) + '</button></div></div>';
     box.querySelector('#rv-ask-write').onclick = function(){ openReview(); };
-    box.querySelector('#rv-ask-later').onclick = function(){ try { localStorage.setItem(askKey(), String(Date.now())); } catch(e){} box.innerHTML = ''; };
+    box.querySelector('#rv-ask-later').onclick = function(){
+      try { localStorage.setItem(askKey(), String(Date.now())); } catch(e){}
+      if (INFO) INFO.ask_later_at = new Date().toISOString();
+      box.innerHTML = '';
+      rpc('snooze_review_ask', {}).catch(function(e){ console.warn('snooze_review_ask', e && e.message); });
+    };
   }
 
   function refreshUi(){
