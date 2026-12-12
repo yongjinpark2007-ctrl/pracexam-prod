@@ -293,13 +293,13 @@
 .bcb-txt{grid-column:1;grid-row:2}
 .bcb-steps{grid-column:1;grid-row:3;display:grid;grid-template-columns:1fr;gap:10px}
 .bcb{position:relative}.bcb-top,.bcb-txt,.bcb-steps{position:relative;z-index:1}
-.bcb-art{position:absolute;z-index:0;right:-110px;bottom:0;width:66%;height:84%;display:block;pointer-events:none}
-html[lang="en"] .bcb-art{height:76%}
+.bcb-art{position:absolute;z-index:0;right:-150px;bottom:0;width:80%;height:94%;display:block;pointer-events:none}
+html[lang="en"] .bcb-art{height:84%}
 .bcb-steps>div{display:flex;align-items:baseline;gap:14px;border:1px solid #F6D6B8;border-radius:12px;padding:12px 16px;background:#FFF8F2}
 .bcb-steps b{flex:0 0 212px;color:#C2561A;font-size:16px;white-space:nowrap}
 html[lang="ko"] .bcb-steps b{flex-basis:118px}
 .bcb-steps span{display:block;white-space:nowrap;font-size:14px;line-height:1.45;color:var(--ink-mid)}
-@media (min-width:1101px){.bcb{grid-template-columns:650px minmax(0,1fr)}html[lang="ko"] .bcb{grid-template-columns:570px minmax(0,1fr)}}
+@media (min-width:1101px){.bcb{grid-template-columns:590px minmax(0,1fr)}html[lang="ko"] .bcb{grid-template-columns:545px minmax(0,1fr)}}
 @media (max-width:1100px){.bcb-steps span{white-space:normal}}
 @media (max-width:860px){.bcb{grid-template-columns:1fr;padding:24px 20px}.bcb-top,.bcb-txt,.bcb-steps,.bcb-art{grid-column:1;grid-row:auto}.bcb-top{margin-bottom:0}.bcb-art{position:static;width:100%;height:150px;order:1}.bcb-steps{order:2}}
 @media (max-width:520px){.bcb-steps>div{flex-direction:column;gap:2px}.bcb-steps b{flex:none}}
@@ -316,7 +316,7 @@ html[lang="ko"] .bcb-steps b{flex-basis:118px}
         <p class="bcb-em" data-ko="하루 90분, 90일이면 시험 범위 완성." data-en="90 minutes a day, 90 days for the whole exam.">90 minutes a day, 90 days for the whole exam.</p>
         <a class="bcb-btn" href="#choose" data-ko="위에서 시험을 고르고 시작하세요 ↑" data-en="Pick your exam above to start ↑">Pick your exam above to start ↑</a>
       </div>
-      <svg class="bcb-art" viewBox="0 0 520 270" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M40 270 L330 44 L420 124 L455 100 L560 270Z" fill="#FBE7D6"/><path d="M300 270 L430 154 L470 190 L490 176 L560 270Z" fill="#F6D6B8" opacity=".8"/><path d="M330 44 L356 64 L344 66 L360 82 L330 70 L316 76Z" fill="#fff" opacity=".9"/><path d="M200 258 L250 238 L170 210 L292 186 L215 154 L310 132 L262 104 L322 80 L330 50" fill="none" stroke="#EE8A2C" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="200" cy="258" r="6" fill="#EE8A2C"/><circle cx="292" cy="186" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><circle cx="310" cy="132" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><path d="M330 48 V10" stroke="#C2561A" stroke-width="3.5" stroke-linecap="round"/><path d="M330 10 L362 20 L330 30Z" fill="#EE8A2C"/><g font-size="13" font-weight="800" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4"><text x="150" y="246" fill="#B98A68">Day 1</text><text x="302" y="192" fill="#B98A68">Day 30</text><text x="320" y="137" fill="#B98A68">Day 60</text><text x="370" y="24" fill="#C2561A">Day 90</text></g></svg>
+      <svg class="bcb-art" viewBox="0 0 520 270" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M40 270 L330 44 L420 124 L455 100 L560 270Z" fill="#FBE7D6"/><path d="M300 270 L430 154 L470 190 L490 176 L560 270Z" fill="#F6D6B8" opacity=".8"/><path d="M330 44 L356 64 L344 66 L360 82 L330 70 L316 76Z" fill="#fff" opacity=".9"/><path d="M120 258 L250 238 L170 210 L292 186 L215 154 L310 132 L262 104 L322 80 L330 50" fill="none" stroke="#EE8A2C" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="258" r="6" fill="#EE8A2C"/><circle cx="292" cy="186" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><circle cx="310" cy="132" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><path d="M330 48 V10" stroke="#C2561A" stroke-width="3.5" stroke-linecap="round"/><path d="M330 10 L362 20 L330 30Z" fill="#EE8A2C"/><g font-size="13" font-weight="800" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4"><text x="132" y="245" fill="#B98A68">Day 1</text><text x="302" y="192" fill="#B98A68">Day 30</text><text x="320" y="137" fill="#B98A68">Day 60</text><text x="370" y="24" fill="#C2561A">Day 90</text></g></svg>
       <div class="bcb-steps">
         <div><b data-ko="핵심 이론 30분" data-en="Study notes · 30 min">Study notes · 30 min</b><span data-ko="그날의 필수 개념을 집중적으로 익힙니다." data-en="Focus on the day's must-know concepts.">Focus on the day's must-know concepts.</span></div>
         <div><b data-ko="실전 문제 60분" data-en="Practice questions · 60 min">Practice questions · 60 min</b><span data-ko="배운 주제를 실제 문제에 바로 적용해 봅니다." data-en="Apply what you just learned to exam-style questions.">Apply what you just learned to exam-style questions.</span></div>
