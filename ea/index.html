@@ -802,14 +802,7 @@
   </div>
 </section>
 
-<!-- ═══ FEATURED SHORT (2026-10-16) — 히어로 바로 아래. 최신 무료 쇼츠 1개. 0건/실패면 통째로 숨김. 데이터·재생은 videos.js 공용 ═══ -->
-<!-- 2026-11-16 (boss): the band is split in two — left = latest video, right = latest IRS weekly news (#nw-land, written in
-     on the server by functions/_middleware.js from public_irs_news). Each half hides itself on its own failure. -->
-<section class="fs-section fs-news-only" id="fs-section" aria-label="IRS weekly Tax Tips">
-  <div class="wrap fs-split">
-  <aside class="nw-land" id="nw-land" aria-label="IRS weekly Tax Tips" hidden></aside>
-  </div>
-</section>
+<!-- 2026-12-12 boss: the IRS Weekly Tax Tip band (#fs-section / #nw-land) was removed — the ticker at the top already links to those pages. The latest Short now sits in #videos. -->
 <noscript><style>#fs-video{display:none;}.cs-grid{grid-template-columns:minmax(0,1fr)!important}</style></noscript>
 
 <!-- ═══ CUSTOMER REVIEWS (2026-11-13) — compact, right after Features so visitors see it early (boss). Hidden until 3+ published; English view shows English reviews only ═══ -->
@@ -2122,7 +2115,7 @@ window.addEventListener('DOMContentLoaded', function(){
     if(vs) vs.classList.add('cs-noshort');
     if(footLink) footLink.hidden = true;
   }
-  // 2026-12-12: #fs-section now holds only the IRS news (#nw-land, filled on the server); hide the band when that is empty
+  // 2026-12-12: #fs-section (IRS news band) was removed from the page; these lines do nothing if it is absent
   var nwBox = document.getElementById('nw-land');
   if(sec && (!nwBox || nwBox.hidden)) sec.hidden = true;
   if(!document.getElementById('fs-video') || !window.PXVideos){ giveUp(); return; }
