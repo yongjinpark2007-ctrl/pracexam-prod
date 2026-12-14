@@ -2498,6 +2498,7 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
     <div style="background:var(--card-bg);border:1px solid var(--border-clr);border-radius:14px;padding:1.25rem;">
       <div style="font-size:15.5px;color:var(--text-mid);line-height:1.75;" id="trial-status-text"></div>
       <div id="trial-status-action" style="margin-top:12px;"></div>
+      <div id="withdraw-area" style="margin-top:14px;text-align:right;"></div>
     </div>
   </div>
 
@@ -4788,6 +4789,8 @@ function updateTrialStatusUI(){
   } else {
     card.style.display = 'none'; return;
   }
+  try{ renderWithdrawArea(); }catch(e){ console.warn('withdraw area:', e); }
+  if(_wdStatusLine(txt)) return;
   _memBoth(txt, 're');
 }
 
@@ -5205,17 +5208,148 @@ function showMembershipModal(){
       '<div style="font-size:36px;margin-bottom:.4rem;">✅</div>' +
       '<div style="font-size:18px;font-weight:800;margin-bottom:.3rem;">' + t('membership_title') + '</div>' +
       '<div style="font-size:14px;color:var(--text-mid);line-height:1.8;margin-bottom:1rem;">' +
-        t('trial_paid') +
-        (_until ? ('<br>' + t('paid_until_label') + ': <strong>' + _until + '</strong>') : '') +
+        ((typeof _WD !== 'undefined' && _WD.after) ? _wdMsg() : (t('trial_paid') +
+        (_until ? ('<br>' + t('paid_until_label') + ': <strong>' + _until + '</strong>') : ''))) +
       '</div>' +
       (((S.planCode || '').slice(0, 4) === 'comp')
         ? '<div style="font-size:11.5px;color:var(--text-mid);line-height:1.6;margin-bottom:1.1rem;">' + t('comp_membership_note') + '</div>'
         : '<button class="btn-navy" style="width:100%;margin-bottom:8px;" onclick="openCustomerPortal()">' + t('manage_portal') + '</button>' +
           '<div style="font-size:11.5px;color:var(--text-mid);line-height:1.6;margin-bottom:1.1rem;">' + t('manage_portal_note') + '</div>') +
       '<button class="btn-ghost" style="width:100%;" onclick="closeModal()">' + t('close') + '</button>' +
+      (_WD.after ? '' : '<div style="margin-top:14px;"><a href="#" onclick="openWithdrawModal();return false;" style="font-size:12.5px;color:var(--text-muted);text-decoration:underline;">' + (LANG === 'en' ? 'Delete account' : '회원 탈퇴') + '</a></div>') +
     '</div>';
   document.getElementById('modal-bg').classList.add('open');
 }
+
+// ── 회원 탈퇴 (boss 2026-12-13 «앱의 멤버십 메뉴에 해지뿐만 아니라 회원 탈퇴 메뉴도 추가해 주세요») ──
+// Server = Edge Function account-withdraw. Rule (boss 2026-12-13): paid time left -> keep it, the account is
+// deleted after it ends (daily job); no paid time left -> deleted at once. Auto-renew is canceled on request.
+// The pending date comes from account_withdrawals (member may read own row).
+var _WD = { after: null, loaded: false };   // own global: const S is declared further down the file
+async function _wdLoad(){
+  if(!SB_USER || SB_USER.id === ADMIN_UID) return;
+  try{
+    const r = await sb.from('account_withdrawals').select('delete_after, deleted_at, withdrawn_at').eq('user_id', SB_USER.id).maybeSingle();
+    _WD.after = (!r.error && r.data && !r.data.deleted_at && !r.data.withdrawn_at) ? r.data.delete_after : null;
+  }catch(e){ console.warn('withdraw status:', e && e.message); }
+  _WD.loaded = true;
+  if(_WD.after){ try{ updateTrialStatusUI(); }catch(e){} } else renderWithdrawArea();
+}
+function _wdMsg(){
+  return LANG === 'en' ? ('Account deletion requested. Your account will be deleted after ' + _wdDate(_WD.after) + '.')
+                       : ('회원 탈퇴가 신청되었습니다. ' + _wdDate(_WD.after) + ' 이후 계정이 삭제됩니다.');
+}
+// Pending withdrawal: the membership status line says only that (no billing date, no «unlimited access»).
+// Bumps _memSeq so an EA/RE line render already in flight cannot write over it.
+function _wdStatusLine(txt){
+  if(typeof _WD === 'undefined' || !_WD.after || !txt) return false;
+  try{ _memSeq++; }catch(e){}
+  txt.textContent = _wdMsg();
+  return true;
+}
+function _wdDate(ts){ return new Date(ts).toLocaleDateString(LANG === 'en' ? 'en-US' : 'ko-KR'); }
+function renderWithdrawArea(){
+  var el = document.getElementById('withdraw-area');
+  if(!el) return;
+  if(!SB_USER || SB_USER.id === ADMIN_UID){ el.innerHTML = ''; return; }
+  if(!_WD.loaded){ el.innerHTML = ''; _wdLoad(); return; }
+  var en = LANG === 'en';
+  if(_WD.after){ el.innerHTML = ''; return; }   // the request is shown in the status line instead (_wdStatusLine)
+  el.innerHTML = '<a href="#" onclick="openWithdrawModal();return false;" style="font-size:13px;color:var(--text-muted);text-decoration:underline;">' +
+    (en ? 'Delete account' : '회원 탈퇴') + '</a>';
+}
+function _wdBox(inner){
+  var mc = document.getElementById('modal-content');
+  if(!mc) return;
+  mc.innerHTML = '<div style="padding:.5rem 0;text-align:left;">' +
+    '<div style="font-size:18px;font-weight:800;margin-bottom:.7rem;color:var(--text-main);">' + (LANG === 'en' ? 'Delete account' : '회원 탈퇴') + '</div>' +
+    inner + '</div>';
+  document.getElementById('modal-bg').classList.add('open');
+}
+function _wdP(txt){ return '<div style="font-size:14px;color:var(--text-mid);line-height:1.7;margin-bottom:.8rem;">' + txt + '</div>'; }
+function _wdErr(){
+  var en = LANG === 'en';
+  _wdBox(_wdP(en ? "We couldn't complete this. Please email hello@pracexam.com and we will take care of it."
+                 : '처리하지 못했습니다. hello@pracexam.com 으로 메일을 보내 주시면 처리해 드리겠습니다.') +
+    '<button class="btn-ghost" style="width:100%;" onclick="closeModal()">' + t('close') + '</button>');
+}
+async function openWithdrawModal(){
+  if(!SB_USER || SB_USER.id === ADMIN_UID) return;
+  var en = LANG === 'en';
+  _wdBox(_wdP(en ? 'Checking…' : '확인 중입니다…'));
+  var data = null;
+  try{
+    const r = await sb.functions.invoke('account-withdraw', { body: { action: 'preview' } });
+    if(r.error) throw r.error;
+    data = r.data;
+  }catch(e){ console.warn('withdraw preview:', e); _wdErr(); return; }
+  if(!data){ _wdErr(); return; }
+  if(data.already){
+    _WD.after = data.delete_after; renderWithdrawArea();
+    _wdBox(_wdP(en ? ('You have already asked to delete your account. It will be deleted after ' + _wdDate(data.delete_after) + '.')
+                   : ('이미 회원 탈퇴를 신청하셨습니다. ' + _wdDate(data.delete_after) + ' 이후 계정이 삭제됩니다.')) +
+      '<button class="btn-ghost" style="width:100%;" onclick="closeModal()">' + t('close') + '</button>');
+    return;
+  }
+  var word = en ? 'DELETE' : '탈퇴';
+  // one sentence says what is deleted, when, and that it cannot be undone (boss 2026-12-13: no repeated «삭제»)
+  var incl = en ? ' This includes practice answers, mock exams, and War Room history.' : ' 문제 풀이, 모의고사, War Room 기록이 모두 포함됩니다.';
+  var body;
+  if(data.mode === 'scheduled' && data.delete_after){
+    var d = _wdDate(data.delete_after);
+    body = _wdP(data.has_sub
+        ? (en ? ('Auto-renewal will be canceled, and you keep access until ' + d + ', when your current period ends.')
+              : ('구독 자동 결제는 해지되고, 남은 이용 기간이 끝나는 ' + d + '까지 계속 이용하실 수 있습니다.'))
+        : (en ? ('You keep access until ' + d + ', when your current period ends.')
+              : ('남은 이용 기간이 끝나는 ' + d + '까지 계속 이용하실 수 있습니다.'))) +
+      _wdP((en ? 'After that, your account and all study records are deleted and cannot be recovered.'
+               : '그 뒤에 계정과 모든 학습 기록이 삭제되며 되돌릴 수 없습니다.') + incl);
+  } else {
+    body = _wdP((en ? 'Your account and all study records will be deleted right away and cannot be recovered.'
+                    : '신청하시면 계정과 모든 학습 기록이 바로 삭제되며 되돌릴 수 없습니다.') + incl);
+  }
+  _wdBox(
+    body +
+    _wdP(en ? 'Refunds follow our <a href="/refund" target="_blank" rel="noopener" style="color:var(--text-main);text-decoration:underline;">refund policy</a>.'
+            : '환불은 <a href="/refund" target="_blank" rel="noopener" style="color:var(--text-main);text-decoration:underline;">환불 정책</a>에 따릅니다.') +
+    '<label style="display:block;font-size:13px;font-weight:700;color:var(--text-muted);margin:.4rem 0 6px;">' +
+      (en ? 'To continue, type DELETE below.' : '계속하시려면 아래 칸에 탈퇴 라고 입력해 주세요.') + '</label>' +
+    '<input id="wd-confirm" type="text" autocomplete="off" oninput="_wdCheck(\'' + word + '\')" style="width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;padding:10px 12px;border:1px solid var(--border-clr);border-radius:10px;margin-bottom:1rem;">' +
+    '<div style="display:flex;gap:10px;">' +
+      '<button class="btn-ghost" style="flex:1;" onclick="closeModal()">' + (en ? 'Cancel' : '취소') + '</button>' +
+      '<button id="wd-go" class="btn-navy" style="flex:1;background:#e2453f;border-color:#e2453f;color:#fff;opacity:.45;" disabled onclick="confirmWithdraw()">' + (en ? 'Delete account' : '회원 탈퇴') + '</button>' +
+    '</div>');
+}
+function _wdCheck(word){
+  var i = document.getElementById('wd-confirm'), b = document.getElementById('wd-go');
+  if(!i || !b) return;
+  var ok = i.value.trim().toUpperCase() === word.toUpperCase();
+  b.disabled = !ok; b.style.opacity = ok ? '1' : '.45';
+}
+async function confirmWithdraw(){
+  var b = document.getElementById('wd-go');
+  if(b){ b.disabled = true; b.style.opacity = '.45'; }
+  var en = LANG === 'en';
+  var data = null;
+  try{
+    const r = await sb.functions.invoke('account-withdraw', { body: { action: 'request', confirm: true } });
+    if(r.error) throw r.error;
+    data = r.data;
+  }catch(e){ console.warn('withdraw request:', e); _wdErr(); return; }
+  if(!data || !data.done){ _wdErr(); return; }
+  if(data.done === 'deleted'){
+    _wdBox(_wdP(en ? 'Your account has been deleted. Thank you for studying with PracExam.'
+                   : '계정이 삭제되었습니다. 그동안 PracExam을 이용해 주셔서 감사합니다.') +
+      '<button class="btn-navy" style="width:100%;" onclick="confirmLogout()">' + (en ? 'OK' : '확인') + '</button>');
+    return;
+  }
+  _WD.after = data.delete_after;
+  try{ updateTrialStatusUI(); }catch(e){}
+  _wdBox(_wdP(en ? ('Your request has been received. You keep access until ' + _wdDate(data.delete_after) + ', and your account is deleted after that.')
+                 : ('회원 탈퇴 신청이 접수되었습니다. ' + _wdDate(data.delete_after) + '까지 계속 이용하실 수 있으며, 그 뒤에 계정이 삭제됩니다.')) +
+    '<button class="btn-navy" style="width:100%;" onclick="closeModal()">' + (en ? 'OK' : '확인') + '</button>');
+}
+
 
 // 고객 포털 열기 — Paddle 보안 페이지(해지·카드변경·영수증)로 인증된 링크 발급 후 새 탭
 async function openCustomerPortal(){
