@@ -5080,21 +5080,24 @@ async function openWithdrawModal(){
     return;
   }
   var word = en ? 'DELETE' : '탈퇴';
-  var when;
+  // one sentence says what is deleted, when, and that it cannot be undone (boss 2026-12-13: no repeated «삭제»)
+  var incl = en ? ' This includes practice answers, mock exams, and War Room history.' : ' 문제 풀이, 모의고사, War Room 기록이 모두 포함됩니다.';
+  var body;
   if(data.mode === 'scheduled' && data.delete_after){
     var d = _wdDate(data.delete_after);
-    when = data.has_sub
-      ? (en ? ('Auto-renewal will be canceled. You keep access until ' + d + ', when your current period ends. Your account is deleted after that.')
-            : ('구독 자동 결제는 해지되고, 남은 이용 기간이 끝나는 ' + d + '까지 계속 이용하실 수 있습니다. 그 뒤에 계정이 삭제됩니다.'))
-      : (en ? ('You keep access until ' + d + ', when your current period ends. Your account is deleted after that.')
-            : ('남은 이용 기간이 끝나는 ' + d + '까지 계속 이용하실 수 있으며, 그 뒤에 계정이 삭제됩니다.'));
+    body = _wdP(data.has_sub
+        ? (en ? ('Auto-renewal will be canceled, and you keep access until ' + d + ', when your current period ends.')
+              : ('구독 자동 결제는 해지되고, 남은 이용 기간이 끝나는 ' + d + '까지 계속 이용하실 수 있습니다.'))
+        : (en ? ('You keep access until ' + d + ', when your current period ends.')
+              : ('남은 이용 기간이 끝나는 ' + d + '까지 계속 이용하실 수 있습니다.'))) +
+      _wdP((en ? 'After that, your account and all study records are deleted and cannot be recovered.'
+               : '그 뒤에 계정과 모든 학습 기록이 삭제되며 되돌릴 수 없습니다.') + incl);
   } else {
-    when = en ? 'Your account will be deleted right away.' : '신청하시면 계정이 바로 삭제됩니다.';
+    body = _wdP((en ? 'Your account and all study records will be deleted right away and cannot be recovered.'
+                    : '신청하시면 계정과 모든 학습 기록이 바로 삭제되며 되돌릴 수 없습니다.') + incl);
   }
   _wdBox(
-    _wdP(en ? 'Deleting your account removes your account and all study records: practice answers, mock exams, and War Room history. This cannot be undone.'
-            : '탈퇴하면 계정과 모든 학습 기록이 삭제되며 되돌릴 수 없습니다. 문제 풀이, 모의고사, War Room 기록이 모두 포함됩니다.') +
-    _wdP(when) +
+    body +
     _wdP(en ? 'Refunds follow our <a href="/refund" target="_blank" rel="noopener" style="color:var(--text-main);text-decoration:underline;">refund policy</a>.'
             : '환불은 <a href="/refund" target="_blank" rel="noopener" style="color:var(--text-main);text-decoration:underline;">환불 정책</a>에 따릅니다.') +
     '<label style="display:block;font-size:13px;font-weight:700;color:var(--text-muted);margin:.4rem 0 6px;">' +
