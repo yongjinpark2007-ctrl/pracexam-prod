@@ -1887,7 +1887,6 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
         <button class="nav-btn" id="nav-study-tips" type="button" onclick="openTipsPage('study')"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span data-i18n="nav_studytips">Study Tips</span></button>
         <button class="nav-btn" id="nav-exam-tips" type="button" onclick="openTipsPage('exam')"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.76.76 1.23 1.52 1.41 2.5"/></svg><span data-i18n="nav_examguide">Exam Guide</span></button>
         <div class="nav-more-sec" data-i18n="nav_sec_acct">Account</div>
-        <button class="nav-btn" id="nav-upgrade-item" type="button" style="display:none;" onclick="showPricingModal()"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg><span data-i18n="nav_upgrade">업그레이드</span></button>
         <button class="nav-btn" id="nav-settings" onclick="showScreen('settings');closeDrawer()"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
         </div>
       </div>
@@ -4530,7 +4529,6 @@ function _syncUpgradeNav(){
     + '<button onclick="showPricingModal()" style="border:0;border-radius:999px;padding:8px 18px;font-weight:700;font-size:14px;'
     + 'background:#DD8F75;color:#fff;cursor:pointer;">' + (en ? 'Subscribe' : '구독하기') + '</button>';
   b.style.display = show ? 'flex' : 'none';
-  var ui = document.getElementById('nav-upgrade-item'); if(ui) ui.style.display = show ? '' : 'none';
 }
 function updateTrialStatusUI(){
   try{ updateMarketingConsentUI(); }catch(e){}   // 마케팅 토글도 함께 갱신 (early return 전에)
@@ -4868,6 +4866,8 @@ function pollEntitlement(tries){
 //      ("$29.00" · "₩39,000"). 다시 포맷하거나 100 으로 나누지 말 것 —
 //      원화·엔화는 소수점이 없어서 나누면 100배 작아진다.
 //   🔴 실패해도 화면이 비면 안 된다 — 못 가져오면 기본 문구($29)를 그대로 쓴다.
+// Paddle gives "$29.00": drop a zero cents part so it reads "$29" like the landing (boss 2026-12-13). "₩39,000" stays as is.
+function _pmFmt(s){ return String(s).replace(/[.,]00(?=\D*$)/, ''); }
 var _pePriceStr = null;                 // 예) "$29.00" · "₩39,000"
 var _pePricePromise = null;
 
@@ -4879,7 +4879,7 @@ function peFetchPrice(){
     .then(function(res){
       var li = res && res.data && res.data.details && res.data.details.lineItems;
       if(li && li[0] && li[0].formattedTotals && li[0].formattedTotals.total){
-        _pePriceStr = String(li[0].formattedTotals.total);
+        _pePriceStr = _pmFmt(li[0].formattedTotals.total);
       }
       return _pePriceStr;
     })
@@ -4897,7 +4897,7 @@ function peFetchPriceQ(){
   _peQPromise = Paddle.PricePreview({ items: [{ priceId: PADDLE_PRICE_QUARTERLY, quantity: 1 }] })
     .then(function(res){
       var li = res && res.data && res.data.details && res.data.details.lineItems;
-      if(li && li[0] && li[0].formattedTotals && li[0].formattedTotals.total) _peQStr = String(li[0].formattedTotals.total);
+      if(li && li[0] && li[0].formattedTotals && li[0].formattedTotals.total) _peQStr = _pmFmt(li[0].formattedTotals.total);
       return _peQStr;
     })
     .catch(function(e){ console.warn('PricePreview(3-month) failed:', e); return null; });
@@ -4916,35 +4916,64 @@ function pePaintPriceQ(){
   if(aq && _peQStr) aq.textContent = _peQStr;
 }
 var _PM_C = { border:'#DD8F75', tint:'#FBF1EC', price:'#b85f3f', ink:'#354649', shadow:'rgba(221,143,117,.28)', pulse:'rgba(221,143,117,.6)', check:'/check-mark.png?v=2' };
+// Pop-up = the landing's plan cards (boss 2026-12-13 «랜딩 페이지에 있는 가격표 같은 모양으로»): wider box, each card has
+// name · big price · button · one line · checklist · fine print with links. Texts are the landing's own.
+var _PM_TXT = { desc: ['합격에 필요한 모든 기능을 담은 프리미엄 학습 플랜', 'For serious EA candidates preparing for exam day.'], m: [['모든 학습 모드 및 War Room 무제한 이용', 'Unlimited access to all study modes &amp; War Room'], ['실전 문제 5,000+ · 파트별 모의고사 2회', '5,000+ questions · 2 mock exams per part'], ['상세한 학습 성과 분석', 'Adaptive practice &amp; performance stats'], ['취약 영역 분석 및 집중 복습', 'Weak-area analysis &amp; targeted review']], q: [['월간과 같은 기능 · 3개월마다 결제', 'Same features as Monthly · billed every 3 months'], ['모든 학습 모드 및 War Room 무제한 이용', 'Unlimited access to all study modes &amp; War Room'], ['실전 문제 5,000+ · 파트별 모의고사 2회', '5,000+ questions · 2 mock exams per part'], ['상세한 학습 성과 분석', 'Adaptive practice &amp; performance stats'], ['취약 영역 분석 및 집중 복습', 'Weak-area analysis &amp; targeted review']] };
 function _pmCss(){
   if(document.getElementById('pm-css')) return;
   var s = document.createElement('style'); s.id = 'pm-css';
   s.textContent =
-    '.pm-wrap{padding:.4rem 0 .2rem;text-align:center;}' +
-    '.pm-title{font-size:20px;font-weight:800;margin:0 0 .25rem;}' +
-    '.pm-sub{font-size:13px;color:var(--text-mid);margin:0 0 1rem;}' +
-    '.pm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:440px;margin:0 auto 1rem;text-align:left;}' +
-    '.pm-grid.pm-one{grid-template-columns:minmax(0,240px);justify-content:center;}' +   // one card: keep it card-sized (boss 2026-10-31)
-    '@media (max-width:440px){.pm-grid{grid-template-columns:minmax(0,1fr);}}' +
-    '.pm-card{position:relative;display:flex;flex-direction:column;gap:8px;padding:16px 14px 14px;border-radius:14px;' +
-      'border:2px solid ' + _PM_C.border + ';background:' + _PM_C.tint + ';transition:transform .15s, box-shadow .15s;}' +
-    '.pm-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px ' + _PM_C.shadow + ';}' +
-    '.pm-badge{position:absolute;top:-11px;left:12px;background:' + _PM_C.border + ';color:#fff;font-size:10.5px;font-weight:800;' +
-      'letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:999px;animation:pmPulse 1.8s ease-out infinite;}' +
+    '.modal.pm-wide{max-width:780px;}' +
+    '.pm-wrap{padding:.2rem .1rem .1rem;}' +
+    '.pm-head{text-align:center;margin:0 0 1.5rem;}' +
+    '.pm-title{font-size:22px;font-weight:800;margin:0 0 .35rem;color:var(--text-main);}' +
+    '.pm-sub{font-size:14px;color:var(--text-mid);line-height:1.6;}' +
+    '.pm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 1.2rem;text-align:left;}' +
+    '.pm-grid.pm-one{grid-template-columns:minmax(0,360px);justify-content:center;}' +
+    '@media (max-width:640px){.pm-grid{grid-template-columns:minmax(0,1fr);gap:24px;}}' +
+    '.pm-card{position:relative;display:flex;flex-direction:column;padding:28px 24px 20px;border-radius:16px;' +
+      'border:2px solid ' + _PM_C.border + ';background:' + _PM_C.tint + ';box-shadow:0 10px 28px ' + _PM_C.shadow.replace(/[\d.]+\)$/, '.14)') + ';transition:transform .18s, box-shadow .18s;}' +
+    '.pm-card:hover,.pm-card:focus-within{transform:translateY(-3px);box-shadow:0 14px 34px ' + _PM_C.shadow + ';}' +
+    '.pm-badge{position:absolute;top:-12px;left:24px;background:' + _PM_C.border + ';color:#fff;font-size:11px;font-weight:800;' +
+      'padding:4px 12px;border-radius:999px;animation:pmPulse 1.8s ease-out infinite;}' +
     '@keyframes pmPulse{0%{box-shadow:0 0 0 0 ' + _PM_C.pulse + ';}70%{box-shadow:0 0 0 9px rgba(0,0,0,0);}100%{box-shadow:0 0 0 0 rgba(0,0,0,0);}}' +
-    '.pm-name{font-size:13.5px;font-weight:700;color:var(--text-mid);}' +
-    '.pm-price{font-size:26px;font-weight:800;color:' + _PM_C.price + ';line-height:1.1;}' +
-    '.pm-price small{font-size:13px;font-weight:600;color:var(--text-mid);margin-left:4px;}' +
-    '.pm-btn{margin-top:4px;width:100%;border:1.5px solid ' + _PM_C.ink + ';background:#fff;color:' + _PM_C.ink + ';' +
-      'border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;}' +
+    '@media (prefers-reduced-motion:reduce){.pm-badge{animation:none;}.pm-card{transition:none;}}' +
+    '.pm-name{font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:8px;}' +
+    '.pm-price{font-size:36px;font-weight:800;color:' + _PM_C.price + ';line-height:1.1;letter-spacing:-.01em;margin-bottom:16px;}' +
+    '.pm-price small{font-size:14px;font-weight:500;color:var(--text-muted);margin-left:6px;letter-spacing:0;}' +
+    '.pm-btn{width:100%;margin:0 0 18px;border:1.5px solid ' + _PM_C.ink + ';background:#fff;color:' + _PM_C.ink + ';' +
+      'border-radius:10px;padding:11px 12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;}' +
     '.pm-card:hover .pm-btn,.pm-btn:focus{background:' + _PM_C.ink + ';color:#fff;outline:none;}' +
     '@media (hover:none){.pm-btn{background:' + _PM_C.ink + ';color:#fff;}}' +
-    '.pm-list{list-style:none;margin:0 auto 1rem;padding:0;display:inline-flex;flex-direction:column;gap:7px;text-align:left;}' +
-    '.pm-list li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--text-mid);}' +
-    '.pm-list li::before{content:"";flex:0 0 auto;width:16px;height:14px;margin-top:3px;background:url(' + _PM_C.check + ') center/contain no-repeat;}' +
-    '.pm-later{width:100%;}' +
-    '.pm-fine{font-size:11.5px;color:var(--text-mid);margin-top:10px;line-height:1.6;}';
+    '.pm-desc{font-size:13.5px;color:var(--text-mid);line-height:1.6;margin:0 0 16px;}' +
+    '.pm-list{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:9px;}' +
+    '.pm-list li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--text-mid);line-height:1.5;}' +
+    '.pm-list li::before{content:"";flex:0 0 auto;width:17px;height:15px;margin-top:2px;background:url(' + _PM_C.check + ') center/contain no-repeat;}' +
+    '.pm-fine{margin-top:auto;padding-top:12px;font-size:11.5px;color:var(--text-muted);line-height:1.7;text-align:center;}' +
+    '.pm-fine a{color:var(--text-muted);text-decoration:underline;}' +
+    '.pm-later{display:block;width:100%;max-width:360px;margin:0 auto;}';
   document.head.appendChild(s);
+  // the wide box is for this pop-up only: any other content in the shared modal gets the normal width back
+  var mc = document.getElementById('modal-content');
+  if(mc && window.MutationObserver){
+    new MutationObserver(function(){ var md = mc.parentNode; if(md && md.classList) md.classList.toggle('pm-wide', !!mc.querySelector('.pm-wrap')); })
+      .observe(mc, { childList: true });
+  }
+}
+function _pmCard(en, kind, price, per, items, fineKo, fineEn){
+  var li = items.map(function(x){ return '<li><span>' + (en ? x[1] : x[0]) + '</span></li>'; }).join('');
+  return '<div class="pm-card">' +
+      (kind === 'q' ? '<span class="pm-badge">' + (en ? 'Best Value' : '가장 알뜰') + '</span>' : '') +
+      '<div class="pm-name">' + (kind === 'q' ? (en ? 'Pro 3-Month' : 'Pro 3개월') : (en ? 'Pro Monthly' : 'Pro 월간')) + '</div>' +
+      '<div class="pm-price"><span id="' + (kind === 'q' ? 'pricing-amt-q' : 'pricing-amt') + '">' + price + '</span><small>' + per + '</small></div>' +
+      '<button class="pm-btn" id="' + (kind === 'q' ? 'pricing-sub-btn-q' : 'pricing-sub-btn') + '" onclick="openCheckout(\'' + kind + '\')">' + (en ? 'Subscribe Now' : '지금 구독하기') + '</button>' +
+      '<p class="pm-desc">' + (en ? _PM_TXT.desc[1] : _PM_TXT.desc[0]) + '</p>' +
+      '<ul class="pm-list">' + li + '</ul>' +
+      '<div class="pm-fine">' + (en ? fineEn : fineKo) + '<br>' +
+        '<a href="/terms.html" target="_blank" rel="noopener">' + (en ? 'Terms' : '이용약관') + '</a> · ' +
+        '<a href="/refund.html" target="_blank" rel="noopener">' + (en ? 'Refunds' : '환불정책') + '</a> · ' +
+        '<a href="/privacy.html" target="_blank" rel="noopener">' + (en ? 'Privacy' : '개인정보') + '</a></div>' +
+    '</div>';
 }
 function showPricingModal(){
   if(!SB_USER){ showToast(t('login_required')); return; }
@@ -4953,29 +4982,21 @@ function showPricingModal(){
   if(!mc) return;
   _pmCss();
   var en = (LANG === 'en'), q = !!PADDLE_PRICE_QUARTERLY;
-  var items = String(t('pricing_benefits')).split('<br>').map(function(x){ return x.replace(/^\s*•\s*/, ''); });
   mc.innerHTML =
     '<div class="pm-wrap">' +
+      '<div class="pm-head">' +
       '<div class="pm-title">' + (en ? 'Upgrade to Pro' : 'Pro로 업그레이드') + '</div>' +
       '<div class="pm-sub">' + (en ? 'Unlimited access to everything in PracExam EA.' : 'PracExam EA의 모든 기능을 제한 없이 이용하세요.') + '</div>' +
-      '<div class="pm-grid' + (q ? '' : ' pm-one') + '">' +
-        '<div class="pm-card">' +
-          '<div class="pm-name">' + (en ? 'Pro Monthly' : 'Pro 월간') + '</div>' +
-          '<div class="pm-price"><span id="pricing-amt">' + (_pePriceStr || '$29') + '</span><small>' + t('pricing_permonth') + '</small></div>' +
-          '<button class="pm-btn" id="pricing-sub-btn" onclick="openCheckout(\'m\')">' + (en ? 'Subscribe' : '구독하기') + '</button>' +
-        '</div>' +
-        (q ?
-        '<div class="pm-card">' +
-          '<span class="pm-badge">' + (en ? 'Best Value' : '가장 알뜰') + '</span>' +
-          '<div class="pm-name">' + (en ? 'Pro 3-Month' : 'Pro 3개월') + '</div>' +
-          '<div class="pm-price"><span id="pricing-amt-q">' + (_peQStr || '$70') + '</span><small>' + t('pricing_per3m') + '</small></div>' +
-          '<button class="pm-btn" id="pricing-sub-btn-q" onclick="openCheckout(\'q\')">' + (en ? 'Subscribe' : '구독하기') + '</button>' +
-        '</div>' : '') +
       '</div>' +
-      '<ul class="pm-list">' + items.map(function(x){ return '<li><span>' + x + '</span></li>'; }).join('') + '</ul>' +
+      '<div class="pm-grid' + (q ? '' : ' pm-one') + '">' +
+        _pmCard(en, 'm', _pePriceStr || '$29', t('pricing_permonth'), _PM_TXT.m,
+          '매월 자동결제 · 언제든 해지 · 14일 환불 보장', 'Auto-renews monthly · Cancel anytime · 14-day refund') +
+        (q ? _pmCard(en, 'q', _peQStr || '$70', t('pricing_per3m'), _PM_TXT.q,
+          '3개월마다 자동결제 · 언제든 해지 · 14일 환불 보장', 'Auto-renews every 3 months · Cancel anytime · 14-day refund') : '') +
+      '</div>' +
       '<button class="btn-ghost pm-later" onclick="closeModal()">' + t('later') + '</button>' +
-      '<div class="pm-fine">' + t(q ? 'pricing_fineprint_q' : 'pricing_fineprint') + '</div>' +
     '</div>';
+  var md = mc.parentNode; if(md && md.classList) md.classList.add('pm-wide');
   document.getElementById('modal-bg').classList.add('open');
   peFetchPrice().then(pePaintPrice);      // 늦게 와도 그 자리에 채워 넣는다
   peFetchPriceQ().then(pePaintPriceQ);
