@@ -3166,21 +3166,18 @@ function applyAdminVisibility(){
   // ── Settings(Admin) vs 내 계정(일반 유저) ──
   var setBtn = document.getElementById('nav-settings');
   if(setBtn){
-    setBtn.innerHTML = isAdmin
-      ? (navSvg('settings') + '<span>' + t('nav_settings') + '</span>')
-      : (navSvg('account')  + '<span>' + t('nav_account') + '</span>');
+    // boss 2026-12-13: admin sees the same «내 계정» as members (was «설정» for admin)
+    setBtn.innerHTML = navSvg('account') + '<span>' + t('nav_account') + '</span>';
     setBtn.onclick = function(){ showScreen('settings'); closeDrawer(); };
   }
   var mobSettings = document.getElementById('mob-settings');
   if(mobSettings){
-    mobSettings.innerHTML = isAdmin
-      ? (navSvg('settings','mob-ico') + '<span>' + t('nav_settings') + '</span>')
-      : (navSvg('account','mob-ico')  + '<span>' + t('nav_account') + '</span>');
+    mobSettings.innerHTML = navSvg('account','mob-ico') + '<span>' + t('nav_account') + '</span>';
     mobSettings.onclick = function(){ showScreen('settings'); closeDrawer(); };
   }
   // 계정/설정 화면 제목: 관리자=설정 / 일반=내 계정
   var _setTitle = document.getElementById('settings-screen-title');
-  if(_setTitle) _setTitle.textContent = isAdmin ? t('nav_settings') : t('nav_account');
+  if(_setTitle) _setTitle.textContent = t('nav_account');   // same for admin and members (boss 2026-12-13)
 
   // ── 데이터 관리 / Copy 버튼: Admin 전용 ──
   var dataMgmt = document.getElementById('settings-data-mgmt');
