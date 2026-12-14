@@ -4579,6 +4579,7 @@ function updateTrialStatusUI(){
     card.style.display = 'none'; return;
   }
   try{ renderWithdrawArea(); }catch(e){ console.warn('withdraw area:', e); }
+  if(_wdStatusLine(txt)) return;
   _memBoth(txt, 'ea');
 }
 
@@ -4995,8 +4996,8 @@ function showMembershipModal(){
       '<div style="font-size:36px;margin-bottom:.4rem;">✅</div>' +
       '<div style="font-size:18px;font-weight:800;margin-bottom:.3rem;">' + t('membership_title') + '</div>' +
       '<div style="font-size:14px;color:var(--text-mid);line-height:1.8;margin-bottom:1rem;">' +
-        t('trial_paid') +
-        (_until ? ('<br>' + t('paid_until_label') + ': <strong>' + _until + '</strong>') : '') +
+        ((typeof _WD !== 'undefined' && _WD.after) ? _wdMsg() : (t('trial_paid') +
+        (_until ? ('<br>' + t('paid_until_label') + ': <strong>' + _until + '</strong>') : ''))) +
       '</div>' +
       (((S.planCode || '').slice(0, 4) === 'comp')
         ? '<div style="font-size:11.5px;color:var(--text-mid);line-height:1.6;margin-bottom:1.1rem;">' + t('comp_membership_note') + '</div>'
@@ -5020,7 +5021,19 @@ async function _wdLoad(){
     _WD.after = (!r.error && r.data && !r.data.deleted_at && !r.data.withdrawn_at) ? r.data.delete_after : null;
   }catch(e){ console.warn('withdraw status:', e && e.message); }
   _WD.loaded = true;
-  renderWithdrawArea();
+  if(_WD.after){ try{ updateTrialStatusUI(); }catch(e){} } else renderWithdrawArea();
+}
+function _wdMsg(){
+  return LANG === 'en' ? ('Account deletion requested. Your account will be deleted after ' + _wdDate(_WD.after) + '.')
+                       : ('회원 탈퇴가 신청되었습니다. ' + _wdDate(_WD.after) + ' 이후 계정이 삭제됩니다.');
+}
+// Pending withdrawal: the membership status line says only that (no billing date, no «unlimited access»).
+// Bumps _memSeq so an EA/RE line render already in flight cannot write over it.
+function _wdStatusLine(txt){
+  if(typeof _WD === 'undefined' || !_WD.after || !txt) return false;
+  try{ _memSeq++; }catch(e){}
+  txt.textContent = _wdMsg();
+  return true;
 }
 function _wdDate(ts){ return new Date(ts).toLocaleDateString(LANG === 'en' ? 'en-US' : 'ko-KR'); }
 function renderWithdrawArea(){
@@ -5029,12 +5042,7 @@ function renderWithdrawArea(){
   if(!SB_USER || SB_USER.id === ADMIN_UID){ el.innerHTML = ''; return; }
   if(!_WD.loaded){ el.innerHTML = ''; _wdLoad(); return; }
   var en = LANG === 'en';
-  if(_WD.after){
-    el.innerHTML = '<div style="font-size:13px;color:var(--text-mid);line-height:1.6;text-align:left;">' +
-      (en ? ('Account deletion requested · your account will be deleted after ' + _wdDate(_WD.after) + '.')
-          : ('회원 탈퇴 신청됨 · ' + _wdDate(_WD.after) + ' 이후 계정이 삭제됩니다.')) + '</div>';
-    return;
-  }
+  if(_WD.after){ el.innerHTML = ''; return; }   // the request is shown in the status line instead (_wdStatusLine)
   el.innerHTML = '<a href="#" onclick="openWithdrawModal();return false;" style="font-size:13px;color:var(--text-muted);text-decoration:underline;">' +
     (en ? 'Delete account' : '회원 탈퇴') + '</a>';
 }
