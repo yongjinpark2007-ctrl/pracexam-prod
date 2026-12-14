@@ -5087,14 +5087,14 @@ async function openWithdrawModal(){
     _wdP(en ? 'Deleting your account removes your account and all study records: practice answers, mock exams, and War Room history. This cannot be undone.'
             : '탈퇴하면 계정과 모든 학습 기록이 삭제되며 되돌릴 수 없습니다. 문제 풀이, 모의고사, War Room 기록이 모두 포함됩니다.') +
     _wdP(when) +
-    _wdP(en ? 'Refunds follow our <a href="/refund" target="_blank" rel="noopener">refund policy</a>.'
-            : '환불은 <a href="/refund" target="_blank" rel="noopener">환불 정책</a>에 따릅니다.') +
+    _wdP(en ? 'Refunds follow our <a href="/refund" target="_blank" rel="noopener" style="color:var(--text-main);text-decoration:underline;">refund policy</a>.'
+            : '환불은 <a href="/refund" target="_blank" rel="noopener" style="color:var(--text-main);text-decoration:underline;">환불 정책</a>에 따릅니다.') +
     '<label style="display:block;font-size:13px;font-weight:700;color:var(--text-muted);margin:.4rem 0 6px;">' +
       (en ? 'To continue, type DELETE below.' : '계속하시려면 아래 칸에 탈퇴 라고 입력해 주세요.') + '</label>' +
     '<input id="wd-confirm" type="text" autocomplete="off" oninput="_wdCheck(\'' + word + '\')" style="width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;padding:10px 12px;border:1px solid var(--border-clr);border-radius:10px;margin-bottom:1rem;">' +
     '<div style="display:flex;gap:10px;">' +
       '<button class="btn-ghost" style="flex:1;" onclick="closeModal()">' + (en ? 'Cancel' : '취소') + '</button>' +
-      '<button id="wd-go" class="btn-navy" style="flex:1;background:#e2453f;border-color:#e2453f;opacity:.45;" disabled onclick="confirmWithdraw()">' + (en ? 'Delete account' : '회원 탈퇴') + '</button>' +
+      '<button id="wd-go" class="btn-navy" style="flex:1;background:#e2453f;border-color:#e2453f;color:#fff;opacity:.45;" disabled onclick="confirmWithdraw()">' + (en ? 'Delete account' : '회원 탈퇴') + '</button>' +
     '</div>');
 }
 function _wdCheck(word){
