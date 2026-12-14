@@ -337,7 +337,7 @@
     var e = OV && OV.enrollment, code = curCourse(), c = code && courseOf(code);
     // boss 2026-12-10 «박스를 보는 사람들이 90일 부트캠프는 이론을 공부하고 실전 문제를 푼다는 것을 알 수 있도록 … 날짜와 진도에 너무 강조하지 않도록»:
     // the box leads with «theory → practice questions»; Day N of 90 is a small detail line, no «days left»
-    var pct = 0, sub, head = L('이론을 공부하고 실전 문제를 풉니다', 'Study the theory, then solve practice questions');
+    var pct = 0, sub, head = L('이론을 공부하고 실전 문제를 풉니다', 'Use study notes, then solve practice questions');
     if (!e || !c){
       sub = L('📖 오늘의 이론 읽기 → ✍️ 같은 주제의 실전 문제 풀기\n하루 90분 · 90일이면 시험 범위 완성', "📖 Read the day's study notes → ✍️ practice questions on the same topics\n90 minutes a day · the whole exam in 90 days");
     } else {
