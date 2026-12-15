@@ -231,7 +231,9 @@
       .catch(function(e){ console.warn('my_review_info', e && e.message); INFO = null; refreshUi(); return null; });
   }
   function isAdmin(){ try { return SB_USER && SB_USER.id === ADMIN_UID; } catch(e){ return false; } }
-  function canReview(){ return !!(INFO && (INFO.can_review || (IS_TEST && isAdmin() && !INFO.has_review && !INFO.blackout))); }   // staff do not review on live (Terms §7)
+  // staff do not review on live (Terms §7): the admin account (2,110 answers, no review) used to pass the server check,
+  // so the ask card kept coming back for the boss (boss 2026-12-14). On test hosts the admin still sees it for design checks.
+  function canReview(){ if (!IS_TEST && isAdmin()) return false; return !!(INFO && (INFO.can_review || (IS_TEST && isAdmin() && !INFO.has_review && !INFO.blackout))); }
 
   var REASONS = {
     login:      ['로그인 후 이용해 주세요.', 'Please log in first.'],
