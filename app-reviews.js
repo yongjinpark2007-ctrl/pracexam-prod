@@ -419,10 +419,10 @@
     };
   }
 
-  // Dashboard ask card: shown once the customer can review; «나중에» hides it for 14 days.
+  // Dashboard ask card: shown once the customer can review; «나중에» hides it for 21 days (boss 2026-12-14 «3주마다», was 14).
   // boss 2026-12-12: the «나중에» time is also kept on the account (profiles.review_ask_later_at via snooze_review_ask),
   // so the card stays hidden on the customer's other browsers and devices too, not only the one they tapped on.
-  var ASK_DAYS = 14;
+  var ASK_DAYS = 21;
   function askKey(){ try { return 'px_review_ask_later_' + (SB_USER ? SB_USER.id : 'anon'); } catch(e){ return 'px_review_ask_later'; } }
   function askSnoozed(){
     var win = ASK_DAYS * 864e5, now = Date.now();
