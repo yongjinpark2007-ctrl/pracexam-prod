@@ -348,11 +348,52 @@
         </a>
       </div>
       <p class="hero-free"><img class="hero-note-icon" src="/icon-192.png" alt="" width="34" height="34"><span class="ko">카드 등록 없이 30일 무료 · 매일 10문제</span><span class="en">No credit card · 30 days free · 10 questions a day</span></p>
-      <!-- 30-Day Pro Pass from a link (PTIN outreach 2026-12-17): shows the saved code instead of the «10 questions a day» line -->
-      <p class="hero-free" id="hero-pass" style="display:none;background:#FFF4E8;border:1px solid #F6D6B8;border-radius:12px;padding:10px 14px;"><span class="ko">🎁 30일 전체 이용권 <b class="hp-code"></b> 이 저장되었습니다. 무료로 가입하시면 모든 기능이 바로 열립니다.</span><span class="en">🎁 Your 30-day full-access pass <b class="hp-code"></b> is saved. Create your free account and every feature opens right away.</span></p>
+      <!-- 30-Day Pro Pass from a link (PTIN outreach 2026-12-17): the box replaces the «10 questions a day» line, and a welcome pop-up explains the pass once per visit (boss 2026-12-17; Korean wording by Gemini) -->
+      <p class="hero-free" id="hero-pass" style="display:none;background:#FFF4E8;border:1px solid #F6D6B8;border-radius:12px;padding:10px 14px;"><span class="ko">🎁 30일 전체 이용권 <b class="hp-code"></b> · 바로 사용하실 수 있습니다. 무료로 가입하고 지금 바로 시작해 보세요.</span><span class="en">🎁 Your 30-day full-access pass <b class="hp-code"></b> is ready to use. Create your free account to start right away.</span></p>
+      <style>
+      #pp-ov{position:fixed;inset:0;z-index:9999;background:rgba(16,32,40,.55);display:none;align-items:center;justify-content:center;padding:18px}
+      #pp-ov.on{display:flex}
+      #pp-card{background:#fff;border-radius:18px;max-width:460px;width:100%;padding:28px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.25);position:relative;text-align:left}
+      #pp-card .pp-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:24px;line-height:1;color:#7a8a90;cursor:pointer;padding:6px}
+      #pp-card .pp-badge{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#C2561A,#EE8A2C);border-radius:99px;padding:3px 10px;letter-spacing:.02em}
+      #pp-card h3{margin:12px 0 10px;font-size:22px;line-height:1.3;color:var(--navy,#1F3A44)}
+      #pp-card .pp-code{font:700 18px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.06em;color:var(--navy,#1F3A44);background:#FFF4E8;border:2px dashed #EE8A2C;border-radius:12px;padding:10px 12px;text-align:center;margin:0 0 12px}
+      #pp-card .pp-code small{display:block;font:600 12px/1.4 var(--font-sans,sans-serif);letter-spacing:0;color:#9a6a3c;margin-bottom:4px}
+      #pp-card p{margin:0 0 10px;font-size:15.5px;line-height:1.6;color:#33454b}
+      #pp-card ul{margin:0 0 12px;padding-left:20px;font-size:15px;line-height:1.7;color:#33454b}
+      #pp-card .pp-act{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+      #pp-card .pp-act .btn{width:100%;justify-content:center;text-align:center}
+      #pp-card .pp-later{border:0;background:none;color:#5f7177;font-size:14.5px;text-decoration:underline;cursor:pointer;padding:6px}
+      </style>
+      <div id="pp-ov" role="dialog" aria-modal="true" aria-labelledby="pp-title"><div id="pp-card">
+        <button class="pp-x" type="button" aria-label="Close" data-pp-close>&times;</button>
+        <span class="pp-badge"><span class="ko">30일 전체 이용권</span><span class="en">30-Day Full Access</span></span>
+        <h3 id="pp-title"><span class="ko">30일 전체 이용권을 바로 사용하실 수 있습니다</span><span class="en">Your 30-day full-access pass is ready</span></h3>
+        <div class="pp-code"><small><span class="ko">내 이용권</span><span class="en">Your pass</span></small><span class="hp-code"></span></div>
+        <p><span class="ko">30일 동안 PracExam의 모든 기능을 무료로 이용하실 수 있습니다. 신용카드 등록도 필요 없습니다.</span><span class="en">Every PracExam feature is yours for 30 days, free. No credit card required.</span></p>
+        <ul>
+          <li><span class="ko">3개 Part 전체의 5,000여 개 PSI 스타일 연습문제</span><span class="en">5,000+ PSI-style practice questions in all three parts</span></li>
+          <li><span class="ko">실제 시험 스타일의 실전 모의고사</span><span class="en">Full mock exams in the real exam style</span></li>
+          <li><span class="ko">모든 주제별 War Room 핵심 정리</span><span class="en">War Room study notes for every topic</span></li>
+        </ul>
+        <p><span class="ko">무료로 가입하시면 이용권이 자동으로 적용되어 바로 공부를 시작하실 수 있습니다.</span><span class="en">Create your free account and your pass is applied automatically, so you can start studying right away.</span></p>
+        <div class="pp-act">
+          <button class="btn btn-primary btn-lg" type="button" id="pp-go"><span class="ko">30일 무료로 시작하기</span><span class="en">Start my 30 free days</span></button>
+          <button class="pp-later" type="button" data-pp-close><span class="ko">먼저 둘러보기</span><span class="en">Look around first</span></button>
+        </div>
+      </div></div>
       <script>(function(){ try{ var c=localStorage.getItem('pe_pass'); if(!c||!/^PASS-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c)) return;
-        var b=document.getElementById('hero-pass'); [].forEach.call(b.querySelectorAll('.hp-code'),function(x){ x.textContent=c; });
-        b.style.display=''; var f=b.previousElementSibling; if(f&&f.classList.contains('hero-free')) f.style.display='none'; }catch(e){} })();</script>
+        [].forEach.call(document.querySelectorAll('#hero-pass .hp-code, #pp-card .hp-code'),function(x){ x.textContent=c; });
+        var b=document.getElementById('hero-pass'); b.style.display=''; var f=b.previousElementSibling; if(f&&f.classList.contains('hero-free')) f.style.display='none';
+        var ov=document.getElementById('pp-ov'), k='px_pass_pop_'+c;
+        function close(){ ov.classList.remove('on'); document.removeEventListener('keydown',esc); }
+        function esc(e){ if(e.key==='Escape') close(); }
+        [].forEach.call(ov.querySelectorAll('[data-pp-close]'),function(x){ x.onclick=close; });
+        ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+        document.getElementById('pp-go').onclick=function(){ close(); try{ startFree(); }catch(e){} };
+        var seen=false; try{ seen=!!sessionStorage.getItem(k); sessionStorage.setItem(k,'1'); }catch(e){}
+        if(!seen){ setTimeout(function(){ ov.classList.add('on'); document.addEventListener('keydown',esc); },400); }
+      }catch(e){} })();</script>
       <div class="hero-note">
         <img class="hero-note-icon" src="/icon-192.png" alt="" width="34" height="34">
         <span class="ko">모바일 앱으로 설치 — 어디서든, 언제든 학습</span>
