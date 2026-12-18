@@ -329,6 +329,31 @@
     }).catch(function(e){ console.warn('redeem_pro_pass', e && e.message); toast(reasonText()); });
   }
 
+  // 30-Day Pro Pass that came in a link (?pass=…, PTIN outreach 2026-12-17). The landing keeps it in localStorage
+  // (pe_pass) and in the sign-up metadata (attrib.pass), so it also works when the email is confirmed on another device.
+  // Tried once per account and code. Success → the usual toast; «used» stays silent (already redeemed on another device).
+  function pendingPass(){
+    var c = '';
+    try { c = localStorage.getItem('pe_pass') || ''; } catch(e){}
+    if (!c){ try { var a = SB_USER.user_metadata && SB_USER.user_metadata.attrib; if (a && a.pass) c = a.pass; } catch(e){} }
+    c = String(c).trim().toUpperCase();
+    return /^PASS-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c) ? c : '';
+  }
+  function autoRedeem(){
+    try { if (!SB_USER || isAdmin()) return; } catch(e){ return; }   // never on the admin account: outreach passes are issued to it
+    var c = pendingPass(); if (!c) return;
+    var k = 'px_pass_tried_' + SB_USER.id + '_' + c;
+    try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); localStorage.removeItem('pe_pass'); } catch(e){}
+    rpc('redeem_pro_pass', { p_code: c }).then(function(d){
+      if (d && d.ok && d.result === 'applied'){
+        toast(L('30일 전체 이용권이 적용되었습니다. ' + fmt(String(d.until).slice(0, 10)) + '까지 모든 기능을 이용하실 수 있습니다.', 'Your 30-day full-access pass is on. Every feature is open until ' + fmt(String(d.until).slice(0, 10)) + '.'));
+        try { loadTrialStatus(); } catch(e){} loadInfo(); return;
+      }
+      if (d && d.ok && d.result === 'queued'){ extendPaddle(c); return; }
+      var r = d && d.reason; if (r && r !== 'used' && r !== 'login') toast(reasonText(r));
+    }).catch(function(e){ console.warn('autoRedeem', e && e.message); });
+  }
+
   // Active subscriber: the server function moves the Paddle next billing date 30 days later (no charge).
   // If Paddle cannot (past due, cancel scheduled …) the pass stays queued and starts after the paid period ends.
   function extendPaddle(code, after){
@@ -477,7 +502,7 @@
     // wait for login, then ask the server once
     var tries = 0, t = setInterval(function(){
       var ok = false; try { ok = !!SB_USER; } catch(e){}
-      if (ok || ++tries > 60){ clearInterval(t); if (ok) loadInfo(); }
+      if (ok || ++tries > 60){ clearInterval(t); if (ok){ loadInfo(); autoRedeem(); } }
     }, 1000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

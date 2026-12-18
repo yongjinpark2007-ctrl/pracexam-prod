@@ -41,6 +41,8 @@
   gtag('config', 'AW-18345651711');
   (function(){ try{ var p=new URLSearchParams(location.search),keep={};
     ['gclid','utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ if(p.get(k)) keep[k]=p.get(k); });
+    /* 30-Day Pro Pass in the link (?pass=PASS-XXXX-XXXX, PTIN outreach 2026-12-17): kept here and in the sign-up attrib, the app redeems it after login */
+    var _pp=(p.get('pass')||'').trim().toUpperCase(); if(/^PASS-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(_pp)){ keep.pass=_pp; localStorage.setItem('pe_pass',_pp); }
     if(Object.keys(keep).length){ keep._ts=Date.now(); keep.land=location.pathname; localStorage.setItem('pe_attrib', JSON.stringify(keep)); } else if(!localStorage.getItem('pe_attrib')){ var _h=''; try{ _h=document.referrer?new URL(document.referrer).hostname:''; }catch(_e){} if(_h && !/(^|\.)pracexam\.com$/i.test(_h)){ localStorage.setItem('pe_attrib', JSON.stringify({ref:_h.replace(/^www\./i,''), land:location.pathname, _ts:Date.now()})); } }
   }catch(e){} })();
 </script>
@@ -346,6 +348,11 @@
         </a>
       </div>
       <p class="hero-free"><img class="hero-note-icon" src="/icon-192.png" alt="" width="34" height="34"><span class="ko">카드 등록 없이 30일 무료 · 매일 10문제</span><span class="en">No credit card · 30 days free · 10 questions a day</span></p>
+      <!-- 30-Day Pro Pass from a link (PTIN outreach 2026-12-17): shows the saved code instead of the «10 questions a day» line -->
+      <p class="hero-free" id="hero-pass" style="display:none;background:#FFF4E8;border:1px solid #F6D6B8;border-radius:12px;padding:10px 14px;"><span class="ko">🎁 30일 전체 이용권 <b class="hp-code"></b> 이 저장되었습니다. 무료로 가입하시면 모든 기능이 바로 열립니다.</span><span class="en">🎁 Your 30-day full-access pass <b class="hp-code"></b> is saved. Create your free account and every feature opens right away.</span></p>
+      <script>(function(){ try{ var c=localStorage.getItem('pe_pass'); if(!c||!/^PASS-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c)) return;
+        var b=document.getElementById('hero-pass'); [].forEach.call(b.querySelectorAll('.hp-code'),function(x){ x.textContent=c; });
+        b.style.display=''; var f=b.previousElementSibling; if(f&&f.classList.contains('hero-free')) f.style.display='none'; }catch(e){} })();</script>
       <div class="hero-note">
         <img class="hero-note-icon" src="/icon-192.png" alt="" width="34" height="34">
         <span class="ko">모바일 앱으로 설치 — 어디서든, 언제든 학습</span>
