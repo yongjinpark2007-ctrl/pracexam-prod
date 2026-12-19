@@ -9,6 +9,9 @@
        trial limit still applies, so when a bootcamp day has more than the questions left today, tell them and resume tomorrow
      customer words «이론» / «주제» — never «시트», never codes · always pair the course count with the whole bank
      topic links inside a day open as an overlay (no jump to the full War Room) · «오늘은 여기까지» + resume at the same question
+     resume a stopped day (boss 2026-12-19 «두 가지 모두 고쳐주세요»): the whole day stays in the list (1 … N), questions answered
+       earlier show green/red and the session opens at the first one not answered · the answered list is kept on the server too
+       (bootcamp_progress.part · bootcamp_part_save), so the day continues on any device
      icon = mountain + summit flag (boss 2026-12-03: climbing / conquering; line icon like the other menu items)
      EA: pick a Part order first (P1-P2-P3 / P1-P3-P2 / P3-P1-P2); RE: one course per state (national first, then state)
      answers go through the normal graded path (check_answer), so the practice dashboard updates as usual
@@ -66,6 +69,7 @@
   // ── styles (design: mockups_창6/app.html) ──
   // boss 2026-12-03 «부트 캠프는 컬러 스킴을 기존과 조금 다르게 … 연습문제와 성격을 달리» → palette A, forest green
   var css = ':root{--bc-main:#C2561A;--bc-main2:#EE8A2C;--bc-tint:#FFF6EC;--bc-bd:#F6D6B8;}'   // boss 2026-12-03: orange like the Thanksgiving button (#C2561A → #EE8A2C)
+    + '.q-pill.bc-unk{background:rgba(100,116,139,.12);border-color:rgba(100,116,139,.35);color:#475569;}'   // boss 2026-12-19: answered earlier, result unknown
     + '.bc-b{background:linear-gradient(135deg,var(--bc-main),var(--bc-main2));color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;}'
     + '.bc-b:hover{background:var(--bc-main2);}'
     + '.bc-o{background:#fff;color:var(--bc-main);border:1.5px solid var(--bc-main);border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;}'
@@ -236,11 +240,41 @@
     while (ds[key(d)]){ k++; d.setDate(d.getDate() - 1); }
     return k;
   }
-  // resume inside a day: ids answered so far are kept in the browser until the day is done
+  // resume inside a day: the questions answered so far, until the day is done
+  //   part = { ids: [...], correct: n, res: { id: [choice, 1 = right] } } · kept in the browser AND on the server
+  //   (boss 2026-12-19: continue on any device) · server copy = bootcamp_day.part (fresh) or bootcamp_overview progress[].part
+  var SRVPART = {}, PUSHED = {};
   function partKey(code, day){ return 'px_bc_part_' + TRACK + '_' + code + '_' + day; }
-  function part(code, day){ try { return JSON.parse(localStorage.getItem(partKey(code, day)) || 'null') || { ids: [], correct: 0 }; } catch(e){ return { ids: [], correct: 0 }; } }
-  function savePart(code, day, p){ try { localStorage.setItem(partKey(code, day), JSON.stringify(p)); } catch(e){} }
-  function clearPart(code, day){ try { localStorage.removeItem(partKey(code, day)); } catch(e){} }
+  function normPart(x){
+    x = x || {};
+    var res = {}; if (x.res && typeof x.res === 'object' && !Array.isArray(x.res)) Object.keys(x.res).forEach(function(k){ if (Array.isArray(x.res[k])) res[k] = x.res[k].slice(); });
+    return { ids: Array.isArray(x.ids) ? x.ids.slice() : [], correct: Number(x.correct) || 0, res: res };
+  }
+  function joinPart(a, b){
+    var o = normPart(a), x = normPart(b);
+    x.ids.forEach(function(id){ if (o.ids.indexOf(id) < 0) o.ids.push(id); });
+    Object.keys(x.res).forEach(function(id){ if (!o.res[id]) o.res[id] = x.res[id]; });
+    var known = o.ids.filter(function(id){ return o.res[id]; });
+    var ok = known.filter(function(id){ return Number(o.res[id][1]) === 1; }).length;
+    o.correct = known.length >= o.ids.length ? ok : Math.min(o.ids.length, Math.max(ok, o.correct, x.correct));
+    return o;
+  }
+  function part(code, day){
+    if (doneSet(code)[day]){ clearPart(code, day); return normPart(null); }   // a finished day starts fresh if opened again
+    var loc = null; try { loc = JSON.parse(localStorage.getItem(partKey(code, day)) || 'null'); } catch(e){}
+    var srv = SRVPART[code + '_' + day];
+    if (srv === undefined){ var r = prog(code).filter(function(p){ return Number(p.day) === Number(day) && !p.done; })[0]; srv = r ? r.part : null; }
+    return joinPart(loc, srv);
+  }
+  function savePart(code, day, p){
+    try { localStorage.setItem(partKey(code, day), JSON.stringify(p)); } catch(e){}
+    var k = code + '_' + day;
+    if (!p || !p.ids || !p.ids.length || PUSHED[k] === p.ids.length) return;
+    PUSHED[k] = p.ids.length;
+    rpc('bootcamp_part_save', { p_course: code, p_day: day, p_part: { ids: p.ids, correct: p.correct || 0, res: p.res || {} } })
+      .then(function(m){ if (m) SRVPART[k] = m; }, function(){ delete PUSHED[k]; });
+  }
+  function clearPart(code, day){ try { localStorage.removeItem(partKey(code, day)); } catch(e){} delete SRVPART[code + '_' + day]; delete PUSHED[code + '_' + day]; }
   function trialLine(){ return trialUser() ? '<div class="tr">🎁 ' + esc(L('무료 체험 중에도 이용할 수 있습니다 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : ''; }
 
   // ── the dark card (dashboard + top of the course map) ──
@@ -759,6 +793,7 @@
         + (d.locked === 'no_access' ? '<div class="bc-btns"><button class="btn-primary" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div>' : '') + '</div>';
       return;
     }
+    SRVPART[course + '_' + day] = d.part || null;
     var ids = d.question_ids || [], p = part(course, day), left = ids.filter(function(id){ return p.ids.indexOf(id) < 0; });
     var tm = dayMinutes(course, (d.sheets || []).length, ids.length, !!d.reread);
     var tl = trialUser() ? trialLeft() : null;
@@ -822,9 +857,17 @@
         + '<button class="btn-navy" style="width:100%;margin-bottom:8px;" onclick="showPricingModal()">' + esc(L('Pro로 업그레이드하기', 'Upgrade to Pro')) + '</button>'
         + '<button class="btn-ghost" style="width:100%;" onclick="closeModal()">' + esc(L('내일 이어서 하기', 'Continue tomorrow')) + '</button></div>';
       document.getElementById('modal-bg').classList.add('open');
-    } catch(e){ try { showDailyQuotaModal(); } catch(e2){} }
+    } catch(e){ try { (_sdqm || showDailyQuotaModal)(); } catch(e2){} }
   }
 
+  // all of a day's questions are answered but the day is not marked done (e.g. the network dropped at the results screen)
+  function finishDay(course, day, p){
+    return rpc('bootcamp_mark', { p_course: course, p_day: day, p_what: 'done', p_answered: p.ids.length, p_correct: p.correct || 0 }).then(function(ov){
+      OV = eaOnly(ov); OV_AT = Date.now(); clearPart(course, day);
+      toast(L('Day ' + day + ' 완료', 'Day ' + day + ' complete'));
+      PXBootcamp.back();
+    }, function(){ toast(L('⚠️ 저장하지 못했습니다. 다시 시도해 주세요.', '⚠️ Could not save. Please try again.')); });
+  }
   async function go(course, day, idsArg){
     var ids = (idsArg || PXBootcamp._ids || []).slice();
     if (!ids.length) return;
@@ -832,24 +875,36 @@
     try { if (!canStartQuiz()) return; } catch(e){}
     var p = part(course, day);
     var have = {}; (S.questions || []).forEach(function(q){ have[q.id] = true; });
-    var use = ids.filter(function(id){ return have[id] && p.ids.indexOf(id) < 0; });
-    if (!use.length){ toast(L('⚠️ 이 코스의 문제가 아직 이 버전에서는 열리지 않았습니다.', '⚠️ This course\'s questions are not open in this edition yet.')); return; }
-    var capped = false;
-    if (trialUser() && use.length > trialLeft()){ use = use.slice(0, trialLeft()); capped = true; }   // trial: today's questions left, the rest tomorrow
+    // boss 2026-12-19 «이어서 하기 … 리셋»: the whole day stays in the list (1 … N) · answered ones show as done · start at the first one not answered
+    var all = ids.filter(function(id){ return have[id]; });
+    var left = all.filter(function(id){ return p.ids.indexOf(id) < 0; });
+    if (!all.length){ toast(L('⚠️ 이 코스의 문제가 아직 이 버전에서는 열리지 않았습니다.', '⚠️ This course\'s questions are not open in this edition yet.')); return; }
+    if (!left.length) return finishDay(course, day, p);   // every question answered already (the «done» mark did not reach the server)
+    var capped = trialUser() && left.length > trialLeft();   // trial: today's questions left, the rest tomorrow (the quota modal below says so)
     try { await rpc('bootcamp_mark', { p_course: course, p_day: day, p_what: 'read' }); } catch(e){}
     var startIt = async function(){
       clearInterval(S.timerInt);
-      S.quizQueue = use;
-      var ok = await prefetchPayloads(S.quizQueue);
+      S.quizQueue = all;
+      var ok = await prefetchPayloads(left);
       if (!ok){ toast(L('⚠️ 문제를 불러오지 못했습니다. 다시 시도해 주세요.', '⚠️ Could not load the questions. Please try again.')); return; }
-      S.quizIdx = 0; S.submitted = false; S.selected = null;
+      S.submitted = false; S.selected = null;
       S.reviewMode = false; S.adminQcMode = false; S.retryFlaggedMode = false; S.mode = 'normal';
-      S.sessionAnswers = new Array(S.quizQueue.length).fill(null);
+      // answered earlier: [choice, right] when known · an older browser list has no choices, its count of right answers can still tell (0 = all wrong, all = all right)
+      S.sessionAnswers = all.map(function(id){
+        if (p.ids.indexOf(id) < 0) return null;
+        var r = p.res[id];
+        if (r) return { selected: Number(r[0]), submitted: true, isCorrect: Number(r[1]) === 1, bcPrev: true };
+        var allOk = p.correct > 0 && p.correct >= p.ids.length;
+        return { selected: -1, submitted: true, isCorrect: allOk, bcPrev: true, bcUnk: !(allOk || !p.correct) };
+      });
+      S.quizIdx = all.indexOf(left[0]);
       S.results = { correct: 0, wrong: 0, total: S.quizQueue.length };
-      try { localStorage.setItem(LIVE_KEY, JSON.stringify({ course: course, day: day, key: use.join(','), total: ids.length, capped: capped })); } catch(e){}
+      try { localStorage.setItem(LIVE_KEY, JSON.stringify({ course: course, day: day, key: all.join(','), total: all.length, whole: true, capped: capped })); } catch(e){}
       save(); showScreen('quiz'); loadQuestion();
-      toast(capped ? L('체험: 오늘 ' + use.length + '문제 · 나머지는 내일', 'Trial: ' + use.length + ' today · the rest tomorrow')
-                   : L('Day ' + day + ' · ' + use.length + '문제', 'Day ' + day + ' · ' + use.length + ' questions'));
+      var doneN = all.length - left.length;
+      toast(capped ? L('체험: 오늘 ' + trialLeft() + '문제 · 나머지는 내일', 'Trial: ' + trialLeft() + ' today · the rest tomorrow')
+          : doneN ? L('Day ' + day + ' · ' + all.length + '문제 중 ' + doneN + '문제 풀었음 · ' + (S.quizIdx + 1) + '번부터 이어서 풉니다', 'Day ' + day + ' · ' + doneN + ' of ' + all.length + ' done · continue from question ' + (S.quizIdx + 1))
+          : L('Day ' + day + ' · ' + all.length + '문제', 'Day ' + day + ' · ' + all.length + ' questions'));
     };
     if (typeof confirmDiscardStudyThen === 'function'){
       var wasBootcamp = bootcampQuizLive();
@@ -865,7 +920,7 @@
     var p = part(live.course, live.day);
     (S.sessionAnswers || []).forEach(function(a, i){
       var id = (S.quizQueue || [])[i];
-      if (a && a.submitted && a.selected >= 0 && id != null && p.ids.indexOf(id) < 0){ p.ids.push(id); if (a.isCorrect) p.correct = (p.correct || 0) + 1; }
+      if (a && a.submitted && a.selected >= 0 && id != null && p.ids.indexOf(id) < 0){ p.ids.push(id); p.res[id] = [a.selected, a.isCorrect ? 1 : 0]; if (a.isCorrect) p.correct = (p.correct || 0) + 1; }
     });
     savePart(live.course, live.day, p);
     return p;
@@ -926,23 +981,27 @@
     try { live = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); } catch(e){}
     try { match = !!(live && !S.reviewMode && (S.quizQueue || []).join(',') === live.key); } catch(e){}
     var p = match ? mergeLive(live) : null;
+    // the questions answered in an earlier sitting are in that sitting's record already: keep them out of this one
+    if (match) (S.sessionAnswers || []).forEach(function(a, i){ if (a && a.bcPrev) S.sessionAnswers[i] = null; });
     var r = _results.apply(this, arguments);
     if (!match) return r;
     try { localStorage.removeItem(LIVE_KEY); } catch(e){}
     var total = live.total || p.ids.length;
+    var dayIds = live.whole ? String(live.key || '').split(',') : null;
+    var doneN = dayIds ? p.ids.filter(function(id){ return dayIds.indexOf(id) >= 0; }).length : p.ids.length;
     var btns = document.getElementById('result-btns-area');
     var setBtns = function(html){ if (btns) btns.innerHTML = html; };
-    if (p.ids.length < total){
+    if (doneN < total){
       savePart(live.course, live.day, p);
       if (trialUser() && trialLeft() <= 0){
         setBtns('<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('내일 이어서 하기', 'Continue tomorrow')) + '</button>'
           + '<button class="btn-primary" style="flex:1;" onclick="showPricingModal()">' + esc(L('Pro로 오늘 바로 이어서 학습하기', 'Go Pro and continue today')) + '</button>');
-        if (btns) btns.insertAdjacentHTML('beforebegin', '<div class="bc-warn" style="margin:10px 0;">🎁 ' + esc(L('오늘 체험 문제 10개를 다 풀었습니다. Day ' + live.day + '의 나머지 ' + (total - p.ids.length) + '문제는 내일 이 자리에서 이어서 풀 수 있습니다.',
-          'You used today\'s 10 trial questions. The other ' + (total - p.ids.length) + ' questions of Day ' + live.day + ' continue here tomorrow.')) + '</div>');
+        if (btns) btns.insertAdjacentHTML('beforebegin', '<div class="bc-warn" style="margin:10px 0;">🎁 ' + esc(L('오늘 체험 문제 10개를 다 풀었습니다. Day ' + live.day + '의 나머지 ' + (total - doneN) + '문제는 내일 이 자리에서 이어서 풀 수 있습니다.',
+          'You used today\'s 10 trial questions. The other ' + (total - doneN) + ' questions of Day ' + live.day + ' continue here tomorrow.')) + '</div>');
         return r;
       }
       setBtns('<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>'
-        + '<button class="btn-primary" style="flex:1;" onclick="PXBootcamp.resume(\'' + esc(live.course) + '\',' + live.day + ')">' + esc(L('이어서 하기 · ' + p.ids.length + '/' + total + '문제', 'Continue · ' + p.ids.length + '/' + total)) + ' →</button>');
+        + '<button class="btn-primary" style="flex:1;" onclick="PXBootcamp.resume(\'' + esc(live.course) + '\',' + live.day + ')">' + esc(L('이어서 하기 · ' + doneN + '/' + total + '문제', 'Continue · ' + doneN + '/' + total)) + ' →</button>');
       return r;
     }
     rpc('bootcamp_mark', { p_course: live.course, p_day: live.day, p_what: 'done', p_answered: p.ids.length, p_correct: p.correct }).then(function(ov){
@@ -989,6 +1048,80 @@
     };
     window.updateResumeBadge._bc = true;
   }
+  // boss 2026-12-19: in a bootcamp day «다음» and «건너뛰기» go to the next question not answered yet (answered ones stay one tap away in the number row)
+  function nextOpen(i){ var sa = S.sessionAnswers || [], n = (S.quizQueue || []).length; while (i < n && sa[i] && sa[i].submitted) i++; return i; }
+  if (typeof window.nextQuestion === 'function' && !window.nextQuestion._bc){
+    var _nq = window.nextQuestion;
+    window.nextQuestion = function(){
+      if (bootcampQuizLive() && !S.reviewMode) return gotoQuestion(nextOpen(S.quizIdx + 1));
+      return _nq.apply(this, arguments);
+    };
+    window.nextQuestion._bc = true;
+  }
+  if (typeof window.skipQuestion === 'function' && !window.skipQuestion._bc){
+    var _skq = window.skipQuestion;
+    window.skipQuestion = function(){
+      if (!(bootcampQuizLive() && !S.reviewMode)) return _skq.apply(this, arguments);
+      clearInterval(S.timerInt);
+      S.quizIdx = nextOpen(S.quizIdx + 1);
+      save();
+      if (S.quizIdx >= S.quizQueue.length) showResults(); else loadQuestion();
+    };
+    window.skipQuestion._bc = true;
+  }
+  // the «Next» button of the bar under the question is set by renderQuizNavButtons: same rule, and «Finish» when nothing ahead is open
+  if (typeof window.renderQuizNavButtons === 'function' && !window.renderQuizNavButtons._bc){
+    var _rqn = window.renderQuizNavButtons;
+    window.renderQuizNavButtons = function(){
+      var r = _rqn.apply(this, arguments);
+      try {
+        var nx = document.getElementById('btn-next'), sa = S.sessionAnswers && S.sessionAnswers[S.quizIdx];
+        if (bootcampQuizLive() && !S.reviewMode && nx && sa && sa.submitted){
+          if (nextOpen(S.quizIdx + 1) >= S.quizQueue.length){ nx.textContent = 'Finish ✓'; nx.onclick = finishSession; }
+          else { nx.textContent = 'Next →'; nx.onclick = function(){ nextQuestion(); }; }
+        }
+      } catch(e){}
+      return r;
+    };
+    window.renderQuizNavButtons._bc = true;
+  }
+  function nextLabel(){
+    if (!bootcampQuizLive() || S.reviewMode || nextOpen(S.quizIdx + 1) < S.quizQueue.length) return;
+    [].forEach.call(document.querySelectorAll('#explanation-card button[onclick="nextQuestion()"]'), function(b){ b.removeAttribute('data-i18n'); b.textContent = 'Finish ✓'; });
+  }
+  // an answer kept from an older browser list whose result is unknown: neutral pill, no right/wrong banner
+  if (typeof window.renderQuestionPills === 'function' && !window.renderQuestionPills._bc){
+    var _rqp = window.renderQuestionPills;
+    window.renderQuestionPills = function(){
+      var r = _rqp.apply(this, arguments);
+      try {
+        if (bootcampQuizLive()){
+          var bs = document.querySelectorAll('#q-pills .q-pill');
+          (S.sessionAnswers || []).forEach(function(a, i){ if (a && a.bcUnk && bs[i] && i !== S.quizIdx){ bs[i].classList.remove('wrong'); bs[i].classList.add('bc-unk'); } });
+        }
+      } catch(e){}
+      return r;
+    };
+    window.renderQuestionPills._bc = true;
+  }
+  function unkBanner(){
+    if (!bootcampQuizLive()) return;
+    var sa = S.sessionAnswers && S.sessionAnswers[S.quizIdx]; if (!sa || !sa.bcUnk) return;
+    var b = document.querySelector('#explanation-card .result-banner');
+    if (b){ b.className = 'result-banner'; b.textContent = L('이전에 푼 문제', 'Answered earlier'); }
+  }
+  // trial users who reach today's 10 inside a bootcamp day: the bootcamp message («내일 이 자리에서 이어서»), progress saved first
+  var _sdqm = window.showDailyQuotaModal;
+  if (typeof _sdqm === 'function' && !_sdqm._bc){
+    window.showDailyQuotaModal = function(){
+      if (bootcampQuizLive() && trialUser()){
+        try { mergeLive(JSON.parse(localStorage.getItem(LIVE_KEY) || 'null')); } catch(e){}
+        return trialDoneModal();
+      }
+      return _sdqm.apply(this, arguments);
+    };
+    window.showDailyQuotaModal._bc = true;
+  }
   function notesBadge(){
     if (!bootcampQuizLive()) return;
     var b = document.getElementById('exp-topic-badge'); if (!b || !b.dataset.oc) return;
@@ -1028,8 +1161,8 @@
     window.showExplanation = function(){
       var b = document.getElementById('exp-topic-badge'); if (b) b.classList.remove('bc-nt-badge');
       var r = _se.apply(this, arguments);
-      try { notesBadge(); } catch(e){}
-      try { if (r && r.then) r.then(function(){ try { notesBadge(); } catch(e){} }); } catch(e){}
+      try { notesBadge(); unkBanner(); nextLabel(); } catch(e){}
+      try { if (r && r.then) r.then(function(){ try { notesBadge(); unkBanner(); nextLabel(); } catch(e){} }); } catch(e){}
       return r;
     };
     window.showExplanation._bc = true;
@@ -1081,7 +1214,7 @@
     open: function(course, day){ VIEW = { course: course, day: day }; if (document.getElementById('screen-bootcamp') && !document.getElementById('screen-bootcamp').classList.contains('active')) showScreen('bootcamp'); else render(); },
     // resume a stopped day straight into its remaining questions (the theory was read already)
     resume: async function(course, day){
-      try { var d = await rpc('bootcamp_day', { p_course: course, p_day: day }); if (d && !d.locked) return go(course, day, d.question_ids || []); } catch(e){}
+      try { var d = await rpc('bootcamp_day', { p_course: course, p_day: day }); if (d && !d.locked){ SRVPART[course + '_' + day] = d.part || null; return go(course, day, d.question_ids || []); } } catch(e){}
       PXBootcamp.open(course, day);
     },
     exit: function(){ VIEW = null; showScreen('dashboard'); toast(L('저장되었습니다. 다음에 이어서 학습해 보세요.', 'Saved. Continue next time.')); },
