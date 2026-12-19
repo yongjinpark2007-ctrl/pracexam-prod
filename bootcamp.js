@@ -2,7 +2,8 @@
    Front-end owner: 창6 (boss 2026-12-03 «창1은 … 백사이드, 창6가 사이트 작업을 전담»). Back side (DB/RPC): 창1.
    Design: Production Files/P90D_work/mockups_창6/app.html (dashboard card · course map · day screen).
    Boss rules:
-     a day = read the theory of the day's topic(s) (about 30 min), then answer ONLY those topics' questions (about 60 min)
+     a day = read the theory of the day's topic(s), then answer ONLY those topics' questions · 90 minutes in all
+       (boss 2026-12-18: the split follows the day, notes 30–45 min and questions 45–60 min · dayMinutes() · was a fixed 30 + 60)
      next day opens when today is done · no review days · subscribers of that exam
      trial (boss 2026-12-03, policy change): 30-day trial users take part in the whole course; the app's 10-questions-a-day
        trial limit still applies, so when a bootcamp day has more than the questions left today, tell them and resume tomorrow
@@ -388,8 +389,8 @@
     try { await loadOV(true); await loadTitles(); }
     catch(e){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div><div class="bc-card">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>'; return; }
     var head = '<div class="section-title">' + esc(NAME()) + '</div>'
-      + '<div class="bc-sub">' + esc(L('이론 학습과 문제 풀이를 한 코스로. 하루 90분: 그날 주제의 이론을 30분 읽고, 같은 주제의 문제를 60분 풉니다.',
-          'Study notes and practice questions in one course. 90 minutes a day: read the day\'s study notes (30 min), then answer questions on the same topic (60 min).')) + '</div>';
+      + '<div class="bc-sub">' + esc(L('이론 학습과 문제 풀이를 한 코스로. 하루 90분: 그날 주제의 이론을 30~45분 읽고, 같은 주제의 문제를 45~60분 풉니다.',
+          'Study notes and practice questions in one course. 90 minutes a day: read the day\'s study notes (30–45 min), then answer questions on the same topic (45–60 min).')) + '</div>';
     var courses = OV.courses || [];
     if (!courses.length){ el.innerHTML = head + '<div class="bc-card">' + esc(L('곧 공개됩니다.', 'Opening soon.')) + '</div>'; return; }
     if (OV.access === 'none'){
@@ -405,8 +406,8 @@
   function startHtml(courses){
     if (SINGLE){
       return '<div class="bc-card"><h3>' + esc(L('이렇게 진행합니다', 'How it works')) + '</h3>'
-        + '<div class="bc-stat"><span>' + esc(L('① 이론 30분', '① Study notes · 30 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
-        + '<div class="bc-stat"><span>' + esc(L('② 문제 60분', '② Questions · 60 min')) + '</span><b>' + esc(L('같은 주제의 문제' + (IS_RE ? ' · 하루 약 20문제' : ''), 'Same topic' + (IS_RE ? ' · about 20 a day' : ''))) + '</b></div>'
+        + '<div class="bc-stat"><span>' + esc(L('① 이론 30~45분', '① Study notes · 30–45 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
+        + '<div class="bc-stat"><span>' + esc(L('② 문제 45~60분', '② Questions · 45–60 min')) + '</span><b>' + esc(L('같은 주제의 문제' + (IS_RE ? ' · 하루 약 20문제' : ''), 'Same topic' + (IS_RE ? ' · about 20 a day' : ''))) + '</b></div>'
         + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(L('다 풀면 다음 날이 열립니다', 'Finish a day to open the next')) + '</b></div></div>';
     }
     return '<div class="bc-card" style="margin-bottom:14px;"><b>' + esc(L('먼저 Part 순서를 선택해 주세요.', 'First, choose your Part order.')) + '</b>'
@@ -719,13 +720,25 @@
     });
     load();
   }
-  function stepsHtml(day, qn, doneQ, rr){
+  // boss 2026-12-18 «시트가 많으면 30분에서 45분, 문제 수가 적으면 60분에서 45분 … 파트 1, 파트 2, 파트 3 또한 … 전체 90분 내에서 유동성 있게»:
+  // a day stays 90 minutes · notes 30–45, questions the rest (45–60), in 5-minute steps.
+  // estimate: notes 15 + 15 per topic (1 topic = 30, the old fixed time · at most 3 · a review day counts as 1),
+  // questions × 3.5 min on EA Part 1·2 (long scenarios), × 3 min on EA Part 3 and RE · 90 is split in that ratio.
+  // live days 2026-12-18: P1 30/35/40/45 min notes = 28/17/40/5 days · P2 34/28/27/1 · P3 0/1/20/69 · RE about 1/3 at 30, 2/3 at 40
+  function dayMinutes(course, ns, nq, rr){
+    var s = rr ? 1 : Math.max(1, Math.min(3, ns || 1));
+    var note = 15 + 15 * s, qq = (nq || 0) * (/^EA-P[12]$/.test(course || '') ? 3.5 : 3);
+    var m = Math.round(90 * note / (note + qq) / 5) * 5;
+    m = Math.max(30, Math.min(45, m || 30));
+    return { notes: m, questions: 90 - m };
+  }
+  function stepsHtml(day, qn, doneQ, rr, tm){
     var s = function(i, cls, title, sub){
       return '<div class="bc-s ' + cls + '"><div class="k">' + (cls === 'done' ? '✓' : i) + '</div><div><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div></div>'; };
     var tomorrow = dayTopics(VIEW ? VIEW.course : curCourse(), day + 1);
     return '<div class="bc-steps">'
-      + s(1, doneQ ? 'done' : 'now', rr ? L('이론 복습', 'Review the notes') : L('이론 읽기', 'Read the notes'), rr ? L('가볍게', 'a quick read') : L('약 30분', 'about 30 min'))
-      + s(2, doneQ ? 'now' : '', L('오늘의 문제 ' + qn + '개', 'Today\'s ' + qn + ' questions'), doneQ ? L(doneQ + ' / ' + qn + ' 풀었음', doneQ + ' / ' + qn + ' done') : L('약 60분', 'about 60 min'))
+      + s(1, doneQ ? 'done' : 'now', rr ? L('이론 복습', 'Review the notes') : L('이론 읽기', 'Read the notes'), L('약 ' + tm.notes + '분', 'about ' + tm.notes + ' min'))
+      + s(2, doneQ ? 'now' : '', L('오늘의 문제 ' + qn + '개', 'Today\'s ' + qn + ' questions'), doneQ ? L(doneQ + ' / ' + qn + ' 풀었음', doneQ + ' / ' + qn + ' done') : L('약 ' + tm.questions + '분', 'about ' + tm.questions + ' min'))
       + s(3, '', L('결과 · 내일 미리보기', 'Results · tomorrow'), tomorrow ? 'Day ' + (day + 1) : '')
       + '</div>';
   }
@@ -747,12 +760,13 @@
       return;
     }
     var ids = d.question_ids || [], p = part(course, day), left = ids.filter(function(id){ return p.ids.indexOf(id) < 0; });
+    var tm = dayMinutes(course, (d.sheets || []).length, ids.length, !!d.reread);
     var tl = trialUser() ? trialLeft() : null;
     var trialNote = (tl !== null && left.length > tl)
       ? '<div class="bc-warn">🎁 ' + esc(L('무료 체험은 하루 10문제까지입니다. 오늘은 ' + tl + '문제를 풀고, 나머지 ' + (left.length - tl) + '문제는 내일 이어서 풀 수 있습니다. Pro로 업그레이드하면 오늘 바로 모두 풀 수 있습니다.',
           'The free trial allows 10 questions a day. Today you can answer ' + tl + '; the other ' + (left.length - tl) + ' continue tomorrow. Upgrade to Pro to finish them all today.')) + '</div>' : '';
     var html = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div>' + back
-      + stepsHtml(day, ids.length, p.ids.length, !!(d && d.reread))
+      + stepsHtml(day, ids.length, p.ids.length, !!(d && d.reread), tm)
       // boss 2026-12-03: on a «다시 읽기» day say WHY the same theory comes again — an important topic that needs more practice; review the theory, then solve new questions
       + (d.reread ? '<div style="background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.6;">'
           + '<b style="color:var(--bc-main);">🔁 ' + esc(IS_RE ? L('오늘은 복습하는 날입니다', 'Today is a review day') : L('오늘은 문제풀이 추가 학습', 'Today: extra practice')) + '</b><br>'
@@ -761,10 +775,10 @@
           : L('Day ' + (Number(day) - 1) + waGwa(Number(day) - 1) + ' 같은 주제입니다. 시험에 자주 나오는 중요한 주제라 문제를 더 풀어 보도록 하루를 더 넣었습니다. 이론을 한 번 더 가볍게 복습하고, 아직 풀지 않은 새 문제를 풉니다.',
                   'Same topic as Day ' + (Number(day) - 1) + '. It is an important topic that shows up often on the exam, so it gets one more day of practice. Review the notes once more, then solve new questions you have not seen yet.'))
           + '</div>' : '')
-      + '<div class="bc-step">📖 ' + esc(L(d.reread ? '이론 복습 · 가볍게' : '이론 읽기 · 약 30분', d.reread ? 'Review the notes · a quick read' : 'Read the notes · about 30 min')) + '</div>'
+      + '<div class="bc-step">📖 ' + esc(L((d.reread ? '이론 복습' : '이론 읽기') + ' · 약 ' + tm.notes + '분', (d.reread ? 'Review the notes' : 'Read the notes') + ' · about ' + tm.notes + ' min')) + '</div>'
       + (d.sheets || []).map(function(code, i){ return '<div class="bc-card bc-sheet" id="bc-sheet-' + i + '"><div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-loading">' + esc(L('불러오는 중…', 'Loading…')) + '</div></div>'; }).join('')
       + '<div id="bc-videos"></div>'
-      + '<div class="bc-step">✍️ ' + esc(L('같은 주제의 문제 ' + ids.length + '개 · 약 60분', ids.length + ' questions on the same topic · about 60 min')) + '</div>'
+      + '<div class="bc-step">✍️ ' + esc(L('같은 주제의 문제 ' + ids.length + '개 · 약 ' + tm.questions + '분', ids.length + ' questions on the same topic · about ' + tm.questions + ' min')) + '</div>'
       + (p.ids.length ? '<div class="bc-note">' + esc(L('이미 ' + p.ids.length + '문제를 풀었습니다. 남은 ' + left.length + '문제부터 이어서 풉니다.', p.ids.length + ' done already. You continue with the other ' + left.length + '.')) + '</div>' : '')
       + trialNote
       + '<div class="bc-dock"><div class="in"><button class="bc-o" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>'
