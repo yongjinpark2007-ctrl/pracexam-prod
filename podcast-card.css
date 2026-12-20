@@ -1,0 +1,26 @@
+/* 90-Day EA Exam Crash Course podcast card — EA landing + /ea/bootcamp/ (boss 2026-12-20).
+   Album-jacket look: official «Listen on» badges (Spotify, Apple Podcasts — unaltered) on a cream strip above the cover. */
+.pod-sec{background:#FBF7F1;padding:56px 0;border-top:1px solid #F3E6D6;border-bottom:1px solid #F3E6D6}
+.pod-in{display:grid;grid-template-columns:340px minmax(0,1fr);gap:44px;align-items:center}
+.pod-jacket{background:#fff;border:1px solid #EEDFCB;border-radius:18px;box-shadow:0 14px 34px rgba(16,48,76,.12);overflow:hidden}
+.pod-badges{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 10px;background:#fff;border-top:1px solid #F3E6D6}  /* boss 12-20: small, under the cover */
+.pod-now{font-size:11.5px;font-weight:600;color:#7A8590;white-space:nowrap}
+.pod-badges a{display:block;line-height:0;border-radius:4px;opacity:.92}.pod-badges a:hover{opacity:1}
+.pod-badges a:focus-visible{outline:3px solid #EE8A2C;outline-offset:2px}
+.pod-badges img{height:22px;width:auto}
+.pod-cover{display:block;line-height:0}
+.pod-cover img{width:100%;height:auto;display:block}
+.pod-tag{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#C2561A,#EE8A2C);border-radius:99px;padding:4px 11px}
+.pod-txt h2{margin:10px 0 8px;color:var(--navy,#10304C)}
+.pod-lead{color:#3E4C5A;font-size:16px;line-height:1.65;margin:0 0 16px;max-width:600px}
+.pod-pts{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px;max-width:600px}
+.pod-pts li{position:relative;padding-left:26px;color:#2F3B46;font-size:15px;line-height:1.5}
+.pod-pts li::before{content:"";position:absolute;left:4px;top:7px;width:10px;height:10px;border-radius:50%;background:#EE8A2C;box-shadow:0 0 0 4px #FDE6D2}
+.pod-cta a{display:inline-block;font-weight:700;font-size:15px;padding:11px 20px;border-radius:12px;text-decoration:none;margin:0 10px 8px 0}
+.pod-cta .p{background:linear-gradient(135deg,#C2561A,#EE8A2C);color:#fff}
+.pod-cta .s{border:1.5px solid #C2561A;color:#C2561A;background:#fff}
+.pod-small{color:#4E5C66;font-size:14px;margin:6px 0 0;max-width:600px}
+@media(max-width:900px){.pod-in{grid-template-columns:1fr;gap:28px}.pod-jacket{max-width:360px;margin:0 auto}}
+
+.st-sec ~ .pod-sec .wrap,.pod-sec:has(~ .st-sec) .wrap{max-width:920px}  /* /ea/bootcamp/: same width as the other sections */
+@media(min-width:901px){.st-sec ~ .pod-sec .pod-in{grid-template-columns:300px minmax(0,1fr);gap:36px}}

@@ -77,6 +77,11 @@
     + '.bc-wrap{max-width:980px;margin:0 auto;padding-bottom:90px;}'
     + '.bc-sub{color:var(--text-muted);font-size:14px;margin:-4px 0 16px;line-height:1.55;}'
     + '.bc-card{background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:16px 18px;margin-bottom:12px;}'
+    + '.bc-pod{display:flex;gap:16px;align-items:center;background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:14px 16px;margin:14px 0 12px;}'
+    + '.bc-pod>a{flex:none;line-height:0}.bc-pod>a img{width:112px;height:112px;border-radius:12px;display:block}'
+    + '.bc-pod h4{margin:0 0 4px;font-size:15px;font-weight:800;color:var(--text,#10304C)}.bc-pod p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--text-muted,#55606A)}'
+    + '.bc-pod .bdg{display:flex;flex-wrap:wrap;gap:8px}.bc-pod .bdg a{line-height:0}.bc-pod .bdg img{height:24px;width:auto}'
+    + '@media(max-width:520px){.bc-pod{align-items:flex-start}.bc-pod>a img{width:84px;height:84px}}'
     + '.bc-card h3{font-size:15px;margin:0 0 10px;}'
     // dashboard box = the live site's prem-card language (icon square · title · sub · progress ring on the right), in bootcamp green (boss 2026-12-03)
     + '.bc-pc{position:relative;background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;box-shadow:var(--card-shadow);margin:0 0 1.25rem;transition:transform .15s,box-shadow .15s;}'
@@ -433,8 +438,19 @@
       return;
     }
     // boss 2026-12-03 «중복내용이 너무 많아요»: the start view says each thing once — no page subtitle here, the card and the 3 steps carry it
-    if (!OV.enrollment){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div>' + (SINGLE ? heroHtml('map') : '') + startHtml(courses); return; }
-    el.innerHTML = head + mapHtml();
+    if (!OV.enrollment){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div>' + (SINGLE ? heroHtml('map') : '') + startHtml(courses) + podHtml(); return; }
+    el.innerHTML = head + mapHtml() + podHtml();
+  }
+
+  // boss 2026-12-20: podcast card (EA only) — cover + the official Spotify / Apple Podcasts badges
+  function podHtml(){
+    if (IS_RE) return '';
+    var sp = 'https://open.spotify.com/show/17J7aLGra4fnEbVbM0DneJ', ap = 'https://podcasts.apple.com/us/podcast/id6849746076';
+    return '<div class="bc-pod"><a href="' + sp + '" target="_blank" rel="noopener"><img src="/img/podcast/ea-crash-course-podcast-600.webp" alt="" loading="lazy"></a><div>'
+      + '<h4>' + esc(L('부트캠프 팟캐스트 · 하루 10분', 'Crash Course podcast · 10 minutes a day')) + '</h4>'
+      + '<p>' + esc(L('다니엘과 에밀리가 그날의 주제를 쉬운 말과 예시로 풀어 줍니다. 출퇴근길에 들어 보세요. 영어로 진행됩니다.', 'Daniel and Emily walk through the day\'s topic in plain words and everyday examples. Great for the commute.')) + '</p>'
+      + '<div class="bdg"><a href="' + sp + '" target="_blank" rel="noopener"><img src="/img/podcast/listen-on-spotify.svg" alt="Listen on Spotify"></a>'
+      + '<a href="' + ap + '" target="_blank" rel="noopener"><img src="/img/podcast/listen-on-apple-podcasts.svg" alt="Listen on Apple Podcasts"></a></div></div></div>';
   }
 
   function startHtml(courses){
