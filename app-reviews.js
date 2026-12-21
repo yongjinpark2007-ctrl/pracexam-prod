@@ -457,7 +457,7 @@
   }
   function renderDashAsk(){
     // boss 2026-11-16: right ABOVE «약점 보강» (was above the mock card) - it shows only to some customers and needs their attention
-    var anchor = document.getElementById('dash-weak-topics'); if (!anchor) return;
+    var anchor = document.getElementById('dash-duo') || document.getElementById('dash-weak-topics'); if (!anchor) return;   // boss 2026-12-21: weak + recent now sit in #dash-duo
     var box = document.getElementById('dash-review-ask');
     if (!box){ box = document.createElement('div'); box.id = 'dash-review-ask'; anchor.parentNode.insertBefore(box, anchor); }
     if ((!canReview() || askSnoozed()) && !(IS_TEST && window.__rvAskPreview)){ box.innerHTML = ''; return; }   // __rvAskPreview: design check on test hosts

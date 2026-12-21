@@ -1520,6 +1520,54 @@ textarea.ann-input{resize:vertical;min-height:60px;}
 .weak-stat.crit{color:var(--danger-color);}
 .weak-stat.warn{color:var(--flag-color);}
 
+/* boss 2026-12-21: weak topics + recent sessions side by side to save space; one column on phones */
+#dash-duo{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:stretch;}
+#dash-duo > div{min-width:0;display:flex;flex-direction:column;}
+#dash-duo > div > .dash-sec-card{flex:1;}
+#dash-duo > div:empty{display:none;}
+#dash-duo .dash-sec-card{padding:12px 14px;}
+#dash-duo .weak-row{gap:10px;font-size:14.5px;padding:9px 11px;}
+#dash-duo .weak-name{min-width:0;line-height:1.3;}
+#dash-duo .weak-stat{white-space:nowrap;}
+#dash-duo .dash-recent-row{padding:9px 11px;}
+@media(max-width:640px){ #dash-duo{grid-template-columns:1fr;} }
+/* boss 2026-12-21: video section — the lecture series as one full row (16:9 left, text right), then two equal cards:
+   latest Short | Crash Course podcast (a supporting study program). One column on phones. */
+.dv-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch;margin-bottom:1.25rem;}
+.dv-card.dv-lec{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:center;padding:16px;margin-bottom:14px;}
+.dv-lec .dv-btns{margin-top:12px;}
+.dv-duo .dv-card{margin:0;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;}
+.dv-lb{font-size:12px;font-weight:700;color:var(--text-muted);letter-spacing:.02em;}
+.dv-lec h3,.dv-duo h3{font-size:16px;font-weight:700;line-height:1.3;color:var(--text-main);margin:2px 0 4px;word-break:keep-all;text-wrap:balance;}
+.dv-desc{font-size:13.5px;line-height:1.5;color:var(--text-muted);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.dv-lec-thumb{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--border-clr);line-height:0;}
+.dv-lec-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s;}
+.dv-lec-thumb:hover img{transform:scale(1.02);}
+.dv-play{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(16,48,76,.8);display:flex;align-items:center;justify-content:center;}
+.dv-play svg{width:22px;height:22px;fill:#fff;margin-left:3px;}
+.dv-lec-embed{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;}
+.dv-lec-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+.dv-short-top{display:grid;grid-template-columns:136px minmax(0,1fr);gap:14px;align-items:start;}
+.dv-pod .dv-short-top{grid-template-columns:190px minmax(0,1fr);}
+.dv-short-media .vx-frame{border-radius:14px;max-height:none;box-shadow:none;}
+.dv-btns{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;}
+.dv-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;font:inherit;font-weight:700;font-size:13.5px;line-height:1.2;text-decoration:none;cursor:pointer;}
+.dv-btn.p{background:#3E716C;color:#fff;border:1px solid #3E716C;}
+.dv-btn.p:hover{background:#2F5A56;color:#fff;}
+.dv-btn.s{background:var(--card-bg);color:var(--navy);border:1px solid var(--border-clr);}
+.dv-btn.s:hover{border-color:var(--border-hover);}
+.dv-btn svg{width:20px;height:14px;flex:none;}
+.dv-pod-cv{display:block;line-height:0;}
+.dv-pod-cv img{width:100%;aspect-ratio:1/1;border-radius:14px;display:block;box-shadow:0 4px 12px rgba(16,48,76,.18);}
+.dv-pod .dv-btns a{line-height:0;}
+.dv-pod .dv-btns img{height:34px;width:auto;display:block;}
+@media(max-width:640px){
+  .dv-duo{grid-template-columns:minmax(0,1fr);}
+  .dv-card.dv-lec{grid-template-columns:minmax(0,1fr);gap:12px;}
+  .dv-short-top, .dv-pod .dv-short-top{grid-template-columns:120px minmax(0,1fr);}
+  .dv-pod .dv-btns img{height:30px;}
+}
+
 /* 최근 세션 컴팩트 (Dashboard 용 — 2개만) — 카드 안쪽 행 (공지 항목과 동일 톤) */
 .dash-recent-row{
   display:flex;align-items:center;gap:12px;
@@ -1951,17 +1999,20 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
   <!-- 모의고사 진입 카드 — 전체 Part(학습 시작) 섹션 아래 (2026-07-17 피드백 4) -->
   <div id="dash-mock"></div>
 
-  <!-- Weak topics widget (Phase 2-5 에서 활성화) -->
-  <div id="dash-weak-topics"></div>
+  <!-- boss 2026-12-21 «긴 바가 한 줄을 다 차지»: «약점 보강» and «최근 학습» sit side by side (one column on phones).
+       The review ask card goes ABOVE this pair (app-reviews.js anchors on #dash-duo). -->
+  <div id="dash-duo">
+    <!-- Weak topics widget (Phase 2-5 에서 활성화) -->
+    <div id="dash-weak-topics"></div>
+    <!-- Recent 2 sessions -->
+    <div id="dash-recent-2"></div>
+  </div>
 
-  <!-- IRS 주간 Tax Tip (2026-11-16, boss) - under «약점 보강» (the review ask card goes ABOVE «약점 보강», put there by app-reviews.js). Latest week's titles, opens /ea/irs-news/ in a new tab -->
-  <div id="dash-irs-news"></div>
-
-  <!-- 동영상 (2026-10-17) — 약점 보강 아래, 최근 세션 위. 이 회원이 «볼 수 있는» 가장 최신 영상 1개 + More videos -->
+  <!-- 동영상 · 팟캐스트 (2026-12-21 boss) — lecture series as one full row (16:9 left, text right), then latest Short | Crash Course podcast (paintDashVideos) -->
   <div id="dash-videos"></div>
 
-  <!-- Recent 2 sessions -->
-  <div id="dash-recent-2"></div>
+  <!-- IRS 주간 Tax Tip (2026-11-16, boss) — moved BELOW the videos 2026-12-21 (boss: reading card goes after the videos). Latest week's titles, opens /ea/irs-news/ in a new tab -->
+  <div id="dash-irs-news"></div>
 
   <!-- 공지사항 (Announcements) — 맨 아래 (2026-08-21 사용자 결정).
        위쪽은 «지금 무엇을 할까»(히어로·Part·모의고사), 가운데는 «내가 어디까지 왔나»
@@ -2872,11 +2923,12 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
   /* 대시보드 프리미엄 2버튼 (실전 모의고사 + War Room) — A안 시폼 틴트 + 좌측선, 히어로(크림+골드)와
      같은 문법의 "두 번째 하이라이트". 호버는 dash-part-row 와 동일 관용구. (2026-07-27) */
   .prem-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1.25rem;}
-  .prem-card{background:#EDF4F3;border:1px solid rgba(111,163,158,.40);border-left:3px solid var(--gold);
+  /* boss 2026-12-21: white card like the other dashboard sections (was sea-foam tint + gold left line) */
+  .prem-card{background:var(--card-bg);border:1px solid var(--border-clr);
     border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;
     cursor:pointer;box-shadow:var(--card-shadow);transition:transform .15s, box-shadow .15s, border-color .15s;}
   @media(hover:hover){
-    .prem-card:hover{border-color:var(--sel-border);border-left-color:var(--gold);transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.08);}
+    .prem-card:hover{border-color:var(--sel-border);transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.08);}
   }
   .prem-card:active{transform:translateY(-1px);opacity:.9;}
   .prem-ico{width:34px;height:34px;border-radius:9px;background:rgba(111,163,158,.16);display:flex;align-items:center;justify-content:center;flex:none;}
@@ -2905,7 +2957,7 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
   .prem-card{position:relative;}
   .prem-card.has-ring > div:last-child{padding-right:104px;}
   .prem-ring{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:66px;height:66px;border-radius:50%;pointer-events:none;}
-  .prem-ring::before{content:"";position:absolute;inset:7px;background:#EDF4F3;border-radius:50%;z-index:2;}
+  .prem-ring::before{content:"";position:absolute;inset:7px;background:var(--card-bg);border-radius:50%;z-index:2;}
   .prem-ring .pr-cap{position:absolute;inset:0;z-index:1;}
   .prem-ring .pr-cap::before{content:"";position:absolute;top:0;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--progress-bar);}
   .prem-ring .pr-n{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;
@@ -6875,32 +6927,86 @@ function renderDashVideos(){
     try{ PXVideos.stop(); }catch(e){}
     var play = rows.filter(function(r){ return !r.locked; });      // 목록은 최신순 — 첫 번째가 «볼 수 있는» 최신 영상
     var nLocked = rows.length - play.length;
-    if(!play.length){ el.innerHTML = ''; return; }
-    var row = play[0];
-    var l = PXVideos.usable(row, LANG);
-    if(!l){ el.innerHTML = ''; return; }
-    el.innerHTML =
-      '<div class="sts-section-title">' + vidT('최신 동영상', 'Latest Video') + '</div>' +
-      '<div class="dv-card">' +
-        '<div class="fs-grid">' +
-          '<div class="fs-media"><div class="vx-frame" id="dv-frame"></div></div>' +
-          '<div class="fs-text">' +
-            '<h2 id="dv-title"></h2>' +
-            '<div><span class="vx-pill" id="dv-pill"></span></div>' +
-            '<p class="fs-desc" id="dv-desc" style="margin-top:12px;"></p>' +
-            '<div class="fs-actions"><button class="btn-navy" onclick="showScreen(\'videos\')">' +
-              vidT('더 많은 영상 보기 →', 'More videos →') + '</button></div>' +
-            (nLocked > 0 ? '<div class="dv-locked-note" onclick="showScreen(\'videos\')">🔒 ' +
-              vidT('가입자 전용 영상 ' + nLocked + '개 더 있어요', nLocked + ' more members-only video' + (nLocked > 1 ? 's' : '')) + '</div>' : '') +
-          '</div>' +
+    var row = play[0] || null;
+    var l = row ? PXVideos.usable(row, LANG) : null;
+    paintDashVideos(el, l ? row : null, l, nLocked);
+  }).catch(function(){ paintDashVideos(el, null, null, 0); });
+}
+
+// boss 2026-12-21: same layout as the landing page (/ea/#videos) — lecture series 16:9 on the left, latest Short on the right,
+// each with «YouTube에서 보기». Below them, one line for the Crash Course podcast. Customers who go straight to /app never
+// see the landing page, so the app shows these too. If no Short can be shown, the lecture card takes the full width.
+var DV_LEC_PL = 'PLA73YHgJ5qkI';
+function paintDashVideos(el, row, l, nLocked){
+  var yt = '<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg>';
+  var lecUrl = 'https://www.youtube.com/playlist?list=' + DV_LEC_PL;
+  var lec =
+    '<div class="dv-card dv-lec">' +
+      '<div class="dv-lec-media"><a class="dv-lec-thumb" id="dv-lec-thumb" href="' + lecUrl + '" target="_blank" rel="noopener" onclick="return dvPlayLecture(event)" aria-label="' + vidT('세액공제 강의 재생', 'Play the Tax Credits Series') + '">' +
+        '<img src="/img/ea-credits-series.webp" srcset="/img/ea-credits-series-480.webp 480w, /img/ea-credits-series.webp 960w" sizes="(max-width:640px) 100vw, 420px" width="960" height="540" alt="" loading="lazy">' +
+        '<span class="dv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></a></div>' +
+      '<div><div class="dv-lb">' + vidT('강의 시리즈', 'Lecture series') + '</div>' +
+        '<h3>' + vidT('2027 EA 시험 · 세액공제 강의', 'Tax Credits Series, 2027 EA Exam') + '</h3>' +
+        '<p class="dv-desc">' + vidT('헷갈리는 세액공제를 원리와 함정 중심으로. 한 편에 10분 안팎, 영어 강의·영어 자막.', 'The credits candidates mix up most, by principle and exam trap. About 10 minutes each.') + '</p>' +
+      '<div class="dv-btns"><a class="dv-btn p" href="' + lecUrl + '" target="_blank" rel="noopener">' + yt + vidT('YouTube에서 보기', 'Watch on YouTube') + '</a></div></div>' +
+    '</div>';
+  var short = '';
+  if(row){
+    var shortsUrl = 'https://www.youtube.com/playlist?list=' + (l === 'ko' ? 'PLRgIwnpDX2g0' : 'PLPr1-yXbj2eA');
+    short =
+      '<div class="dv-card dv-short">' +
+        '<div class="dv-short-top">' +
+          '<div class="dv-short-media"><div class="vx-frame" id="dv-frame"></div></div>' +
+          '<div><div class="dv-lb">' + vidT('최신 쇼츠', 'Latest short') + '</div><h3 id="dv-title"></h3><p class="dv-desc" id="dv-desc"></p></div>' +
         '</div>' +
+        '<div class="dv-btns"><a class="dv-btn p" href="' + shortsUrl + '" target="_blank" rel="noopener">' + yt + vidT('YouTube에서 보기', 'Watch on YouTube') + '</a>' +
+          '<button type="button" class="dv-btn s" onclick="showScreen(\'videos\')">' + vidT('더 많은 영상 →', 'More videos →') + '</button></div>' +
+        (nLocked > 0 ? '<div class="dv-locked-note" onclick="showScreen(\'videos\')">🔒 ' +
+          vidT('가입자 전용 영상 ' + nLocked + '개 더 있어요', nLocked + ' more members-only video' + (nLocked > 1 ? 's' : '')) + '</div>' : '') +
       '</div>';
-    el.setAttribute('data-lang', LANG);
-    document.getElementById('dv-pill').textContent = PXVideos.pillOf(row, l);
-    document.getElementById('dv-title').textContent = PXVideos.titleOf(row, l);
-    document.getElementById('dv-desc').textContent = PXVideos.descOf(row, l) || '';
-    PXVideos.mount(document.getElementById('dv-frame'), row, l);
-  }).catch(function(){ el.innerHTML = ''; });
+  }
+  var sp = 'https://open.spotify.com/show/17J7aLGra4fnEbVbM0DneJ', ap = 'https://podcasts.apple.com/us/podcast/id6849746076';
+  var pod =
+    '<div class="dv-card dv-pod">' +
+      '<div class="dv-short-top">' +
+        '<a class="dv-pod-cv" href="' + sp + '" target="_blank" rel="noopener"><img src="/img/podcast/ea-crash-course-podcast-600.webp" alt="" loading="lazy"></a>' +
+        '<div><div class="dv-lb">' + vidT('팟캐스트', 'Podcast') + '</div>' +
+          '<h3>' + vidT('부트캠프 팟캐스트 · 하루 10분', 'Crash Course podcast · 10 minutes a day') + '</h3>' +
+          '<p class="dv-desc">' + vidT('그날의 주제를 쉬운 말과 예시로 풀어 줍니다. 출퇴근길에 들어 보세요. 영어로 진행됩니다.', 'The day\'s topic in plain words and everyday examples. Great for the commute.') + '</p></div>' +
+      '</div>' +
+      '<div class="dv-btns"><a href="' + sp + '" target="_blank" rel="noopener"><img src="/img/podcast/listen-on-spotify.svg" alt="Listen on Spotify"></a>' +
+        '<a href="' + ap + '" target="_blank" rel="noopener"><img src="/img/podcast/listen-on-apple-podcasts.svg" alt="Listen on Apple Podcasts"></a></div>' +
+    '</div>';
+  el.innerHTML =
+    '<div class="sts-section-title">' + vidT('동영상 · 팟캐스트', 'Videos & Podcast') + '</div>' +
+    lec + '<div class="dv-duo">' + short + pod + '</div>';
+  el.setAttribute('data-lang', LANG);
+  if(!row) return;
+  document.getElementById('dv-title').textContent = PXVideos.titleOf(row, l);
+  document.getElementById('dv-desc').textContent = PXVideos.descOf(row, l) || '';
+  var fr = document.getElementById('dv-frame');
+  PXVideos.mount(fr, row, l);
+  // only one video plays at a time: starting the Short puts the lecture back to its thumbnail
+  fr.addEventListener('click', function(){ dvLectureBack(); }, true);
+}
+var _DV_LEC_KEEP = null;
+function dvPlayLecture(e){
+  if(e) e.preventDefault();
+  var a = document.getElementById('dv-lec-thumb'); if(!a) return false;
+  try{ PXVideos.stop(); }catch(_){}
+  var box = document.createElement('div'); box.className = 'dv-lec-embed'; box.id = 'dv-lec-embed';
+  var f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/videoseries?list=' + DV_LEC_PL + '&autoplay=1&rel=0&playsinline=1&modestbranding=1&cc_load_policy=1&cc_lang_pref=en&hl=en';
+  f.title = 'EA Exam Tax Credits Series';
+  f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+  f.setAttribute('allowfullscreen', '');
+  box.appendChild(f);
+  _DV_LEC_KEEP = a; a.replaceWith(box);
+  return false;
+}
+function dvLectureBack(){
+  var box = document.getElementById('dv-lec-embed');
+  if(box && _DV_LEC_KEEP){ box.replaceWith(_DV_LEC_KEEP); }
 }
 
 function vidSetPart(v){ _VID.part = v; _VID.shown = 12; renderVideosScreen(true); }
@@ -8329,7 +8435,7 @@ async function _copSessionGo(code){
 function renderDashRecent2(){
   const recentItems = [...S.sessions]
     .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
-    .slice(0, 2);
+    .slice(0, 3);   // boss 2026-12-21: 3, to match «약점 보강 Top 3» beside it
   const el = document.getElementById('dash-recent-2');
   if(!el) return;
 
@@ -11139,7 +11245,9 @@ function renderMockDashCard(){
   var sub = (live&&live.attemptId)
     ? ('⏱ '+mL('진행 중 · 남은 ','In progress · ')+mockFmt(Math.max(0,MOCK_DURATION_SEC-Math.floor((Date.now()-live.startedAt)/1000)))+mL(' · 이어하기',' left'))
     : mL('100문항 2회 · 3시간 30분 · 실전 조건','100 questions × 2 · 3h 30m · exam conditions')  /* 2026-12-03: mock pools are 2 sets per part (창1) */;
+  // boss 2026-12-21: a section title like the other dashboard sections, so it reads as its own section (not part of the practice hero)
   el.innerHTML =
+    '<div class="sts-section-title">'+mL('모의고사 · 학습 노트','Mock Exam & Study Notes')+'</div>'+   /* boss 2026-12-21: War Room = study notes (theory), not only exam prep */
     '<div class="prem-row">'+
     '<div class="prem-card'+(mRing?' has-ring':'')+'" onclick="showScreen(\'mock\')">'+mRing+
       '<div class="prem-ico"><svg viewBox="0 0 24 24"><path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg></div>'+
@@ -11149,7 +11257,7 @@ function renderMockDashCard(){
     '<div class="prem-card'+(wRing?' has-ring':'')+'" onclick="showScreen(\'warroom\')">'+wRing+
       '<div class="prem-ico ter"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>'+
       '<div><div class="prem-tt">War Room</div>'+
-      '<div class="prem-sub">'+mL('주제별 세법 자세히 보기','Topic deep dives')+'</div></div>'+
+      '<div class="prem-sub">'+mL('주제별 학습 노트','Study notes by topic')+'</div></div>'+
     '</div>'+
     '</div>';
 }
@@ -12516,7 +12624,7 @@ document.addEventListener('keydown', function(e){
   }, 500);
 })();
 </script>
-<script src="/app-reviews.js?v=20261217pass" defer></script>
+<script src="/app-reviews.js?v=20261221duo" defer></script>
 <script>
 /* War Room sheet links (boss 2026-12-03): a sheet names another sheet by its title, and the code sits only in
    data-code (customers never see codes). A click opens that sheet in War Room. The bootcamp adds the day label. */
