@@ -1511,6 +1511,33 @@ textarea.ann-input{resize:vertical;min-height:60px;}
 .weak-stat.crit{color:var(--danger-color);}
 .weak-stat.warn{color:var(--flag-color);}
 
+/* boss 2026-12-21 (same as EA): weak topics + recent sessions side by side; one column on phones */
+#dash-duo{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:stretch;}
+#dash-duo > div{min-width:0;display:flex;flex-direction:column;}
+#dash-duo > div > .dash-sec-card{flex:1;}
+#dash-duo .dash-sec-card{padding:12px 14px;}
+#dash-duo .weak-row{gap:10px;font-size:14.5px;padding:9px 11px;}
+#dash-duo .weak-name{min-width:0;line-height:1.3;}
+#dash-duo .weak-stat{white-space:nowrap;}
+#dash-duo .dash-recent-row{padding:9px 11px;}
+@media(max-width:640px){ #dash-duo{grid-template-columns:1fr;} }
+/* boss 2026-12-21 (same look as EA): two Short cards side by side */
+.dv-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch;margin-bottom:1.25rem;}
+.dv-duo .dv-card{margin:0;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;}
+.dv-lb{font-size:12px;font-weight:700;color:var(--text-muted);letter-spacing:.02em;}
+.dv-duo h3{font-size:16px;font-weight:700;line-height:1.3;color:var(--text-main);margin:2px 0 4px;word-break:keep-all;text-wrap:balance;}
+.dv-desc{font-size:13.5px;line-height:1.5;color:var(--text-muted);margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+.dv-short-top{display:grid;grid-template-columns:136px minmax(0,1fr);gap:14px;align-items:start;}
+.dv-short-media .vx-frame{border-radius:14px;max-height:none;box-shadow:none;}
+.dv-btns{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;}
+.dv-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;font:inherit;font-weight:700;font-size:13.5px;line-height:1.2;text-decoration:none;cursor:pointer;}
+.dv-btn.p{background:var(--navy);color:#fff;border:1px solid var(--navy);}
+.dv-btn.p:hover{opacity:.9;color:#fff;}
+.dv-btn.s{background:var(--card-bg);color:var(--navy);border:1px solid var(--border-clr);}
+.dv-btn.s:hover{border-color:var(--border-hover);}
+.dv-btn svg{width:20px;height:14px;flex:none;}
+@media(max-width:640px){ .dv-duo{grid-template-columns:minmax(0,1fr);} .dv-short-top{grid-template-columns:120px minmax(0,1fr);} }
+
 /* 최근 세션 컴팩트 (Dashboard 용 — 2개만) — 카드 안쪽 행 (공지 항목과 동일 톤) */
 .dash-recent-row{
   display:flex;align-items:center;gap:12px;
@@ -2016,17 +2043,19 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
   <!-- 모의고사 진입 카드 — 전체 Part(학습 시작) 섹션 아래 (2026-07-17 피드백 4) -->
   <div id="dash-mock"></div>
 
-  <!-- Weak topics widget (Phase 2-5 에서 활성화) -->
-  <div id="dash-weak-topics"></div>
+  <!-- boss 2026-12-21 (same as EA): «약점 보강» and «최근 학습» side by side (one column on phones) -->
+  <div id="dash-duo">
+    <!-- Weak topics widget (Phase 2-5 에서 활성화) -->
+    <div id="dash-weak-topics"></div>
+    <!-- Recent sessions (3) -->
+    <div id="dash-recent-2"></div>
+  </div>
 
-  <!-- Real Estate Weekly (boss 2026-11-27): latest issue + «받아보기» for members who have not agreed to emails -->
-  <div id="dash-re-news"></div>
-
-  <!-- 동영상 (2026-10-17) — 약점 보강 아래, 최근 세션 위. 이 회원이 «볼 수 있는» 가장 최신 영상 1개 + More videos -->
+  <!-- 동영상 (2026-12-21 boss, same look as EA) — the two newest Shorts in the screen language, side by side -->
   <div id="dash-videos"></div>
 
-  <!-- Recent 2 sessions -->
-  <div id="dash-recent-2"></div>
+  <!-- Real Estate Weekly (boss 2026-11-27) — moved BELOW the videos 2026-12-21 (boss). Latest issue + «받아보기» -->
+  <div id="dash-re-news"></div>
 
   <!-- 공지사항 (Announcements) — 맨 아래 (2026-08-21 사용자 결정).
        위쪽은 «지금 무엇을 할까»(히어로·Part·모의고사), 가운데는 «내가 어디까지 왔나»
@@ -2938,11 +2967,12 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
   /* 대시보드 프리미엄 2버튼 (실전 모의고사 + War Room) — A안 시폼 틴트 + 좌측선, 히어로(크림+골드)와
      같은 문법의 "두 번째 하이라이트". 호버는 dash-part-row 와 동일 관용구. (2026-07-27) */
   .prem-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1.25rem;}
-  .prem-card{background:#E8EFF7;border:1px solid rgba(79,124,172,.40);border-left:3px solid var(--gold);
+  /* boss 2026-12-21: white card like the other dashboard sections (same as EA) */
+  .prem-card{background:var(--card-bg);border:1px solid var(--border-clr);
     border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;
     cursor:pointer;box-shadow:var(--card-shadow);transition:transform .15s, box-shadow .15s, border-color .15s;}
   @media(hover:hover){
-    .prem-card:hover{border-color:var(--sel-border);border-left-color:var(--gold);transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.08);}
+    .prem-card:hover{border-color:var(--sel-border);transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.08);}
   }
   .prem-card:active{transform:translateY(-1px);opacity:.9;}
   .prem-ico{width:34px;height:34px;border-radius:9px;background:rgba(79,124,172,.16);display:flex;align-items:center;justify-content:center;flex:none;}
@@ -2971,7 +3001,7 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
   .prem-card{position:relative;}
   .prem-card.has-ring > div:last-child{padding-right:104px;}
   .prem-ring{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:66px;height:66px;border-radius:50%;pointer-events:none;}
-  .prem-ring::before{content:"";position:absolute;inset:7px;background:#E8EFF7;border-radius:50%;z-index:2;}
+  .prem-ring::before{content:"";position:absolute;inset:7px;background:var(--card-bg);border-radius:50%;z-index:2;}
   .prem-ring .pr-cap{position:absolute;inset:0;z-index:1;}
   .prem-ring .pr-cap::before{content:"";position:absolute;top:0;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--progress-bar);}
   .prem-ring .pr-n{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;
@@ -7053,33 +7083,40 @@ function renderDashVideos(){
   loadVideoRows(false).then(function(rows){
     if(el.querySelector('iframe') && el.getAttribute('data-lang') === LANG) return;
     try{ PXVideos.stop(); }catch(e){}
-    var play = rows.filter(function(r){ return !r.locked; });      // 목록은 최신순 — 첫 번째가 «볼 수 있는» 최신 영상
+    var play = rows.filter(function(r){ return !r.locked; });      // 목록은 최신순
     var nLocked = rows.length - play.length;
-    if(!play.length){ el.innerHTML = ''; return; }
-    var row = play[0];
-    var l = PXVideos.usable(row, LANG);
-    if(!l){ el.innerHTML = ''; return; }
+    // boss 2026-12-21 (same look as EA): the two newest Shorts in the screen language, side by side.
+    // Shorts without that language come only after them (so a Korean screen does not show an English Short first).
+    var want = (LANG === 'ko') ? 'ko' : 'en';
+    var mine = play.filter(function(r){ return PXVideos.usable(r, want) === want; });
+    var rest = play.filter(function(r){ return mine.indexOf(r) < 0 && PXVideos.usable(r, want); });
+    var pick = mine.concat(rest).slice(0, 2);
+    if(!pick.length){ el.innerHTML = ''; return; }
+    var yt = '<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg>';
+    var plUrl = 'https://www.youtube.com/playlist?list=' + (want === 'ko' ? 'PLaJC0p6XbKMY' : 'PLMS4lANRYKM8');
     el.innerHTML =
-      '<div class="sts-section-title">' + vidT('최신 동영상', 'Latest Video') + '</div>' +
-      '<div class="dv-card">' +
-        '<div class="fs-grid">' +
-          '<div class="fs-media"><div class="vx-frame" id="dv-frame"></div></div>' +
-          '<div class="fs-text">' +
-            '<h2 id="dv-title"></h2>' +
-            '<div><span class="vx-pill" id="dv-pill"></span></div>' +
-            '<p class="fs-desc" id="dv-desc" style="margin-top:12px;"></p>' +
-            '<div class="fs-actions"><button class="btn-navy" onclick="showScreen(\'videos\')">' +
-              vidT('더 많은 영상 보기 →', 'More videos →') + '</button></div>' +
-            (nLocked > 0 ? '<div class="dv-locked-note" onclick="showScreen(\'videos\')">🔒 ' +
-              vidT('가입자 전용 영상 ' + nLocked + '개 더 있어요', nLocked + ' more members-only video' + (nLocked > 1 ? 's' : '')) + '</div>' : '') +
+      '<div class="sts-section-title">' + vidT('동영상', 'Videos') + '</div>' +
+      '<div class="dv-duo"' + (pick.length < 2 ? ' style="grid-template-columns:minmax(0,1fr)"' : '') + '>' +
+      pick.map(function(row, i){
+        return '<div class="dv-card dv-short">' +
+          '<div class="dv-short-top">' +
+            '<div class="dv-short-media"><div class="vx-frame" id="dv-frame-' + i + '"></div></div>' +
+            '<div><div class="dv-lb" id="dv-lb-' + i + '"></div><h3 id="dv-title-' + i + '"></h3><p class="dv-desc" id="dv-desc-' + i + '"></p></div>' +
           '</div>' +
-        '</div>' +
-      '</div>';
+          '<div class="dv-btns"><a class="dv-btn p" href="' + plUrl + '" target="_blank" rel="noopener">' + yt + vidT('YouTube에서 보기', 'Watch on YouTube') + '</a>' +
+            '<button type="button" class="dv-btn s" onclick="showScreen(\'videos\')">' + vidT('더 많은 영상 →', 'More videos →') + '</button></div>' +
+          (i === pick.length - 1 && nLocked > 0 ? '<div class="dv-locked-note" onclick="showScreen(\'videos\')">🔒 ' +
+            vidT('가입자 전용 영상 ' + nLocked + '개 더 있어요', nLocked + ' more members-only video' + (nLocked > 1 ? 's' : '')) + '</div>' : '') +
+        '</div>';
+      }).join('') + '</div>';
     el.setAttribute('data-lang', LANG);
-    document.getElementById('dv-pill').textContent = partLabel('Part ' + row.ea_part) + ' · ' + row.topic;
-    document.getElementById('dv-title').textContent = PXVideos.titleOf(row, l);
-    document.getElementById('dv-desc').textContent = PXVideos.descOf(row, l) || '';
-    PXVideos.mount(document.getElementById('dv-frame'), row, l);
+    pick.forEach(function(row, i){
+      var l = PXVideos.usable(row, want);
+      document.getElementById('dv-lb-' + i).textContent = (i === 0 ? vidT('최신 쇼츠', 'Latest short') + ' · ' : '') + partLabel('Part ' + row.ea_part);
+      document.getElementById('dv-title-' + i).textContent = PXVideos.titleOf(row, l);
+      document.getElementById('dv-desc-' + i).textContent = PXVideos.descOf(row, l) || '';
+      PXVideos.mount(document.getElementById('dv-frame-' + i), row, l);
+    });
   }).catch(function(){ el.innerHTML = ''; });
 }
 
@@ -8574,7 +8611,7 @@ async function _copSessionGo(code){
 function renderDashRecent2(){
   const recentItems = [...S.sessions]
     .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
-    .slice(0, 2);
+    .slice(0, 3);   // boss 2026-12-21: 3, to match «약점 보강 Top 3» beside it
   const el = document.getElementById('dash-recent-2');
   if(!el) return;
 
@@ -12755,7 +12792,7 @@ document.addEventListener('keydown', function(e){
   setLang(LANG === 'ko' ? 'en' : 'ko');
 });
 </script>
-<script src="/re/re-mock.js?v=08c63e6d6c"></script>
+<script src="/re/re-mock.js?v=20261221notes"></script>
 <script>
 /* War Room sheet links (boss 2026-12-03): a sheet names another sheet by its title, and the code sits only in
    data-code (customers never see codes). A click opens that sheet in War Room. The bootcamp adds the day label. */

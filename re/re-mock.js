@@ -128,12 +128,14 @@
     if(typeof premProgLoad === 'function' && (!PREM_PROG || _premProgStale)){
       premProgLoad().then(function(m){ if(m && document.getElementById('dash-mock')) renderMockDashCardRings(); });
     }
-    el.innerHTML = '<div class="prem-row"><div class="prem-card' + (mRing ? ' has-ring' : '') + '" onclick="showScreen(\'mock\')">' + mRing +
+    // boss 2026-12-21 (same as EA): own section title; War Room = study notes
+    el.innerHTML = '<div class="sts-section-title">' + mL('모의고사 · 학습 노트', 'Mock Exam & Study Notes') + '</div>' +
+      '<div class="prem-row"><div class="prem-card' + (mRing ? ' has-ring' : '') + '" onclick="showScreen(\'mock\')">' + mRing +
       '<div class="prem-ico"><svg viewBox="0 0 24 24"><path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg></div>' +
       '<div><div class="prem-tt">' + mL('실전 모의고사', 'Mock Exam') + '</div><div class="prem-sub">' + sub + '</div></div></div>' +
       '<div class="prem-card' + (wRing ? ' has-ring' : '') + '" onclick="showScreen(\'warroom\')">' + wRing +
       '<div class="prem-ico ter"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>' +
-      '<div><div class="prem-tt">War Room</div><div class="prem-sub">' + mL('주제별 규칙 자세히 보기', 'Topic deep dives') + '</div></div></div></div>';
+      '<div><div class="prem-tt">War Room</div><div class="prem-sub">' + mL('주제별 학습 노트', 'Study notes by topic') + '</div></div></div></div>';
   };
 
   // ── start: start_re_mock on the server instead of the EA start_mock_exam ──
