@@ -6928,8 +6928,11 @@ function renderDashVideos(){
     try{ PXVideos.stop(); }catch(e){}
     var play = rows.filter(function(r){ return !r.locked; });      // 목록은 최신순 — 첫 번째가 «볼 수 있는» 최신 영상
     var nLocked = rows.length - play.length;
-    var row = play[0] || null;
-    var l = row ? PXVideos.usable(row, LANG) : null;
+    // boss 2026-12-21: Korean screen shows the newest Short that HAS a Korean video (English screen: newest with English).
+    // Only when no Short has the screen's language do we fall back to the newest one in the other language.
+    var want = (LANG === 'ko') ? 'ko' : 'en';
+    var row = play.filter(function(r){ return PXVideos.usable(r, want) === want; })[0] || play[0] || null;
+    var l = row ? PXVideos.usable(row, want) : null;
     paintDashVideos(el, l ? row : null, l, nLocked);
   }).catch(function(){ paintDashVideos(el, null, null, 0); });
 }
