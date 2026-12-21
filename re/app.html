@@ -7112,7 +7112,7 @@ function renderDashVideos(){
     el.setAttribute('data-lang', LANG);
     pick.forEach(function(row, i){
       var l = PXVideos.usable(row, want);
-      document.getElementById('dv-lb-' + i).textContent = (i === 0 ? vidT('최신 쇼츠', 'Latest short') + ' · ' : '') + partLabel('Part ' + row.ea_part);
+      document.getElementById('dv-lb-' + i).textContent = partLabel('Part ' + row.ea_part);   // boss 2026-12-21: both cards the same — exam area only
       document.getElementById('dv-title-' + i).textContent = PXVideos.titleOf(row, l);
       document.getElementById('dv-desc-' + i).textContent = PXVideos.descOf(row, l) || '';
       PXVideos.mount(document.getElementById('dv-frame-' + i), row, l);
