@@ -9372,6 +9372,57 @@ function buildTPIQQueue(pool, count){
 }
 
 // ══════════════════════════════════════════════════════
+// Starter list (boss 2026-12-22): a new member's first 10 questions in each Part come from 30 easy situation
+//   questions per Part (keys checked by 창4). From question 11 on nothing changes.
+//   - Source list = Production Files/supabase/starter_questions_ea.json (C = 2026 edition, D = 2027 twin).
+//   - A retired id simply drops out of the pool; if the list runs short, the normal draw fills the session.
+//   - Not used for: picked topics, Answered / Flagged / Review, Round 2+, members who joined before the launch
+//     and have already answered more than 10 questions.
+// ══════════════════════════════════════════════════════
+var STARTER_N = 10, STARTER_SINCE = Date.parse('2026-12-22T00:00:00-08:00');
+var STARTER_IDS = [
+  'C1006-001 C1009-030 C1002-006 C1019-005 C1022-001 C1004-034 C1034-008 C1009-032 C1045-004 C1046-014 C1059-011 C1021-012 C1040-002 C1061-003 C1062-011 C1064-004 C1069-005 C1070-005 C1071-006 C1083-001 C1004-051 C1091-008 C1094-008 C1090-003 C1092-001 C1096-003 C1100-012 C1089-009 C1110-002 C1005-019',   // Part 1 · 2026
+  'D1006-001 D1009-030 D1002-006 D1019-005 D1022-001 D1073-019 D1034-008 D1009-032 D1045-004 D1046-014 D1059-011 D1021-010 D1040-002 D1061-003 D1062-011 D1064-004 D1069-005 D1070-005 D1071-006 D1083-001 D1079-011 D1091-008 D1094-008 D1090-003 D1092-001 D1096-003 D1100-012 D1089-009 D1110-002 D1005-019',   // Part 1 · 2027
+  'C2011-002 C2048-017 C2053-008 C2054-006 C2063-002 C2064-002 C2048-019 C2080-014 C2116-008 C2087-017 C2053-004 C2088-012 C2116-017 C2058-017 C2057-010 C2052-017 C2044-017 C2081-005 C2054-018 C2070-001 C2008-011 C2072-005 C2076-009 C2114-001 C2043-004 C2051-007 C2108-016 C2011-006 C2053-006 C2116-010',   // Part 2 · 2026
+  'D2011-002 D2048-017 D2053-008 D2054-006 D2063-002 D2064-002 D2048-019 D2080-014 D2116-008 D2087-017 D2053-004 D2088-012 D2116-017 D2058-017 D2057-010 D2052-017 D2044-017 D2081-005 D2054-018 D2070-001 D2008-011 D2072-005 D2076-009 D2114-001 D2043-004 D2051-007 D2108-016 D2011-006 D2053-006 D2116-010',   // Part 2 · 2027
+  'C3004-002 C3006-002 C3020-006 C3021-005 C3043-012 C3049-003 C3050-004 C3053-005 C3035-005 C3042-001 C3051-007 C3068-003 C3070-004 C3083-004 C3079-003 C3081-003 C3086-006 C3089-006 C3090-004 C3034-001 C3071-004 C3106-003 C3108-006 C3111-008 C3114-005 C3067-009 C3063-001 C3120-007 C3016-003 C3029-003',   // Part 3 · 2026
+  'D3004-002 D3006-002 D3020-006 D3021-005 D3043-012 D3049-003 D3050-004 D3053-005 D3035-005 D3042-001 D3051-007 D3068-003 D3070-004 D3083-004 D3079-003 D3081-003 D3086-006 D3089-006 D3090-004 D3034-001 D3071-004 D3106-003 D3108-006 D3111-008 D3114-005 D3067-009 D3063-001 D3120-007 D3016-003 D3029-003'   // Part 3 · 2027
+];
+function starterQueue(pool, count){
+  try{
+    var pn = /^part([123])$/.exec(S.part || '');
+    if(!pn || (S.mode !== 'tpiq' && S.mode !== 'normal')) return [];
+    if((S.subset !== 'unseen' && S.subset !== 'all') || (S.subset === 'unseen' && roundOf() !== 1)) return [];
+    if(S.domains && S.domains.length) return [];
+    // answered so far, both editions (the 2nd character of an id is the Part)
+    var total = 0, inPart = 0, done = {};
+    Object.keys(S.answered).forEach(function(id){
+      if(!((S.answered[id] || {}).times > 0)) return;
+      total++; done[id] = 1;
+      if(id.charAt(1) === pn[1]) inPart++;
+    });
+    var joined = (SB_USER && SB_USER.created_at) ? Date.parse(SB_USER.created_at) : 0;
+    if(total > STARTER_N && !(joined >= STARTER_SINCE)) return [];
+    var need = Math.min(count, STARTER_N - inPart);
+    if(need <= 0) return [];
+    var ids = {}; STARTER_IDS.join(' ').split(' ').forEach(function(id){ ids[id] = 1; });
+    var doneTopic = {};
+    S.questions.forEach(function(q){ if(ids[q.id] && done[q.id]) doneTopic[q.outlineCode] = 1; });
+    // one random question per topic, so the first 10 never repeat a topic
+    var fresh = {}, seen = {};
+    pool.forEach(function(q){
+      if(!ids[q.id] || done[q.id]) return;
+      var box = doneTopic[q.outlineCode] ? seen : fresh;
+      (box[q.outlineCode] = box[q.outlineCode] || []).push(q);
+    });
+    function one(box){ return Object.keys(box).map(function(c){ return box[c][Math.floor(Math.random() * box[c].length)]; }); }
+    var cand = one(fresh);
+    if(cand.length < need) cand = cand.concat(one(seen));
+    return buildTPIQQueue(cand, Math.min(need, cand.length)).queue;
+  }catch(e){ console.warn('[starter]', e && e.message); return []; }
+}
+
+// ══════════════════════════════════════════════════════
 // QUIZ
 // ══════════════════════════════════════════════════════
 async function startQuiz(){
@@ -9402,15 +9453,18 @@ async function startQuiz(){
     }
     return;
   }
+  // Starter list first (new members), then the normal draw for the rest of the session.
+  var starter = starterQueue(pool, S.count), restN = S.count - starter.length;
+  if(starter.length) pool = pool.filter(function(q){ return starter.indexOf(q.id) < 0; });
   if(S.mode==='tpiq'){
-    var tpiq = buildTPIQQueue(pool, S.count);
-    S.quizQueue = tpiq.queue;
+    var tpiq = (restN > 0) ? buildTPIQQueue(pool, restN) : { queue: [] };
+    S.quizQueue = starter.concat(tpiq.queue);
     showToast(LANG === 'en'
       ? ('🧠 Smart mode — ' + S.quizQueue.length + ' questions, most-tested topics first')
       : ('🧠 스마트 모드 — 자주 나오는 주제부터 ' + S.quizQueue.length + '문제'));   /* 2026-10-24 boss: no COP/interleaving jargon */
   } else {
     pool.sort((a,b)=>{const ta=S.answered[a.id]?.times||0,tb=S.answered[b.id]?.times||0;return ta-tb||Math.random()-.5;});
-    S.quizQueue=pool.slice(0,S.count).map(q=>q.id);
+    S.quizQueue=starter.concat(pool.slice(0,restN).map(q=>q.id));
   }
 
   // 보안: 세션 큐 본문 배치 프리페치 (일반 유저)
