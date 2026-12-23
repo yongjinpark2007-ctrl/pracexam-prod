@@ -77,11 +77,6 @@
     + '.bc-wrap{max-width:980px;margin:0 auto;padding-bottom:90px;}'
     + '.bc-sub{color:var(--text-muted);font-size:14px;margin:-4px 0 16px;line-height:1.55;}'
     + '.bc-card{background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:16px 18px;margin-bottom:12px;}'
-    + '.bc-pod{display:flex;gap:16px;align-items:center;background:var(--card-bg,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:14px 16px;margin:14px 0 12px;}'
-    + '.bc-pod>a{flex:none;line-height:0}.bc-pod>a img{width:112px;height:112px;border-radius:12px;display:block}'
-    + '.bc-pod h4{margin:0 0 4px;font-size:15px;font-weight:800;color:var(--text,#10304C)}.bc-pod p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--text-muted,#55606A)}'
-    + '.bc-pod .bdg{display:flex;flex-wrap:wrap;gap:8px}.bc-pod .bdg a{line-height:0}.bc-pod .bdg img{height:24px;width:auto}'
-    + '@media(max-width:520px){.bc-pod{align-items:flex-start}.bc-pod>a img{width:84px;height:84px}}'
     + '.bc-card h3{font-size:15px;margin:0 0 10px;}'
     // dashboard box = the live site's prem-card language (icon square · title · sub · progress ring on the right), in bootcamp green (boss 2026-12-03)
     + '.bc-pc{position:relative;background:var(--bc-tint);border:1px solid var(--bc-bd);border-left:3px solid var(--bc-main);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;box-shadow:var(--card-shadow);margin:0 0 1.25rem;transition:transform .15s,box-shadow .15s;}'
@@ -210,7 +205,22 @@
     + '.bc-ov .wr-body{line-height:1.75;}.bc-ov .wr-body h2,.bc-ov .wr-body h3{line-height:1.4;margin:22px 0 10px;}.bc-ov .wr-body > :first-child{margin-top:4px;}'
     + '@media(max-width:640px){.bc-ov .hd b{font-size:18.5px;}}.bc-ov .tag{display:inline-block;background:var(--bc-tint);color:var(--text-mid);font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 8px;margin:6px 0 8px;}'
     + '.bc-ov .ft{position:sticky;bottom:0;background:var(--card-bg,#fff);padding:12px 0 14px;border-top:1px solid var(--border,#eef2f3);margin-top:10px;}'
-    + '.bc-ov .ft button{width:100%;}';
+    + '.bc-ov .ft button{width:100%;}'
+    // lecture days (boss 2026-12-22): video -> study notes -> questions, one step on screen at a time
+    + '.screen.bc-lecscr{max-width:1168px;}.bc-wrap.bc-lec{max-width:1120px;}.bc-lec .bc-dock .in{max-width:1120px;}.bc-lec .bc-pane{display:none;}.bc-lec .bc-pane.on{display:block;}.bc-lec #bc-p2,.bc-lec #bc-p3{max-width:980px;margin:0 auto;}'
+    + 'button.bc-s{font:inherit;font-size:13px;line-height:1.35;text-align:left;color:inherit;cursor:pointer;width:100%;}button.bc-s:hover{border-color:var(--bc-main);}button.bc-s:focus-visible{outline:2px solid #EE8A2C;outline-offset:2px;}'
+    + '.bc-lec .bc-s.now{background:var(--bc-tint);}.bc-lec .bc-s .k{background:#B9C4C7;}.bc-lec .bc-s.now .k,.bc-lec .bc-s.done .k{background:var(--bc-main);}'
+    + '.bc-play{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;}.bc-play video{width:100%;height:100%;display:block;background:#000;}'
+    + '.bc-play .err{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:#fff;text-align:center;padding:16px;font-size:15px;line-height:1.55;background:rgba(0,0,0,.72);}'
+    + '.bc-vbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:space-between;margin:12px 0 4px;}.bc-vbar .sp{display:inline-flex;border:1px solid var(--bc-bd);border-radius:10px;overflow:hidden;}'
+    + '.bc-vbar .sp button{border:0;background:#fff;color:var(--bc-main);font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;cursor:pointer;}.bc-vbar .sp button.on{background:var(--bc-main);color:#fff;}'
+    + '.bc-vbar .bc-vr{display:flex;gap:8px;}.bc-vbar [data-cc][hidden]{display:none;}.bc-vbar [data-cc][aria-pressed="true"]{background:var(--bc-main);color:#fff;}.bc-play video::cue{font-size:92%;line-height:1.35;background:rgba(10,20,26,.82);color:#fff;}'
+    + '.bc-link{border:0;background:none;color:var(--bc-main);font:inherit;font-size:14.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 0;}'
+    + '.bc-part{display:inline-block;background:var(--bc-tint);border:1px solid var(--bc-bd);border-radius:8px;padding:4px 10px;font-size:13.5px;line-height:1.5;color:var(--text-mid);margin:0 0 10px;}'
+    + '.bc-ov .box.bc-vbox{width:min(1100px,100%);}'
+    + '.bc-day0{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;}.bc-day0 b{display:block;font-size:15.5px;}.bc-day0 span{font-size:13.5px;color:var(--text-muted);line-height:1.5;}'
+    + '#bc-vid-badge{margin-left:8px;border:1px solid #F2C39C;background:#fff;color:#C2561A;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}'
+    + '@media(max-width:600px){.bc-lec .bc-s{flex-direction:column;gap:4px;text-align:center;padding:9px 4px;}.bc-play{margin:0 -1rem;border-radius:0;}.bc-ov .bc-play{margin:0 -18px;}.bc-lec .bc-s span{display:block;}.bc-lec .bc-s .k{display:flex;}.bc-lec .bc-s span span{font-size:11.5px;}.bc-vbar .bc-vr{flex:1 1 100%;}.bc-vbar .bc-o{flex:1;padding:9px 8px;}.bc-lec .bc-s b{font-size:13px;}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function root(){ return document.getElementById('bc-root'); }
@@ -249,7 +259,20 @@
   //   part = { ids: [...], correct: n, res: { id: [choice, 1 = right] } } · kept in the browser AND on the server
   //   (boss 2026-12-19: continue on any device) · server copy = bootcamp_day.part (fresh) or bootcamp_overview progress[].part
   var SRVPART = {}, PUSHED = {};
-  function partKey(code, day){ return 'px_bc_part_' + TRACK + '_' + code + '_' + day; }
+  // the day lists of the EA courses follow the video lectures since 2026-12: '_v' = a browser copy made on the old lists is not read (the server copy is)
+  function partKey(code, day){ return 'px_bc_part_' + TRACK + '_' + code + '_' + day + (IS_RE ? '' : '_v'); }
+  var DAYIDS = {};   // question list of a day, once the day was loaded
+  // answers of questions that are not in the day (any more) do not count for the day
+  function keepDay(o, ids){
+    if (!ids || o.ids.every(function(id){ return ids.indexOf(id) >= 0; })) return o;
+    var n = o.ids.length, res = {};
+    o.ids = o.ids.filter(function(id){ return ids.indexOf(id) >= 0; });
+    o.ids.forEach(function(id){ if (o.res[id]) res[id] = o.res[id]; });
+    var known = Object.keys(res), ok = known.filter(function(id){ return Number(res[id][1]) === 1; }).length;
+    o.correct = known.length >= o.ids.length ? ok : Math.min(o.ids.length, Math.max(ok, o.correct - (n - o.ids.length)));
+    o.res = res;
+    return o;
+  }
   function normPart(x){
     x = x || {};
     var res = {}; if (x.res && typeof x.res === 'object' && !Array.isArray(x.res)) Object.keys(x.res).forEach(function(k){ if (Array.isArray(x.res[k])) res[k] = x.res[k].slice(); });
@@ -269,7 +292,7 @@
     var loc = null; try { loc = JSON.parse(localStorage.getItem(partKey(code, day)) || 'null'); } catch(e){}
     var srv = SRVPART[code + '_' + day];
     if (srv === undefined){ var r = prog(code).filter(function(p){ return Number(p.day) === Number(day) && !p.done; })[0]; srv = r ? r.part : null; }
-    return joinPart(loc, srv);
+    return keepDay(joinPart(loc, srv), DAYIDS[code + '_' + day]);
   }
   function savePart(code, day, p){
     try { localStorage.setItem(partKey(code, day), JSON.stringify(p)); } catch(e){}
@@ -424,11 +447,12 @@
     ensureDom();
     var el = root(); if (!el) return;
     if (VIEW) return renderDay(VIEW.course, VIEW.day);
+    closePlayer(); lecMode(false);
     el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div><div class="bc-sub">' + esc(L('불러오는 중…', 'Loading…')) + '</div>';
     try { await loadOV(true); await loadTitles(); }
     catch(e){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div><div class="bc-card">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>'; return; }
     var head = '<div class="section-title">' + esc(NAME()) + '</div>'
-      + '<div class="bc-sub">' + esc(L('이론 학습과 문제 풀이를 한 코스로. 하루 90분: 그날 주제의 이론을 30~45분 읽고, 같은 주제의 문제를 45~60분 풉니다.',
+      + '<div class="bc-sub" id="bc-sub90">' + esc(L('이론 학습과 문제 풀이를 한 코스로. 하루 90분: 그날 주제의 이론을 30~45분 읽고, 같은 주제의 문제를 45~60분 풉니다.',
           'Study notes and practice questions in one course. 90 minutes a day: read the day\'s study notes (30–45 min), then answer questions on the same topic (45–60 min).')) + '</div>';
     var courses = OV.courses || [];
     if (!courses.length){ el.innerHTML = head + '<div class="bc-card">' + esc(L('곧 공개됩니다.', 'Opening soon.')) + '</div>'; return; }
@@ -438,27 +462,29 @@
       return;
     }
     // boss 2026-12-03 «중복내용이 너무 많아요»: the start view says each thing once — no page subtitle here, the card and the 3 steps carry it
-    if (!OV.enrollment){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div>' + (SINGLE ? heroHtml('map') : '') + startHtml(courses) + podHtml(); return; }
-    el.innerHTML = head + mapHtml() + podHtml();
+    if (!OV.enrollment){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div>' + (SINGLE ? heroHtml('map') : '') + startHtml(courses); lecTexts((courses[0] || {}).code); return; }
+    el.innerHTML = head + mapHtml();
+    welcomeCard(curCourse()); lecTexts(curCourse());
   }
 
-  // boss 2026-12-20: podcast card (EA only) — cover + the official Spotify / Apple Podcasts badges
-  function podHtml(){
-    if (IS_RE) return '';
-    var sp = 'https://open.spotify.com/show/17J7aLGra4fnEbVbM0DneJ', ap = 'https://podcasts.apple.com/us/podcast/id6849746076';
-    return '<div class="bc-pod"><a href="' + sp + '" target="_blank" rel="noopener"><img src="/img/podcast/ea-crash-course-podcast-600.webp" alt="" loading="lazy"></a><div>'
-      + '<h4>' + esc(L('부트캠프 팟캐스트 · 하루 10분', 'Crash Course podcast · 10 minutes a day')) + '</h4>'
-      + '<p>' + esc(L('다니엘과 에밀리가 그날의 주제를 쉬운 말과 예시로 풀어 줍니다. 출퇴근길에 들어 보세요. 영어로 진행됩니다.', 'Daniel and Emily walk through the day\'s topic in plain words and everyday examples. Great for the commute.')) + '</p>'
-      + '<div class="bdg"><a href="' + sp + '" target="_blank" rel="noopener"><img src="/img/podcast/listen-on-spotify.svg" alt="Listen on Spotify"></a>'
-      + '<a href="' + ap + '" target="_blank" rel="noopener"><img src="/img/podcast/listen-on-apple-podcasts.svg" alt="Listen on Apple Podcasts"></a></div></div></div>';
+  // boss 2026-12-22: the 90 minutes = video 10–15 · notes 30–45 · questions 30–45. Said only when lectures are open to this member (Day 0 exists for them).
+  function lecTexts(course){
+    if (IS_RE || !course) return;
+    loadLecture(course, 0).then(function(lec){
+      if (!lec) return;
+      var a = document.getElementById('bc-sub90'), b = document.getElementById('bc-plan90'), row = function(k, t){ return '<div class="bc-stat"><span>' + esc(k) + '</span><b>' + esc(t) + '</b></div>'; };
+      if (a) a.textContent = L('하루 90분: 비디오 강의로 먼저 이해하고(10~15분), 이론을 읽고(30~45분), 같은 주제의 문제를 풉니다(30~45분).', '90 minutes a day: watch the lecture (10–15 min), read the study notes (30–45 min), then answer questions on the same topic (30–45 min).');
+      if (b) b.innerHTML = row(L('① 비디오 강의 10~15분', '① Video lecture · 10–15 min'), L('쉬운 설명으로 먼저 이해합니다', 'Understand the topic first')) + row(L('② 이론 30~45분', '② Study notes · 30–45 min'), L('같은 주제를 글로 정리합니다', 'Read the same topic'))
+        + row(L('③ 문제 30~45분', '③ Questions · 30–45 min'), L('배운 내용을 확인합니다', 'Check what you learned')) + row('Day 1 → 90', L('다 풀면 다음 날이 열립니다', 'Finish a day to open the next'));
+    });
   }
 
   function startHtml(courses){
     if (SINGLE){
       return '<div class="bc-card"><h3>' + esc(L('이렇게 진행합니다', 'How it works')) + '</h3>'
-        + '<div class="bc-stat"><span>' + esc(L('① 이론 30~45분', '① Study notes · 30–45 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
+        + '<div id="bc-plan90"><div class="bc-stat"><span>' + esc(L('① 이론 30~45분', '① Study notes · 30–45 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
         + '<div class="bc-stat"><span>' + esc(L('② 문제 45~60분', '② Questions · 45–60 min')) + '</span><b>' + esc(L('같은 주제의 문제' + (IS_RE ? ' · 하루 약 20문제' : ''), 'Same topic' + (IS_RE ? ' · about 20 a day' : ''))) + '</b></div>'
-        + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(L('다 풀면 다음 날이 열립니다', 'Finish a day to open the next')) + '</b></div></div>';
+        + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(L('다 풀면 다음 날이 열립니다', 'Finish a day to open the next')) + '</b></div></div></div>';
     }
     return '<div class="bc-card" style="margin-bottom:14px;"><b>' + esc(L('먼저 Part 순서를 선택해 주세요.', 'First, choose your Part order.')) + '</b>'
       + '<div class="bc-note">' + esc(L('각 Part는 90일 코스입니다. 한 Part를 마친 후 모의고사를 보고 다음 Part로 넘어갑니다.', 'Each Part is a 90-day course. After a Part, take its mock exam, then move to the next Part.')) + '</div></div>'
@@ -511,7 +537,7 @@
       + '</div>'
       + (c.bank_q && rest ? '<div class="bc-note">' + esc(L('부트캠프는 전체 ' + n(c.bank_q) + '문제 가운데 약 ' + n(c.course_q) + '문제로 시험 범위를 한 바퀴 돕니다. 나머지 ' + n(rest) + '문제는 연습문제에서 계속 풀며 다져 주세요.',
           'The course takes about ' + n(c.course_q) + ' of our ' + n(c.bank_q) + ' questions for one full lap. Keep practicing the other ' + n(rest) + ' in Practice.')) + '</div>' : '') + '</div>';
-    return tabs + heroHtml('map')
+    return tabs + heroHtml('map') + '<div id="bc-day0"></div>'
       + '<div class="bc-card"><h3>' + esc(L('90일 학습 진도', '90-day plan')) + '</h3>' + trailSvg(cur, days, done, nd)
       + '<div id="bc-selcard">' + selCardHtml(cur, SEL.day) + '</div>'
       + '</div>'   // boss 2026-12-04: RE note in the map card removed
@@ -714,6 +740,10 @@
   // every topic of the day (2~3 on some days), not one War Room topic. Tabs; the question's own topic opens first.
   var NT_CACHE = {};
   function openDayNotes(course, day, firstCode){
+    if (DAYSEC[dk(course, day)] === undefined){   // the page was reloaded in the middle of the questions: ask which parts belong to today first
+      var again = function(){ if (DAYSEC[dk(course, day)] === undefined) DAYSEC[dk(course, day)] = null; openDayNotes(course, day, firstCode); };
+      rpc('bootcamp_day', { p_course: course, p_day: day }).then(function(d){ if (d && !d.locked) DAYSEC[dk(course, day)] = d.sections || null; again(); }, again); return;
+    }
     var row = dayRow(course, day), codes = (row && row[1] || []).slice();
     if (!codes.length){ if (firstCode) openTopic(firstCode, course); return; }
     var cur = codes.indexOf(firstCode) >= 0 ? firstCode : codes[0];
@@ -755,7 +785,7 @@
         var b = ov.querySelector('#bc-ov-body'); if (!b || want !== cur || wl !== ovLang) return;
         b.classList.remove('bc-nt-wait'); first = false;
         if (!body){ b.textContent = L('지금은 이 노트를 열 수 없습니다.', 'These notes cannot be opened right now.'); return; }
-        b.innerHTML = _wrNbspJoin(body); try { _wrPostProcess(b); } catch(e){}
+        b.innerHTML = _wrNbspJoin(body); applySections(b, secOf(course, day, want)); try { _wrPostProcess(b); } catch(e){}
         labelXrefs(b);
         try { ov.querySelector('.box').scrollTop = 0; } catch(e){}
         codes.forEach(function(c){ get(c, wl).catch(function(){}); });   // the other tabs, ready before they are clicked
@@ -782,6 +812,219 @@
     m = Math.max(30, Math.min(45, m || 30));
     return { notes: m, questions: 90 - m };
   }
+  // ── lecture days (boss 2026-12-22): ① video 10–15 min → ② study notes → ③ questions ──
+  // The server says whether a day has a lecture (bootcamp_lecture; null = none, or the function is not there yet): then the day looks as before.
+  // The video comes from our own private storage through /api/lecture (functions/api/lecture), never from YouTube.
+  var LEC = {}, STEP = {}, DAYSEC = {}, PLAYER = null;
+  // the video needs more room than the 900px reading column of the app: only the lecture screens are wider
+  function lecMode(on){ var el = root(), sc = document.getElementById('screen-bootcamp'); if (el) el.classList.toggle('bc-lec', on); if (sc) sc.classList.toggle('bc-lecscr', on); }
+  function dk(course, day){ return course + '_' + day; }
+  function loadLecture(course, day){
+    if (IS_RE) return Promise.resolve(null);
+    var k = dk(course, day);
+    return rpc('bootcamp_lecture', { p_course: course, p_day: day }).then(function(v){ return (LEC[k] = (v && !v.locked && v.seconds) ? v : null); }, function(){ return LEC[k] || null; });
+  }
+  function mmss(x){ x = Math.max(0, Math.round(x || 0)); return Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); }
+  function vmin(lec){ return Math.max(1, Math.round(lec.seconds / 60)); }
+  function lectureSession(){
+    return sb.auth.getSession().then(function(r){
+      var t = r && r.data && r.data.session && r.data.session.access_token; if (!t) throw new Error('signed out');
+      return fetch('/api/lecture/session', { method: 'POST', headers: { authorization: 'Bearer ' + t }, credentials: 'same-origin' });
+    }).then(function(r){ if (!r.ok) throw new Error('session ' + r.status); });
+  }
+  // the place where the member stopped: in the browser at once, on the server every 15 seconds and at every stop
+  function lecKey(course, day){ return 'px_bc_lec_' + course + '_' + day; }
+  function savePlace(force){
+    var P = PLAYER; if (!P || !P.v || !P.ready) return;
+    var t = Math.floor(P.v.currentTime || 0), d = P.v.duration || P.lec.seconds, now = Date.now();
+    if (d && t / d >= 0.92 && !P.lec.done){ P.lec.done = true; force = true; if (P.onDone) P.onDone(); }
+    if (t === P.sent && !force) return;
+    P.lec.pos = t;
+    try { localStorage.setItem(lecKey(P.course, P.day), String(t)); } catch(e){}
+    if (!force && now - P.at < 15000) return;
+    P.at = now; P.sent = t;
+    rpc('bootcamp_lecture_save', { p_course: P.course, p_day: P.day, p_pos: t, p_done: !!P.lec.done }).then(function(){}, function(){});
+  }
+  function stopPlayer(){ var P = PLAYER; if (!P) return; try { savePlace(P.sent !== Math.floor(P.v.currentTime || 0)); P.v.pause(); } catch(e){} }
+  function closePlayer(){ var P = PLAYER; if (!P) return; stopPlayer(); PLAYER = null; try { P.v.removeAttribute('src'); P.v.load(); } catch(e){} }
+  window.addEventListener('pagehide', stopPlayer);
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden' && PLAYER) savePlace(true); });
+  function fullScreen(){
+    var v = PLAYER && PLAYER.v; if (!v) return;
+    try { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } catch(e){}
+    if (v.requestFullscreen) v.requestFullscreen().catch(function(){});
+    else if (v.webkitEnterFullscreen) try { v.webkitEnterFullscreen(); } catch(e){}   // iPhone
+  }
+  function playerHtml(){
+    return '<div class="bc-play"><video controls playsinline preload="metadata" controlslist="nodownload" oncontextmenu="return false"></video></div>'
+      + '<div class="bc-vbar"><span class="sp" role="group" aria-label="' + esc(L('재생 속도', 'Playback speed')) + '">' + [1, 1.25, 1.5].map(function(r){ return '<button type="button" data-r="' + r + '">' + r + 'x</button>'; }).join('') + '</span>'
+      + '<span class="bc-vr"><button type="button" class="bc-o" data-cc hidden aria-pressed="false"></button><button type="button" class="bc-o" data-full>⛶ ' + esc(L('전체 화면으로 보기', 'Full screen')) + '</button></span></div>';
+  }
+  function mountPlayer(box, course, day, lec, onDone){
+    closePlayer();
+    var v = box.querySelector('video'), P = PLAYER = { v: v, course: course, day: day, lec: lec, onDone: onDone, at: 0, sent: lec.pos || 0, ready: false, tries: 0 };
+    var loc = 0; try { loc = Number(localStorage.getItem(lecKey(course, day))) || 0; } catch(e){}
+    var at = lec.done ? 0 : Math.max(lec.pos || 0, loc);
+    var url = '/api/lecture/' + encodeURIComponent(course) + '/' + day;
+    var rate = 1; try { rate = Number(localStorage.getItem('px_bc_rate')) || 1; } catch(e){}
+    var paint = function(){ box.querySelectorAll('[data-r]').forEach(function(b){ var on = Number(b.getAttribute('data-r')) === rate; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
+    v.poster = '/img/lecture/' + course.toLowerCase() + '-day' + ('0' + day).slice(-2) + '.jpg';
+    box.querySelectorAll('[data-r]').forEach(function(b){ b.onclick = function(){ rate = Number(b.getAttribute('data-r')); v.playbackRate = v.defaultPlaybackRate = rate; try { localStorage.setItem('px_bc_rate', String(rate)); } catch(e){} paint(); }; });
+    box.querySelector('[data-full]').onclick = fullScreen;
+    paint();
+    // English captions (boss 2026-12-22 «영어 자막만 먼저»): /api/lecture/<course>/<day>.en.vtt · the button shows only when the day has captions.
+    // First visit: on in the Korean app (the voices are English), off in the English app; after that the member's own choice.
+    var cc = box.querySelector('[data-cc]'), tr = null, want = null; try { want = localStorage.getItem('px_bc_cc'); } catch(e){}
+    want = want === null ? !en() : want === '1';
+    var ccPaint = function(){ var on = !!(tr && tr.track.mode === 'showing'); cc.textContent = 'CC ' + (on ? L('자막 켜짐', 'Captions on') : L('자막 꺼짐', 'Captions off')); cc.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+    var ccLoad = function(){
+      if (tr) return;
+      tr = document.createElement('track'); tr.kind = 'captions'; tr.srclang = 'en'; tr.label = 'English'; tr.src = url + '.en.vtt';
+      tr.addEventListener('load', function(){ if (PLAYER !== P) return; tr.track.mode = want ? 'showing' : 'disabled'; cc.hidden = false; ccPaint(); P.ccOn = true; });
+      tr.addEventListener('error', function(){ try { tr.remove(); } catch(e){} tr = null; });
+      v.appendChild(tr); tr.track.mode = 'hidden';   // «hidden» makes the browser fetch the file without showing it yet
+    };
+    cc.onclick = function(){ if (!tr) return; want = tr.track.mode !== 'showing'; tr.track.mode = want ? 'showing' : 'disabled'; try { localStorage.setItem('px_bc_cc', want ? '1' : '0'); } catch(e){} ccPaint(); };
+    // the player's own captions menu (full screen, iPhone) changes the same thing
+    if (v.textTracks && v.textTracks.addEventListener) v.textTracks.addEventListener('change', function(){ if (PLAYER !== P || !tr || !P.ccOn) return; want = tr.track.mode === 'showing'; try { localStorage.setItem('px_bc_cc', want ? '1' : '0'); } catch(e){} ccPaint(); });
+    var fail = function(){
+      if (PLAYER !== P || box.querySelector('.err')) return;
+      var e = document.createElement('div'); e.className = 'err';
+      e.innerHTML = '<div>' + esc(L('비디오를 불러오지 못했습니다.', 'The video could not be loaded.')) + '</div><button type="button" class="bc-b">' + esc(L('다시 시도하기', 'Try again')) + '</button>';
+      e.querySelector('button').onclick = function(){ e.remove(); P.tries = 0; load(false); };
+      box.querySelector('.bc-play').appendChild(e);
+    };
+    var load = function(play){
+      return lectureSession().then(function(){ if (PLAYER !== P) return; P.play = play; v.src = url; v.load(); ccLoad(); }).catch(fail);
+    };
+    v.addEventListener('loadedmetadata', function(){
+      v.playbackRate = v.defaultPlaybackRate = rate;
+      if (at > 5 && at < (v.duration || lec.seconds) - 10) try { v.currentTime = at; } catch(e){}
+      P.ready = true; if (P.play){ P.play = false; var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); }
+    });
+    v.addEventListener('timeupdate', function(){ if (PLAYER === P){ if (P.ready && v.currentTime > 0) at = v.currentTime; if (!v.paused) P.tries = 0; savePlace(false); } });
+    v.addEventListener('pause', function(){ if (PLAYER === P) savePlace(true); });
+    // the watch permission lasts an hour: when it runs out in the middle, ask again and go on from the same second
+    v.addEventListener('error', function(){ if (PLAYER !== P || !v.getAttribute('src')) return; P.ready = false; if (P.tries++ < 2) load(true); else fail(); });
+    load(false);
+  }
+  function openVideo(course, day){
+    var lec = LEC[dk(course, day)]; if (!lec) return;
+    var ov = document.createElement('div'); ov.className = 'bc-ov';
+    var onKey = function(e){ if (e.key === 'Escape' && !document.fullscreenElement) close(); };
+    var close = function(){ closePlayer(); try { ov.remove(); } catch(e){} document.removeEventListener('keydown', onKey); };
+    ov.addEventListener('click', function(e){ if (e.target === ov) close(); }); document.addEventListener('keydown', onKey);
+    ov.innerHTML = '<div class="box bc-vbox" role="dialog" aria-modal="true"><div class="hd"><b>' + esc(L('Day ' + day + ' 비디오', 'Day ' + day + ' video')) + '</b></div>' + playerHtml()
+      + '<div class="ft"><button class="bc-b">' + esc(L('닫고 문제로 돌아가기', 'Close and back to the question')) + '</button></div></div>';
+    document.body.appendChild(ov); ov.querySelector('.ft button').onclick = close;
+    mountPlayer(ov, course, day, lec);
+  }
+
+  // ── a topic split over two days (bootcamp_day.sections): {"C3035": ["1","2","3","trap","example"]} · null = the whole sheet ──
+  // Values: section numbers, "trap", "example", "more" («Also tested on the exam»). A box that is not listed stays with the section it stands under;
+  // "-trap" / "-example" = the box belongs to another day.
+  function applySections(body, list){
+    if (!body || !list || !list.length) return;
+    var want = {}; list.forEach(function(x){ want[String(x)] = true; });
+    var cur = null, head = [], first = null;
+    [].slice.call(body.childNodes).forEach(function(nd){
+      var kind = nd.nodeType === 1 && nd.classList ? (nd.classList.contains('tip') ? 'trap' : nd.classList.contains('ex') ? 'example' : '') : '';
+      if (nd.nodeType === 1 && /^H[23]$/.test(nd.tagName)){
+        var t = (nd.textContent || '').trim(), m = /^(\d+)\s*[.)]/.exec(t);
+        if (m) cur = m[1]; else if (/^➕/.test(t) || /also tested/i.test(t)) cur = 'more';
+        if (first === null) first = cur;
+      }
+      if (cur === null){ head.push(nd); return; }
+      var show = kind && want[kind] ? true : kind && want['-' + kind] ? false : !!want[cur];
+      if (!show) body.removeChild(nd);
+    });
+    if (first !== null && !want[first]) head.forEach(function(nd){ body.removeChild(nd); });
+  }
+  function secOf(course, day, code){ var m = DAYSEC[dk(course, day)]; return (m && m[code]) || null; }
+  function secNote(list){
+    var nums = (list || []).filter(function(x){ return /^\d+$/.test(x); }).sort(function(a, b){ return a - b; }); if (!nums.length) return '';
+    return '<div class="bc-part">' + esc(L('오늘은 이 노트의 ' + nums.join(', ') + '번을 공부합니다. 나머지는 다른 날에 이어집니다.', 'Today: section' + (nums.length > 1 ? 's ' : ' ') + nums.join(', ') + ' of these notes. The rest comes on another day.')) + '</div>';
+  }
+  function fillNotes(course, day, sheets){
+    sheets.forEach(function(code, i){
+      sheetBody(code).then(function(body){
+        var box = document.getElementById('bc-sheet-' + i); if (!box) return;
+        if (!body){ box.innerHTML = '<div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-empty">' + esc(L('지금은 이 이론을 열 수 없습니다.', 'These notes cannot be opened right now.')) + '</div>'; return; }
+        var sec = secOf(course, day, code);
+        box.innerHTML = '<div class="wr-title">' + esc(titleOf(code)) + '</div>' + secNote(sec) + '<div class="wr-body">' + _wrNbspJoin(body) + '</div>';
+        applySections(box.querySelector('.wr-body'), sec);
+        try { _wrPostProcess(box); } catch(e){}
+        labelXrefs(box);
+        try { sb.rpc('log_war_room_view', { p_code: code }).then(function(){}, function(){}); } catch(e){}
+      }, function(){
+        var box = document.getElementById('bc-sheet-' + i); if (box) box.innerHTML = '<div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-empty">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>';
+      });
+    });
+  }
+  // 90 minutes in all: the video first, the rest is split between notes (30–45) and questions (30–45)
+  function lecMinutes(course, ns, nq, lec){
+    var rest = 90 - vmin(lec), note = 15 + 15 * Math.max(1, Math.min(3, ns || 1)), qq = (nq || 0) * (/^EA-P[12]$/.test(course || '') ? 3.5 : 3);
+    var five = function(x){ return Math.max(30, Math.min(45, Math.round(x / 5) * 5)); };
+    var nt = five(rest * note / (note + qq));
+    return { notes: nt, questions: five(rest - nt) };
+  }
+  function renderLecDay(course, day, d, lec, back, trialNote){
+    var el = root(), ids = d.question_ids || [], p = part(course, day), k = dk(course, day), sheets = d.sheets || [];
+    var left = ids.filter(function(id){ return p.ids.indexOf(id) < 0; }).length, dayDone = !!doneSet(course)[day];
+    var tm = lecMinutes(course, sheets.length, ids.length, lec);
+    if (!STEP[k]) STEP[k] = p.ids.length ? 3 : lec.done ? 2 : 1;
+    lecMode(true);
+    var steps = function(){
+      var now = STEP[k], b = function(i, done, title, sub){
+        return '<button type="button" class="bc-s' + (i === now ? ' now' : '') + (done ? ' done' : '') + '" onclick="PXBootcamp.step(' + i + ')"' + (i === now ? ' aria-current="step"' : '') + '><span class="k">' + (done ? '✓' : i) + '</span><span><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></span></button>'; };
+      return b(1, lec.done, L('비디오 보기', 'Watch the video'), L(vmin(lec) + '분', vmin(lec) + ' min'))
+        + b(2, now === 3 || p.ids.length > 0 || dayDone, L('스터디 노트 읽기', 'Read the study notes'), L('약 ' + tm.notes + '분', 'about ' + tm.notes + ' min'))
+        + b(3, dayDone, L('문제 풀기', 'Answer the questions'), p.ids.length ? L(p.ids.length + ' / ' + ids.length + ' 풀었음', p.ids.length + ' of ' + ids.length + ' done') : L(ids.length + '문제 · 약 ' + tm.questions + '분', ids.length + ' questions · about ' + tm.questions + ' min'));
+    };
+    var topics = sheets.map(titleOf).filter(Boolean).join(' · ');
+    el.innerHTML = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div>' + (topics ? '<div class="bc-sub">' + esc(topics) + '</div>' : '') + back
+      + '<div class="bc-steps" id="bc-stepbar"></div>'
+      + '<div class="bc-pane" id="bc-p1">' + playerHtml() + '<div class="bc-note">' + esc(L('멈춘 곳은 저장됩니다. 다시 들어오면 이어서 볼 수 있습니다. 비디오는 영어로 진행됩니다.', 'We save the place where you stop, so you can pick up from there.')) + '</div></div>'
+      + '<div class="bc-pane" id="bc-p2">' + sheets.map(function(code, i){ return '<div class="bc-card bc-sheet" id="bc-sheet-' + i + '"><div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-loading">' + esc(L('불러오는 중…', 'Loading…')) + '</div></div>'; }).join('') + '<div id="bc-videos"></div></div>'
+      + '<div class="bc-pane" id="bc-p3"><div class="bc-card"><h3 style="font-size:18px;margin-bottom:6px;">' + esc(L('오늘 배운 주제의 ' + ids.length + '문제', ids.length + ' questions on today\'s topics')) + '</h3><div class="bc-note" style="font-size:14.5px;">'
+      + esc(p.ids.length ? L('이미 ' + p.ids.length + '문제를 풀었습니다. 남은 ' + left + '문제부터 이어서 풉니다.', p.ids.length + ' done already. You continue with the other ' + left + '.') : L('비디오와 스터디 노트에서 배운 내용을 바로 확인해 보세요. 다 풀면 다음 날이 열립니다.', 'Check what you learned from the video and the study notes. The next day opens when you finish.')) + '</div></div>' + trialNote + '</div>'
+      + '<div class="bc-dock"><div class="in" id="bc-dockin"></div></div>';
+    var paint = function(){
+      var now = STEP[k]; if (!document.getElementById('bc-stepbar')) return;
+      document.getElementById('bc-stepbar').innerHTML = steps();
+      [1, 2, 3].forEach(function(i){ document.getElementById('bc-p' + i).classList.toggle('on', i === now); });
+      var start = p.ids.length ? L('이어서 문제 풀기 →', 'Continue questions →') : now === 2 ? L('다 읽었습니다 → 문제 풀기', 'Done reading → Start questions') : L('문제 풀기 시작 →', 'Start questions →');
+      document.getElementById('bc-dockin').innerHTML = '<button class="bc-o" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>'
+        + (now === 1 ? '<button class="bc-b" onclick="PXBootcamp.step(2)">' + esc(lec.done ? L('다 봤습니다 → 노트 읽기', 'Done watching → Read the notes') : L('노트 읽기로 넘어가기 →', 'Go to the study notes →')) + '</button>'
+                     : '<button class="bc-b" onclick="PXBootcamp.go(\'' + esc(course) + '\',' + day + ')">' + esc(start) + '</button>');
+    };
+    PXBootcamp._step = function(i){ if (i !== 1) stopPlayer(); STEP[k] = i; paint(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} };
+    mountPlayer(document.getElementById('bc-p1'), course, day, lec, paint);
+    paint();
+    PXBootcamp._ids = ids;
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){}
+    fillNotes(course, day, sheets); relatedShorts(sheets);
+  }
+  // Day 0 = the welcome video before Day 1: no notes, no questions
+  async function renderWelcome(course){
+    var el = root(); if (!el) return;
+    var lec = await loadLecture(course, 0); if (!lec){ VIEW = null; return render(); }
+    lecMode(true);
+    var nd = nextDay(course), c = courseOf(course), fin = c && c.done >= c.days;
+    el.innerHTML = '<div class="section-title">' + esc(NAME()) + ' · Day 0</div><div class="bc-sub">' + esc(L('시작하기 전에 보는 안내 비디오입니다. 문제는 없습니다. 비디오는 영어로 진행됩니다.', 'A welcome video before you start. No questions today.')) + '</div>'
+      + '<div class="bc-pane on" id="bc-p1">' + playerHtml() + '</div>'
+      + '<div class="bc-dock"><div class="in"><button class="bc-o" onclick="PXBootcamp.back()">← ' + esc(L('90일 학습 진도', '90-day plan')) + '</button>'
+      + (fin ? '' : '<button class="bc-b" onclick="PXBootcamp.open(\'' + esc(course) + '\',' + nd + ')">' + esc(L('Day ' + nd + ' 시작 →', 'Start Day ' + nd + ' →')) + '</button>') + '</div></div>';
+    mountPlayer(document.getElementById('bc-p1'), course, 0, lec);
+  }
+  function welcomeCard(course){
+    if (IS_RE || !course) return;
+    loadLecture(course, 0).then(function(lec){
+      var box = document.getElementById('bc-day0'); if (!box || !lec) return;
+      box.innerHTML = '<div class="bc-card bc-day0"><div><b>▶ ' + esc(L('Day 0 · 시작하기 전에 보는 비디오', 'Day 0 · Watch this before you start')) + '</b><span>' + esc(L('시험과 90일 코스를 한눈에 소개합니다 · ' + vmin(lec) + '분', 'The exam and the 90-day course at a glance · ' + vmin(lec) + ' min')) + (lec.done ? ' · ✓' : '') + '</span></div>'
+        + '<button class="' + (lec.done ? 'bc-o' : 'bc-b') + '" onclick="PXBootcamp.open(\'' + esc(course) + '\',0)">' + esc(lec.done ? L('다시 보기', 'Watch again') : L('비디오 보기', 'Watch')) + '</button></div>';
+    });
+  }
   function stepsHtml(day, qn, doneQ, rr, tm){
     var s = function(i, cls, title, sub){
       return '<div class="bc-s ' + cls + '"><div class="k">' + (cls === 'done' ? '✓' : i) + '</div><div><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div></div>'; };
@@ -794,9 +1037,11 @@
   }
   async function renderDay(course, day){
     var el = root(); if (!el) return;
+    closePlayer(); lecMode(false);
     CURDAY = day;
+    if (Number(day) === 0){ el.innerHTML = '<div class="bc-sub">' + esc(L('불러오는 중…', 'Loading…')) + '</div>'; try { if (!OV) await loadOV(true); } catch(e){} return renderWelcome(course); }
     el.innerHTML = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div><div class="bc-sub">' + esc(L('불러오는 중…', 'Loading…')) + '</div>';
-    var d;
+    var d, lecP = loadLecture(course, day);
     try { d = await rpc('bootcamp_day', { p_course: course, p_day: day }); if (!OV) await loadOV(true); await loadTitles(); }
     catch(e){ el.innerHTML += '<div class="bc-card">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>'; return; }
     var back = '<div class="bc-btns" style="margin:0 0 12px;"><button class="bc-o" onclick="PXBootcamp.back()">← ' + esc(L('90일 학습 진도', '90-day plan')) + '</button></div>';
@@ -810,12 +1055,17 @@
       return;
     }
     SRVPART[course + '_' + day] = d.part || null;
+    DAYIDS[course + '_' + day] = d.question_ids || null;
+    DAYSEC[dk(course, day)] = d.sections || null;
     var ids = d.question_ids || [], p = part(course, day), left = ids.filter(function(id){ return p.ids.indexOf(id) < 0; });
     var tm = dayMinutes(course, (d.sheets || []).length, ids.length, !!d.reread);
     var tl = trialUser() ? trialLeft() : null;
     var trialNote = (tl !== null && left.length > tl)
       ? '<div class="bc-warn">🎁 ' + esc(L('무료 체험은 하루 10문제까지입니다. 오늘은 ' + tl + '문제를 풀고, 나머지 ' + (left.length - tl) + '문제는 내일 이어서 풀 수 있습니다. Pro로 업그레이드하면 오늘 바로 모두 풀 수 있습니다.',
           'The free trial allows 10 questions a day. Today you can answer ' + tl + '; the other ' + (left.length - tl) + ' continue tomorrow. Upgrade to Pro to finish them all today.')) + '</div>' : '';
+    var lec = await lecP;
+    if (!VIEW || VIEW.course !== course || VIEW.day !== day) return;   // the member moved on while the day was loading
+    if (lec) return renderLecDay(course, day, d, lec, back, trialNote);
     var html = '<div class="section-title">' + esc(NAME()) + ' · Day ' + day + '</div>' + back
       + stepsHtml(day, ids.length, p.ids.length, !!(d && d.reread), tm)
       // boss 2026-12-03: on a «다시 읽기» day say WHY the same theory comes again — an important topic that needs more practice; review the theory, then solve new questions
@@ -837,8 +1087,12 @@
     el.innerHTML = html;
     PXBootcamp._ids = ids;
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){}
+    relatedShorts(d.sheets || []);
+    fillNotes(course, day, d.sheets || []);
+  }
+  function relatedShorts(sheets){
     // related Shorts for today's topics (boss 2026-12-03: «쇼츠도 관련이 있으면 관련 영상으로 넣어야»)
-    rpc('bootcamp_videos', { p_track: TRACK, p_sheets: d.sheets || [] }).then(function(vs){
+    rpc('bootcamp_videos', { p_track: TRACK, p_sheets: sheets }).then(function(vs){
       var box = document.getElementById('bc-videos'); if (!box || !vs || !vs.length) return;
       var cards = vs.map(function(v){
         var id = en() ? (v.youtube_id_en || v.youtube_id_ko) : (v.youtube_id_ko || v.youtube_id_en);
@@ -848,18 +1102,6 @@
       }).join('');
       if (cards) box.innerHTML = '<div class="bc-step">▶ ' + esc(L('관련 영상', 'Related video')) + '</div><div class="bc-vids">' + cards + '</div>';
     }, function(){});
-    (d.sheets || []).forEach(function(code, i){
-      sheetBody(code).then(function(body){
-        var box = document.getElementById('bc-sheet-' + i); if (!box) return;
-        if (!body){ box.innerHTML = '<div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-empty">' + esc(L('지금은 이 이론을 열 수 없습니다.', 'These notes cannot be opened right now.')) + '</div>'; return; }
-        box.innerHTML = '<div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-body">' + _wrNbspJoin(body) + '</div>';
-        try { _wrPostProcess(box); } catch(e){}
-        labelXrefs(box);
-        try { sb.rpc('log_war_room_view', { p_code: code }).then(function(){}, function(){}); } catch(e){}
-      }, function(){
-        var box = document.getElementById('bc-sheet-' + i); if (box) box.innerHTML = '<div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-empty">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>';
-      });
-    });
   }
 
   // trial users who already used today's 10 questions: a bootcamp message instead of the generic quota modal
@@ -977,7 +1219,7 @@
   // ── hooks into the app: showScreen and showResults ──
   var _show = window.showScreen;
   window.showScreen = function(name){
-    if (name === 'bootcamp') ensureDom();
+    if (name === 'bootcamp') ensureDom(); else closePlayer();
     // the app marks the active menu item by POSITION; take our item out while it does that, then put it back in place
     var nbb = document.getElementById('nav-bootcamp'), nbbParent = nbb && nbb.parentNode, nbbNext = nbb && nbb.nextSibling;
     if (nbb && nbbParent) nbbParent.removeChild(nbb);
@@ -1154,6 +1396,18 @@
       var go = function(){ openDayNotes(live.course, live.day, code); };
       if (!OV) loadOV(true).then(function(){ return loadTitles(); }).then(go, go); else loadTitles().then(go, go);
     };
+    videoBadge(b);
+  }
+  function videoBadge(b){
+    var live = null, old = document.getElementById('bc-vid-badge'); if (old) old.remove();
+    try { live = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); } catch(e){}
+    if (!live) return;
+    var k = dk(live.course, live.day);
+    if (LEC[k] === undefined){ LEC[k] = null; loadLecture(live.course, live.day).then(function(l){ if (l && document.contains(b) && bootcampQuizLive()) videoBadge(b); }); return; }
+    if (!LEC[k] || !b.parentNode) return;
+    var x = document.createElement('button'); x.type = 'button'; x.id = 'bc-vid-badge'; x.textContent = '▶ ' + L('비디오 다시 보기', 'Watch the video again');
+    x.onclick = function(){ openVideo(live.course, live.day); };
+    b.parentNode.insertBefore(x, b.nextSibling);
   }
   // boss 2026-12-04: a bootcamp question session is titled «부트캠프 · Day N» / «Crash Course · Day N», not «NORMAL SESSION · 2026 EA EXAM»
   function sessionLabel(){
@@ -1176,6 +1430,7 @@
     var _se = window.showExplanation;
     window.showExplanation = function(){
       var b = document.getElementById('exp-topic-badge'); if (b) b.classList.remove('bc-nt-badge');
+      var vb = document.getElementById('bc-vid-badge'); if (vb) vb.remove();
       var r = _se.apply(this, arguments);
       try { notesBadge(); unkBanner(); nextLabel(); } catch(e){}
       try { if (r && r.then) r.then(function(){ try { notesBadge(); unkBanner(); nextLabel(); } catch(e){} }); } catch(e){}
@@ -1230,12 +1485,14 @@
     open: function(course, day){ VIEW = { course: course, day: day }; if (document.getElementById('screen-bootcamp') && !document.getElementById('screen-bootcamp').classList.contains('active')) showScreen('bootcamp'); else render(); },
     // resume a stopped day straight into its remaining questions (the theory was read already)
     resume: async function(course, day){
-      try { var d = await rpc('bootcamp_day', { p_course: course, p_day: day }); if (d && !d.locked){ SRVPART[course + '_' + day] = d.part || null; return go(course, day, d.question_ids || []); } } catch(e){}
+      try { var d = await rpc('bootcamp_day', { p_course: course, p_day: day }); if (d && !d.locked){ SRVPART[course + '_' + day] = d.part || null; DAYSEC[dk(course, day)] = d.sections || null; return go(course, day, d.question_ids || []); } } catch(e){}
       PXBootcamp.open(course, day);
     },
     exit: function(){ VIEW = null; showScreen('dashboard'); toast(L('저장되었습니다. 다음에 이어서 학습해 보세요.', 'Saved. Continue next time.')); },
     back: function(){ VIEW = null; if (!document.getElementById('screen-bootcamp').classList.contains('active')) showScreen('bootcamp'); else render(); },
-    go: function(course, day){ return go(course, day); }
+    step: function(i){ if (PXBootcamp._step) PXBootcamp._step(i); },
+    _sections: applySections,   // used by the check that every part of a split sheet stands on exactly one day
+    go: function(course, day){ stopPlayer(); return go(course, day); }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureDom); else ensureDom();

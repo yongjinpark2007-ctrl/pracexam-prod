@@ -1,0 +1,24 @@
+/* 90-Day EA Exam Crash Course video lectures — EA landing + /ea/bootcamp/ (boss 2026-12-22: the podcast place now shows the video lecture). */
+.lec-sec{background:#FBF7F1;padding:56px 0;border-top:1px solid #F3E6D6;border-bottom:1px solid #F3E6D6;scroll-margin-top:72px}
+.lec-in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center}
+.lec-media{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#10304C;box-shadow:0 14px 34px rgba(16,48,76,.16)}
+.lec-media button{font-family:inherit;position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.lec-media img{width:100%;height:100%;object-fit:cover;display:block}
+.lec-media iframe,.lec-media video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lec-play{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:7px;padding:9px 16px 9px 12px;border-radius:99px;background:rgba(16,48,76,.92);color:#fff;font-family:inherit;font-weight:700;font-size:14.5px;line-height:1.2}  /* at the corner: it must not cover the faces */
+.lec-play svg{width:20px;height:20px;fill:#fff;flex:none}
+.lec-media button:hover .lec-play{background:#C2561A}
+.lec-media button:focus-visible{outline:3px solid #EE8A2C;outline-offset:-3px}
+.lec-tag{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#C2561A,#EE8A2C);border-radius:99px;padding:4px 11px}
+.lec-txt h2{font-size:clamp(24px,2.7vw,34px);line-height:1.2;margin:10px 0 8px;color:var(--navy,#10304C);word-break:keep-all;text-wrap:balance}
+.lec-lead{color:#3E4C5A;font-size:16px;line-height:1.65;margin:0 0 16px;word-break:keep-all}
+.lec-cta{display:flex;flex-wrap:wrap;gap:10px}
+.lec-cta a{display:inline-block;font-weight:700;font-size:15px;padding:11px 20px;border-radius:12px;text-decoration:none}
+.lec-cta .p{background:linear-gradient(135deg,#C2561A,#EE8A2C);color:#fff}
+.lec-cta .s{border:1.5px solid #C2561A;color:#C2561A;background:#fff}
+.lec-small{color:#4E5C66;font-size:14px;line-height:1.5;margin:10px 0 0;word-break:keep-all}
+@media(max-width:900px){.lec-in{grid-template-columns:minmax(0,1fr);gap:22px}.lec-sec{padding:40px 0}}
+.st-sec ~ .lec-sec .wrap,.lec-sec:has(~ .st-sec) .wrap{max-width:920px}  /* /ea/bootcamp/: same width as the other sections */
+@media(min-width:901px){.bc-day.bc-day4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:561px) and (max-width:900px){.bc-day.bc-day4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:901px){.bcl-sec .bcl-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}

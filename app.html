@@ -1531,8 +1531,8 @@ textarea.ann-input{resize:vertical;min-height:60px;}
 #dash-duo .weak-stat{white-space:nowrap;}
 #dash-duo .dash-recent-row{padding:9px 11px;}
 @media(max-width:640px){ #dash-duo{grid-template-columns:1fr;} }
-/* boss 2026-12-21: video section — the lecture series as one full row (16:9 left, text right), then two equal cards:
-   latest Short | Crash Course podcast (a supporting study program). One column on phones. */
+/* boss 2026-12-21: video section — boss 2026-12-22: the Crash Course video lecture as one full row (16:9 left, text right; it took the podcast's place), then two equal cards:
+   Tax Credits lecture series | latest Short (same order as the landing page). One column on phones. */
 .dv-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch;margin-bottom:1.25rem;}
 .dv-card.dv-lec{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:center;padding:16px;margin-bottom:14px;}
 .dv-lec .dv-btns{margin-top:12px;}
@@ -1548,7 +1548,6 @@ textarea.ann-input{resize:vertical;min-height:60px;}
 .dv-lec-embed{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;}
 .dv-lec-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
 .dv-short-top{display:grid;grid-template-columns:136px minmax(0,1fr);gap:14px;align-items:start;}
-.dv-pod .dv-short-top{grid-template-columns:220px minmax(0,1fr);}   /* boss 2026-12-21: bigger cover */
 .dv-short-media .vx-frame{border-radius:14px;max-height:none;box-shadow:none;}
 .dv-btns{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;}
 .dv-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;font:inherit;font-weight:700;font-size:13.5px;line-height:1.2;text-decoration:none;cursor:pointer;}
@@ -1557,16 +1556,13 @@ textarea.ann-input{resize:vertical;min-height:60px;}
 .dv-btn.s{background:var(--card-bg);color:var(--navy);border:1px solid var(--border-clr);}
 .dv-btn.s:hover{border-color:var(--border-hover);}
 .dv-btn svg{width:20px;height:14px;flex:none;}
-.dv-pod-cv{display:block;line-height:0;}
-.dv-pod .dv-desc{-webkit-line-clamp:6;}
-.dv-pod-cv img{width:100%;aspect-ratio:1/1;border-radius:14px;display:block;box-shadow:0 4px 12px rgba(16,48,76,.18);}
-.dv-pod .dv-btns a{line-height:0;}
-.dv-pod .dv-btns img{height:34px;width:auto;display:block;}
+.dv-bcl .lec-media{border-radius:10px;box-shadow:none;}
+.dv-bcl .lec-play{right:10px;bottom:10px;padding:7px 13px 7px 9px;font-size:13px;}
+.dv-bcl .lec-play svg{width:18px;height:18px;}
 @media(max-width:640px){
   .dv-duo{grid-template-columns:minmax(0,1fr);}
   .dv-card.dv-lec{grid-template-columns:minmax(0,1fr);gap:12px;}
-  .dv-short-top, .dv-pod .dv-short-top{grid-template-columns:120px minmax(0,1fr);}
-  .dv-pod .dv-btns img{height:30px;}
+  .dv-short-top{grid-template-columns:120px minmax(0,1fr);}
 }
 
 /* 최근 세션 컴팩트 (Dashboard 용 — 2개만) — 카드 안쪽 행 (공지 항목과 동일 톤) */
@@ -2009,7 +2005,7 @@ function _joinCoverOff(){ var x = document.getElementById('join-cover'); if(x) x
     <div id="dash-recent-2"></div>
   </div>
 
-  <!-- 동영상 · 팟캐스트 (2026-12-21 boss) — lecture series as one full row (16:9 left, text right), then latest Short | Crash Course podcast (paintDashVideos) -->
+  <!-- 동영상 · 팟캐스트 (2026-12-21 boss) — Crash Course video lecture as one full row (16:9 left, text right), then Tax Credits lecture series | latest Short, same order as the landing page (paintDashVideos) -->
   <div id="dash-videos"></div>
 
   <!-- IRS 주간 Tax Tip (2026-11-16, boss) — moved BELOW the videos 2026-12-21 (boss: reading card goes after the videos). Latest week's titles, opens /ea/irs-news/ in a new tab -->
@@ -6521,7 +6517,7 @@ function resetData(){
 // NAVIGATION
 // ══════════════════════════════════════════════════════
 function showScreen(name){
-  try{ if(window.PXVideos) PXVideos.stop(); }catch(e){}   // 화면을 옮기면 재생 중이던 영상은 멈춘다
+  try{ if(window.PXVideos) PXVideos.stop(); dvLectureBack(); }catch(e){}   // 화면을 옮기면 재생 중이던 영상은 멈춘다
   // Admin 전용 화면 가드 (nav는 숨기지만 직접 호출도 차단)
   if(name==='anomaly' && !(SB_USER && SB_USER.id === ADMIN_UID)){ name='dashboard'; }
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -6937,22 +6933,22 @@ function renderDashVideos(){
   }).catch(function(){ paintDashVideos(el, null, null, 0); });
 }
 
-// boss 2026-12-21: same layout as the landing page (/ea/#videos) — lecture series 16:9 on the left, latest Short on the right,
-// each with «YouTube에서 보기». Below them, one line for the Crash Course podcast. Customers who go straight to /app never
-// see the landing page, so the app shows these too. If no Short can be shown, the lecture card takes the full width.
+// boss 2026-12-21: Crash Course video lecture on top (boss 2026-12-22, was the podcast), then the Tax Credits lecture series and the latest Short,
+// each with «YouTube에서 보기». Customers who go straight to /app never
+// see the landing page, so the app shows these too. If no Short can be shown, the series card takes the full width.
 var DV_LEC_PL = 'PLA73YHgJ5qkI';
 function paintDashVideos(el, row, l, nLocked){
   var yt = '<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg>';
   var lecUrl = 'https://www.youtube.com/playlist?list=' + DV_LEC_PL;
   var lec =
-    '<div class="dv-card dv-lec">' +
+    '<div class="dv-card dv-series">' +
       '<div class="dv-lec-media"><a class="dv-lec-thumb" id="dv-lec-thumb" href="' + lecUrl + '" target="_blank" rel="noopener" onclick="return dvPlayLecture(event)" aria-label="' + vidT('세액공제 강의 재생', 'Play the Tax Credits Series') + '">' +
         '<img src="/img/ea-credits-series.webp" srcset="/img/ea-credits-series-480.webp 480w, /img/ea-credits-series.webp 960w" sizes="(max-width:640px) 100vw, 420px" width="960" height="540" alt="" loading="lazy">' +
         '<span class="dv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></a></div>' +
       '<div><div class="dv-lb">' + vidT('강의 시리즈', 'Lecture series') + '</div>' +
         '<h3>' + vidT('2027 EA 시험 · 세액공제 강의', 'Tax Credits Series, 2027 EA Exam') + '</h3>' +
-        '<p class="dv-desc">' + vidT('헷갈리는 세액공제를 원리와 함정 중심으로. 한 편에 10분 안팎, 영어 강의·영어 자막.', 'The credits candidates mix up most, by principle and exam trap. About 10 minutes each.') + '</p>' +
-      '<div class="dv-btns"><a class="dv-btn p" href="' + lecUrl + '" target="_blank" rel="noopener">' + yt + vidT('YouTube에서 보기', 'Watch on YouTube') + '</a></div></div>' +
+        '<p class="dv-desc">' + vidT('헷갈리는 세액공제를 원리와 함정 중심으로. 한 편에 10분 안팎, 영어 강의·영어 자막.', 'The credits candidates mix up most, by principle and exam trap. About 10 minutes each.') + '</p></div>' +
+      '<div class="dv-btns"><a class="dv-btn p" href="' + lecUrl + '" target="_blank" rel="noopener">' + yt + vidT('YouTube에서 보기', 'Watch on YouTube') + '</a></div>' +
     '</div>';
   var short = '';
   if(row){
@@ -6969,21 +6965,21 @@ function paintDashVideos(el, row, l, nLocked){
           vidT('가입자 전용 영상 ' + nLocked + '개 더 있어요', nLocked + ' more members-only video' + (nLocked > 1 ? 's' : '')) + '</div>' : '') +
       '</div>';
   }
-  var sp = 'https://open.spotify.com/show/17J7aLGra4fnEbVbM0DneJ', ap = 'https://podcasts.apple.com/us/podcast/id6849746076';
-  var pod =
-    '<div class="dv-card dv-pod">' +
-      '<div class="dv-short-top">' +
-        '<a class="dv-pod-cv" href="' + sp + '" target="_blank" rel="noopener"><img src="/img/podcast/ea-crash-course-podcast-600.webp" alt="" loading="lazy"></a>' +
-        '<div><div class="dv-lb">' + vidT('팟캐스트', 'Podcast') + '</div>' +
-          '<h3>' + vidT('부트캠프 팟캐스트 · 하루 10분', 'Crash Course podcast · 10 minutes a day') + '</h3>' +
-          '<p class="dv-desc">' + vidT('그날의 주제를 쉬운 말과 예시로 풀어 줍니다. 출퇴근길에 들어 보세요. 영어로 진행됩니다.', 'The day\'s topic in plain words and everyday examples. Great for the commute.') + '</p></div>' +
-      '</div>' +
-      '<div class="dv-btns"><a href="' + sp + '" target="_blank" rel="noopener"><img src="/img/podcast/listen-on-spotify.svg" alt="Listen on Spotify"></a>' +
-        '<a href="' + ap + '" target="_blank" rel="noopener"><img src="/img/podcast/listen-on-apple-podcasts.svg" alt="Listen on Apple Podcasts"></a></div>' +
+  // boss 2026-12-22: the podcast place shows the Crash Course video lecture (plays here · /lecture-card.js holds the video id)
+  var bcl =
+    '<div class="dv-card dv-lec dv-bcl">' +
+      '<div class="lec-media" id="dv-bcl-media"><button type="button" onclick="dvLectureBack();return pxPlayLecture(this)" aria-label="' + vidT('부트캠프 Day 0 강의 재생', 'Play the Crash Course Day 0 lecture') + '">' +
+        '<img src="/img/lecture/ea-crash-course-day00-640.webp" srcset="/img/lecture/ea-crash-course-day00-640.webp 640w, /img/lecture/ea-crash-course-day00.webp 1280w" sizes="(max-width:640px) 100vw, 460px" width="1280" height="720" alt="" loading="lazy">' +
+        '<span class="lec-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' + vidT('Day 0 보기 · 12분', 'Watch Day 0 · 12 min') + '</span></button></div>' +
+      '<div><div class="dv-lb">' + vidT('90일 부트캠프 비디오 강의', '90-Day Crash Course video lectures') + '</div>' +
+        '<h3>' + vidT('먼저 쉽게 이해하고, 그다음에 문제를 푸세요', 'Understand it first. Then practice it.') + '</h3>' +
+        '<p class="dv-desc">' + vidT('다니엘과 에밀리가 그날의 주제를 쉬운 말과 예시로 풀어 줍니다. 하루 10~15분, 영어 강의입니다.', 'Daniel and Emily explain the day\'s topic in plain words, with everyday examples. 10 to 15 minutes a day.') + '</p>' +
+      '<div class="dv-btns"><button type="button" class="dv-btn p" onclick="showScreen(\'bootcamp\')">' + vidT('90일 부트캠프 열기', 'Open the Crash Course') + '</button></div></div>' +
     '</div>';
   el.innerHTML =
-    '<div class="sts-section-title">' + vidT('동영상 · 팟캐스트', 'Videos & Podcast') + '</div>' +
-    lec + '<div class="dv-duo">' + short + pod + '</div>';
+    '<div class="sts-section-title">' + vidT('동영상 강의', 'Video lectures') + '</div>' +
+    bcl + '<div class="dv-duo">' + lec + short + '</div>';
+  _DV_BCL_HTML = document.getElementById('dv-bcl-media').innerHTML;
   el.setAttribute('data-lang', LANG);
   if(!row) return;
   document.getElementById('dv-title').textContent = PXVideos.titleOf(row, l);
@@ -6993,9 +6989,10 @@ function paintDashVideos(el, row, l, nLocked){
   // only one video plays at a time: starting the Short puts the lecture back to its thumbnail
   fr.addEventListener('click', function(){ dvLectureBack(); }, true);
 }
-var _DV_LEC_KEEP = null;
+var _DV_LEC_KEEP = null, _DV_BCL_HTML = '';
 function dvPlayLecture(e){
   if(e) e.preventDefault();
+  dvLectureBack();
   var a = document.getElementById('dv-lec-thumb'); if(!a) return false;
   try{ PXVideos.stop(); }catch(_){}
   var box = document.createElement('div'); box.className = 'dv-lec-embed'; box.id = 'dv-lec-embed';
@@ -7011,6 +7008,8 @@ function dvPlayLecture(e){
 function dvLectureBack(){
   var box = document.getElementById('dv-lec-embed');
   if(box && _DV_LEC_KEEP){ box.replaceWith(_DV_LEC_KEEP); }
+  var bl = document.getElementById('dv-bcl-media');                    // the Crash Course lecture goes back to its picture too
+  if(bl && !bl.querySelector('button')){ bl.innerHTML = _DV_BCL_HTML; }
 }
 
 function vidSetPart(v){ _VID.part = v; _VID.shown = 12; renderVideosScreen(true); }
@@ -12694,6 +12693,7 @@ document.addEventListener('click', function(ev){
   if (code) { try { openWarRoomTopic(code); } catch(e){} }
 });
 </script>
-<script src="/bootcamp.js?v=20261220pod2" defer></script>
+<link rel="stylesheet" href="/lecture-card.css?v=20261222"><script src="/lecture-card.js?v=20261222" defer></script>
+<script src="/bootcamp.js?v=20261222lec" defer></script>
 </body>
 </html>
