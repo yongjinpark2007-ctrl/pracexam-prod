@@ -215,6 +215,11 @@
     + '.bc-vbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:space-between;margin:12px 0 4px;}.bc-vbar .sp{display:inline-flex;border:1px solid var(--bc-bd);border-radius:10px;overflow:hidden;}'
     + '.bc-vbar .sp button{border:0;background:#fff;color:var(--bc-main);font:inherit;font-size:13.5px;font-weight:700;padding:9px 12px;cursor:pointer;}.bc-vbar .sp button.on{background:var(--bc-main);color:#fff;}'
     + '.bc-vbar .bc-vr{display:flex;gap:8px;}.bc-vbar [data-cc][hidden]{display:none;}.bc-vbar [data-cc][aria-pressed="true"]{background:var(--bc-main);color:#fff;}.bc-play video::cue{font-size:92%;line-height:1.35;background:rgba(10,20,26,.82);color:#fff;}'
+    // our own caption box: a device caption style (Mac, iPhone, Windows settings) replaces ::cue, and white outline letters cannot be read on our light slides (boss 2026-12-23)
+    + '.bc-play{container-type:inline-size;}.bc-cap{position:absolute;left:4%;right:4%;bottom:1%;text-align:center;pointer-events:none;transition:bottom .15s;}.bc-cap[hidden]{display:none;}.bc-play.up .bc-cap{bottom:74px;}'
+    + '.bc-cap span{display:inline-block;background:rgba(10,20,26,.86);color:#fff;font-size:14px;font-size:clamp(14px,1.61cqw,34px);font-weight:600;line-height:1.35;padding:.18em .6em .22em;border-radius:.3em;white-space:pre-line;}'
+    + '.bc-play .fs{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:10px;background:rgba(10,20,26,.72);color:#fff;font-size:20px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s;}.bc-play.up .fs,.bc-play .fs:focus-visible{opacity:1;pointer-events:auto;}'
+    + '.bc-play:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;margin:0;}'
     + '.bc-link{border:0;background:none;color:var(--bc-main);font:inherit;font-size:14.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 0;}'
     + '.bc-part{display:inline-block;background:var(--bc-tint);border:1px solid var(--bc-bd);border-radius:8px;padding:4px 10px;font-size:13.5px;line-height:1.5;color:var(--text-mid);margin:0 0 10px;}'
     + '.bc-ov .box.bc-vbox{width:min(1100px,100%);}'
@@ -856,13 +861,14 @@
   window.addEventListener('pagehide', stopPlayer);
   document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden' && PLAYER) savePlace(true); });
   function fullScreen(){
-    var v = PLAYER && PLAYER.v; if (!v) return;
+    var v = PLAYER && PLAYER.v, bx = v && v.parentNode; if (!v) return;
+    if (document.fullscreenElement){ document.exitFullscreen().catch(function(){}); return; }
     try { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } catch(e){}
-    if (v.requestFullscreen) v.requestFullscreen().catch(function(){});
+    if (bx.requestFullscreen) bx.requestFullscreen().catch(function(){});   // the whole player, so that our caption box comes along
     else if (v.webkitEnterFullscreen) try { v.webkitEnterFullscreen(); } catch(e){}   // iPhone
   }
   function playerHtml(){
-    return '<div class="bc-play"><video controls playsinline preload="metadata" controlslist="nodownload" oncontextmenu="return false"></video></div>'
+    return '<div class="bc-play"><video controls playsinline preload="metadata" controlslist="nodownload nofullscreen" oncontextmenu="return false"></video><div class="bc-cap" aria-hidden="true" hidden><span></span></div><button type="button" class="fs" aria-label="' + esc(L('전체 화면', 'Full screen')) + '">⛶</button></div>'
       + '<div class="bc-vbar"><span class="sp" role="group" aria-label="' + esc(L('재생 속도', 'Playback speed')) + '">' + [1, 1.25, 1.5].map(function(r){ return '<button type="button" data-r="' + r + '">' + r + 'x</button>'; }).join('') + '</span>'
       + '<span class="bc-vr"><button type="button" class="bc-o" data-cc hidden aria-pressed="false"></button><button type="button" class="bc-o" data-full>⛶ ' + esc(L('전체 화면으로 보기', 'Full screen')) + '</button></span></div>';
   }
@@ -876,23 +882,42 @@
     var paint = function(){ box.querySelectorAll('[data-r]').forEach(function(b){ var on = Number(b.getAttribute('data-r')) === rate; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
     v.poster = '/img/lecture/' + course.toLowerCase() + '-day' + ('0' + day).slice(-2) + '.jpg';
     box.querySelectorAll('[data-r]').forEach(function(b){ b.onclick = function(){ rate = Number(b.getAttribute('data-r')); v.playbackRate = v.defaultPlaybackRate = rate; try { localStorage.setItem('px_bc_rate', String(rate)); } catch(e){} paint(); }; });
-    box.querySelector('[data-full]').onclick = fullScreen;
+    box.querySelector('[data-full]').onclick = box.querySelector('.bc-play .fs').onclick = fullScreen;
+    // while the player's own buttons are on screen, the captions stand above them
+    var play = box.querySelector('.bc-play'), upT = 0;
+    var up = function(){ play.classList.add('up'); clearTimeout(upT); upT = setTimeout(function(){ if (!v.paused) play.classList.remove('up'); }, 3000); };
+    ['pointermove', 'pointerdown', 'keydown'].forEach(function(n){ play.addEventListener(n, up); }); ['play', 'pause', 'seeking'].forEach(function(n){ v.addEventListener(n, up); }); up();
+    play.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse' && !v.paused) play.classList.remove('up'); });
     paint();
     // English captions (boss 2026-12-22 «영어 자막만 먼저»): /api/lecture/<course>/<day>.en.vtt · the button shows only when the day has captions.
     // First visit: on in the Korean app (the voices are English), off in the English app; after that the member's own choice.
     var cc = box.querySelector('[data-cc]'), tr = null, want = null; try { want = localStorage.getItem('px_bc_cc'); } catch(e){}
     want = want === null ? !en() : want === '1';
-    var ccPaint = function(){ var on = !!(tr && tr.track.mode === 'showing'); cc.textContent = 'CC ' + (on ? L('자막 켜짐', 'Captions on') : L('자막 꺼짐', 'Captions off')); cc.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+    // «hidden» = the browser reads the captions but we draw them in our own box; «showing» only when the video element itself fills the screen (iPhone), where our box cannot go
+    var cap = box.querySelector('.bc-cap'), phoneFull = false;
+    var ccDraw = function(){
+      var c = tr && want && tr.track.mode === 'hidden' && tr.track.activeCues, s = c ? [].map.call(c, function(q){ return q.getCueAsHTML ? q.getCueAsHTML().textContent : q.text.replace(/<[^>]*>/g, ''); }).join('\n') : '';
+      cap.firstChild.textContent = s; cap.hidden = !s;
+    };
+    var ccPaint = function(){
+      if (!tr) return;
+      var m = !want ? 'disabled' : phoneFull || document.fullscreenElement === v ? 'showing' : 'hidden'; if (tr.track.mode !== m) tr.track.mode = m;
+      cc.textContent = 'CC ' + (want ? L('자막 켜짐', 'Captions on') : L('자막 꺼짐', 'Captions off')); cc.setAttribute('aria-pressed', want ? 'true' : 'false'); ccDraw();
+    };
+    var ccSet = function(on){ want = on; try { localStorage.setItem('px_bc_cc', want ? '1' : '0'); } catch(e){} ccPaint(); };
+    v.addEventListener('webkitbeginfullscreen', function(){ phoneFull = true; ccPaint(); }); v.addEventListener('webkitendfullscreen', function(){ phoneFull = false; ccPaint(); });
+    var onFull = function(){ if (PLAYER !== P){ document.removeEventListener('fullscreenchange', onFull); return; } if (P.ccOn) ccPaint(); }; document.addEventListener('fullscreenchange', onFull);
     var ccLoad = function(){
       if (tr) return;
       tr = document.createElement('track'); tr.kind = 'captions'; tr.srclang = 'en'; tr.label = 'English'; tr.src = url + '.en.vtt';
-      tr.addEventListener('load', function(){ if (PLAYER !== P) return; tr.track.mode = want ? 'showing' : 'disabled'; cc.hidden = false; ccPaint(); P.ccOn = true; });
+      tr.addEventListener('load', function(){ if (PLAYER !== P) return; cc.hidden = false; ccPaint(); P.ccOn = true; });
+      tr.track.addEventListener('cuechange', ccDraw);
       tr.addEventListener('error', function(){ try { tr.remove(); } catch(e){} tr = null; });
       v.appendChild(tr); tr.track.mode = 'hidden';   // «hidden» makes the browser fetch the file without showing it yet
     };
-    cc.onclick = function(){ if (!tr) return; want = tr.track.mode !== 'showing'; tr.track.mode = want ? 'showing' : 'disabled'; try { localStorage.setItem('px_bc_cc', want ? '1' : '0'); } catch(e){} ccPaint(); };
+    cc.onclick = function(){ if (tr) ccSet(!want); };
     // the player's own captions menu (full screen, iPhone) changes the same thing
-    if (v.textTracks && v.textTracks.addEventListener) v.textTracks.addEventListener('change', function(){ if (PLAYER !== P || !tr || !P.ccOn) return; want = tr.track.mode === 'showing'; try { localStorage.setItem('px_bc_cc', want ? '1' : '0'); } catch(e){} ccPaint(); });
+    if (v.textTracks && v.textTracks.addEventListener) v.textTracks.addEventListener('change', function(){ if (PLAYER !== P || !tr || !P.ccOn) return; var m = tr.track.mode; if (m === 'showing' ? !want || !(phoneFull || document.fullscreenElement === v) : m === 'disabled' && want) ccSet(m === 'showing'); });
     var fail = function(){
       if (PLAYER !== P || box.querySelector('.err')) return;
       var e = document.createElement('div'); e.className = 'err';
