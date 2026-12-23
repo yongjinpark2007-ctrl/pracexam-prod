@@ -10,6 +10,7 @@ Disallow: /review
 # (live since 2026-10-31); like /app it is blocked here and sent with X-Robots-Tag noindex.
 
 Sitemap: https://pracexam.com/sitemap.xml
+Sitemap: https://pracexam.com/ea/lectures/sitemap.xml
 Sitemap: https://pracexam.com/ea/irs-news/sitemap.xml
 Sitemap: https://pracexam.com/re/news/sitemap.xml
 

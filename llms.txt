@@ -30,12 +30,28 @@
 ## Enrolled Agent (EA): 90-Day Exam Crash Course · Part 3
 
 > A day-by-day study course for Part 3 of the IRS Special Enrollment Examination (Representation, Practices and Procedures), opened December 2026.
-> 90 minutes a day for 90 days: read the study notes for the day's topics (about 30 minutes), then answer practice questions on the same topics (about 60 minutes).
+> 90 minutes a day for 90 days, in three steps on the same topics: watch a video lecture (10-15 minutes), read the study notes (30-45 minutes), then answer practice questions (30-45 minutes).
 > PracExam has checked that the Part 3 rules and procedures stay the same on the 2027 exam, and the few dollar amounts that change every year are updated in the 2027 edition, so it opened first: what you study in Part 3 now carries over. Part 1 and Part 2 courses open in March 2027, with the questions for the 2027 exam.
 
 - Course page (English): https://pracexam.com/ea/bootcamp/
 - Course page (Korean / 한국어): https://pracexam.com/ea/bootcamp/ko/
 - Covers all 120 Part 3 topics; the 90-day topic list is on the course page.
+- Video lectures (started December 2026): Daniel and Emily open the real IRS forms, like Form 1040 and Form 2848, and explain them in plain words. In English, with English captions. New lectures are added in order, starting with Part 3.
+- All video lectures, with chapters, short answers and full transcripts: https://pracexam.com/ea/lectures/
+- YouTube playlist: https://www.youtube.com/playlist?list=PLQrHrtzDnSMw
+
+### Video lectures online now (EA Exam Part 3)
+
+<!-- LECTURES:BEGIN (make_lecture_pages.py) -->
+- Day 0: Start Here: Your 90-Day Route (12 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-0-what-is-an-enrolled-agent/
+- Day 1: What Counts as Practice Before the IRS? (13 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-1-practice-before-the-irs/
+- Day 2: Who May Practice Before the IRS? (14 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-2-who-may-practice-before-the-irs/
+- Day 3: You Found a Mistake. Now What? (14 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-3-client-errors-and-omissions/
+- Day 4: Hiring and Advertising Rules (15 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-4-hiring-and-advertising-rules/
+<!-- LECTURES:END -->
+
+### Course details
+
 - Included in the Pro membership; free-trial members can use it too (30-day trial, up to 10 questions a day).
 - EA mock exams: 2 full mock exams per part.
 - Korean name: 90일 단기 완성 부트캠프.
@@ -44,7 +60,8 @@
 
 > PracExam is an online question bank for the IRS Enrolled Agent (EA) exam. It offers
 > 5,000+ practice questions with detailed bilingual (English/Korean) explanations and
-> exam tips, covering Parts 1, 2, and 3 based on 2025 tax law for the 2026 exam.
+> exam tips, covering Parts 1, 2, and 3 based on 2025 tax law for the 2026 exam, together with
+> study notes for every topic and video lectures (starting with Part 3).
 
 ### What it is
 
@@ -67,6 +84,7 @@
 ### Key pages
 
 - EA landing page (product overview, pricing): https://pracexam.com/ea/
+- EA exam video lectures with transcripts: https://pracexam.com/ea/lectures/
 - IRS Tax Tips, weekly plain-English summary with links to IRS.gov (English): https://pracexam.com/ea/irs-news/
 - IRS Tax Tips, weekly Korean summary: https://pracexam.com/ea/irs-news/ko/
 - Study Tips (exam-strategy articles): https://pracexam.com/tips/
