@@ -220,7 +220,7 @@ details.bc-plan{scroll-margin-top:84px}
         <a href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a>
         <a href="/privacy.html"><span class="ko">개인정보처리방침</span><span class="en">Privacy</span></a>
         <a href="/refund.html"><span class="ko">환불정책</span><span class="en">Refunds</span></a>
-        <a href="/videos" id="footer-videos" hidden><span class="ko">영상</span><span class="en">Videos</span></a>
+        <a href="/videos" id="footer-videos" hidden><span class="ko">쇼츠</span><span class="en">Shorts</span></a>
       </div>
       <div class="footer-social">
         <a class="social-link" href="mailto:hello@pracexam.com" title="hello@pracexam.com" aria-label="Email PracExam — hello@pracexam.com">
@@ -250,6 +250,7 @@ details.bc-plan{scroll-margin-top:84px}
 </footer>
 <script src="/exams.js?v=20261106d" defer></script>
 <script src="/site-common.js?v=7218f33678"></script>
+<script>(function(l){var r=document.getElementById('html-root');r.className='lang-'+l;r.setAttribute('lang',l);['ko','en'].forEach(function(x){document.getElementById('btn-'+x).classList.toggle('active',x===l);});})('en');</script>
 <script>
 // 90-day plan: one tab per Part, five days shown, the rest on request (boss 2026-12-22)
 function bcTab(b){ b.parentNode.querySelectorAll('button').forEach(function(x){ var on = x === b; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }); }

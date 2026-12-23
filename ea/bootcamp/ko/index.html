@@ -182,7 +182,7 @@ details.bc-plan{scroll-margin-top:84px}
   <div class="bc-day bc-day4"><div class="bc-card"><div class="i">🎬</div><b>비디오 강의 · 10~15분</b><p>다니엘과 에밀리가 오늘의 주제를 쉬운 말로 풀어 줍니다.</p></div><div class="bc-card"><div class="i">📖</div><b>이론 읽기 · 30~45분</b><p>같은 주제의 규칙과 예시, 자주 틀리는 함정을 읽습니다.</p></div><div class="bc-card"><div class="i">✍️</div><b>문제 풀이 · 30~45분</b><p>방금 배운 내용을 문제와 자세한 해설로 확인합니다.</p></div><div class="bc-card"><div class="i">📈</div><b>결과 확인 · 다음 날</b><p>점수를 확인하면 다음 날이 열립니다. 푼 기록은 연습문제 대시보드에도 쌓입니다.</p></div></div>
 </div></section>
 <!-- ═══ VIDEO LECTURES — boss 2026-12-22: the podcast place now shows the Crash Course video lecture (Day 0 plays here) ═══ -->
-<section class="lec-sec" id="lectures"><div class="wrap lec-in"><div class="lec-media"><button type="button" onclick="return pxPlayLecture(this)" aria-label="Day 0 강의 재생"><img src="/img/lecture/ea-crash-course-day00.webp" srcset="/img/lecture/ea-crash-course-day00-640.webp 640w, /img/lecture/ea-crash-course-day00.webp 1280w" sizes="(max-width:900px) 94vw, 600px" width="1280" height="720" loading="lazy" alt=""><span class="lec-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Day 0 보기 · 12분</span></button></div><div class="lec-txt"><span class="lec-tag">세법이 쉬워지는 부트캠프</span><h2>90일, 하루&nbsp;15분 비디오&nbsp;강의</h2><p class="lec-lead">다니엘과 에밀리가 Form&nbsp;1040, Form&nbsp;2848 같은 실제 IRS 서식을 화면에 펴 놓고 쉬운 말로 직접 설명합니다. 강의를 보고 나면 같은 주제의 이론과 문제로 이어집니다.</p><div class="lec-cta"><a class="p" href="/ea/?signup=1">무료 체험으로 시작하기</a></div><p class="lec-small">영어 강의입니다. 새 강의는 날짜 순서대로 올라옵니다. <a href="/ea/lectures/" style="font-weight:700;color:#A84512">비디오 강의 모두 보기 →</a></p></div></div></section>
+<section class="lec-sec" id="lectures"><div class="wrap lec-in"><div class="lec-media"><button type="button" onclick="return pxPlayLecture(this)" aria-label="Day 0 강의 재생"><img src="/img/lecture/ea-crash-course-day00.webp" srcset="/img/lecture/ea-crash-course-day00-640.webp 640w, /img/lecture/ea-crash-course-day00.webp 1280w" sizes="(max-width:900px) 94vw, 600px" width="1280" height="720" loading="lazy" alt=""><span class="lec-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Day 0 보기 · 12분</span></button></div><div class="lec-txt"><span class="lec-tag">세법이 쉬워지는 부트캠프</span><h2>90일, 하루&nbsp;15분 비디오&nbsp;강의</h2><p class="lec-lead">다니엘과 에밀리가 Form&nbsp;1040, Form&nbsp;2848 같은 실제 IRS 서식을 화면에 펴 놓고 쉬운 말로 직접 설명합니다. 강의를 보고 나면 같은 주제의 이론과 문제로 이어집니다.</p><div class="lec-cta"><a class="p" href="/ea/?signup=1">무료 체험으로 시작하기</a></div><p class="lec-small">영어 강의입니다. 새 강의는 날짜 순서대로 올라옵니다. <a href="/ea/lectures/ko/" style="font-weight:700;color:#A84512">비디오 강의 모두 보기 →</a></p></div></div></section>
 
 
 <section class="st-sec st-white"><div class="wrap">
@@ -220,7 +220,7 @@ details.bc-plan{scroll-margin-top:84px}
         <a href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a>
         <a href="/privacy.html"><span class="ko">개인정보처리방침</span><span class="en">Privacy</span></a>
         <a href="/refund.html"><span class="ko">환불정책</span><span class="en">Refunds</span></a>
-        <a href="/videos" id="footer-videos" hidden><span class="ko">영상</span><span class="en">Videos</span></a>
+        <a href="/videos" id="footer-videos" hidden><span class="ko">쇼츠</span><span class="en">Shorts</span></a>
       </div>
       <div class="footer-social">
         <a class="social-link" href="mailto:hello@pracexam.com" title="hello@pracexam.com" aria-label="Email PracExam — hello@pracexam.com">
@@ -250,6 +250,7 @@ details.bc-plan{scroll-margin-top:84px}
 </footer>
 <script src="/exams.js?v=20261106d" defer></script>
 <script src="/site-common.js?v=7218f33678"></script>
+<script>(function(l){var r=document.getElementById('html-root');r.className='lang-'+l;r.setAttribute('lang',l);['ko','en'].forEach(function(x){document.getElementById('btn-'+x).classList.toggle('active',x===l);});})('ko');</script>
 <script>
 // 90-day plan: one tab per Part, five days shown, the rest on request (boss 2026-12-22)
 function bcTab(b){ b.parentNode.querySelectorAll('button').forEach(function(x){ var on = x === b; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }); }

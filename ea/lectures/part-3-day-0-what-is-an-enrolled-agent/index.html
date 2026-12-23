@@ -54,7 +54,9 @@
 .lp-list{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .lp-list a{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:center;background:var(--card-bg);border:1px solid var(--border-clr);border-radius:14px;padding:14px;color:inherit;text-decoration:none}
 .lp-list a:hover h3{text-decoration:underline}.lp-list img{width:100%;height:auto;border-radius:9px;display:block}.lp-list p{margin:0;font-size:15px;line-height:1.6;color:var(--text-muted)}.lp-list h3{font-size:19px}
-@media(max-width:700px){.lp{padding:18px 18px 44px}.lp-ch{columns:1}.lp-list a{grid-template-columns:1fr;gap:12px}.lp-btn2{display:block;margin:14px 0 0}}
+.lp-cr{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:center;background:var(--card-bg);border:1px solid var(--border-clr);border-radius:14px;padding:14px}.lp-cr img{width:100%;height:auto;border-radius:9px;display:block}.lp-cr ol{list-style:none;margin:0;padding:0}.lp-cr li{display:flex;gap:12px;padding:6px 0;font-size:15.5px;line-height:1.45}.lp-cr li a{color:inherit}.lp-cr li span:first-child{color:#A84512;font-weight:700}.lp-cr li span:last-child{margin-left:auto;white-space:nowrap;color:var(--text-muted);font-size:14px}
+.lang-ko .lp{word-break:keep-all}
+@media(max-width:700px){.lp-cr{grid-template-columns:1fr}.lp{padding:18px 18px 44px}.lp-ch{columns:1}.lp-list a{grid-template-columns:1fr;gap:12px}.lp-btn2{display:block;margin:14px 0 0}}
 </style>
 </head>
 <body data-exam="ea">
@@ -74,6 +76,7 @@
       <a href="/ea/?signup=1" class="btn btn-primary btn-sm">Start Free</a>
     </div>
     </div>
+    <div class="lang-toggle"><button id="btn-ko" onclick="location.href='/ea/lectures/ko/'">KO</button><button id="btn-en" class="active" onclick="location.href='/ea/lectures/'">EN</button></div>
     <button class="nav-toggle" id="nav-toggle" onclick="toggleNavMenu()" aria-label="menu" aria-expanded="false">
       <svg class="icon-bars" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
       <svg class="icon-close" viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
@@ -95,7 +98,7 @@
         <a href="/terms.html"><span class="ko">이용약관</span><span class="en">Terms</span></a>
         <a href="/privacy.html"><span class="ko">개인정보처리방침</span><span class="en">Privacy</span></a>
         <a href="/refund.html"><span class="ko">환불정책</span><span class="en">Refunds</span></a>
-        <a href="/videos" id="footer-videos" hidden><span class="ko">영상</span><span class="en">Videos</span></a>
+        <a href="/videos" id="footer-videos" hidden><span class="ko">쇼츠</span><span class="en">Shorts</span></a>
       </div>
       <div class="footer-social">
         <a class="social-link" href="mailto:hello@pracexam.com" title="hello@pracexam.com" aria-label="Email PracExam — hello@pracexam.com">
@@ -130,5 +133,6 @@
 document.querySelectorAll('.lp-ch a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();go(a.dataset.t);});});
 var t=/[?&]t=(\d+)/.exec(location.search);if(t)f.src=f.dataset.src+'&start='+t[1];})();
 </script>
+<script>(function(l){var r=document.getElementById('html-root');r.className='lang-'+l;r.setAttribute('lang',l);['ko','en'].forEach(function(x){document.getElementById('btn-'+x).classList.toggle('active',x===l);});})('en');</script>
 </body>
 </html>
