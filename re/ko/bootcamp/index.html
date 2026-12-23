@@ -132,23 +132,20 @@ details.bc-plan{scroll-margin-top:84px}
 .bc-re{display:inline-block;font-size:11.5px;background:#FFF6EC;color:#9A4515;border-radius:6px;padding:1px 6px;margin-left:4px}
 @media (max-width:760px){.bc-facts{grid-template-columns:repeat(2,1fr)}.bc-why,.bc-day,.bc-loop{grid-template-columns:1fr}.bc-lp:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-29px;margin:0 0 0 -15px}}
 </style>
+<link rel="stylesheet" href="/px-back.css?v=20261117a">
+<style data-jump>.bc-jump{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font-size:14.5px;font-weight:600;position:relative}.bc-jump a{color:#A84512;text-decoration:underline;text-underline-offset:4px}.bc-hero{padding-top:0!important}.bc-hero .px-backbar{padding-bottom:26px}.hero:has(>.px-backbar){padding-top:0}.hero>.px-backbar{position:relative;z-index:2;padding-bottom:18px}.hero .bc-jump{margin:18px 0 12px}.hero .bc-jump a{color:var(--navy)}</style>
 </head>
 <body data-exam="re">
 <header class="nav">
   <div class="nav-inner">
-    <div class="nav-brand"><a href="/re/ko/" class="logo" aria-label="PracExam"><img class="d" src="/img/logo-re.png?v=9c5f07a5c9" width="529" height="110" alt="PracExam"></a></div>
+    <div class="nav-brand"><a href="/" class="logo" aria-label="PracExam"><img class="d" src="/img/logo-re.png?v=9c5f07a5c9" width="529" height="110" alt="PracExam"></a></div>
     <div class="nav-right">
     <div class="nav-menu" id="nav-menu">
     <div class="exam-switch" data-exam-switch></div>
-    <nav class="nav-links">
-      <a href="#why" onclick="closeNavMenu()">부트캠프 소개</a>
-      <a href="#plans" onclick="closeNavMenu()">90일 일정표</a>
-      <a href="#faq" onclick="closeNavMenu()">FAQ</a>
-      <a href="/re/ko/" onclick="closeNavMenu()">부동산 시험 홈</a>
-    </nav>
+    <nav class="nav-links"><a href="/re/ko/#features" onclick="closeNavMenu()">주요 특징</a><a href="/re/ko/bootcamp/" onclick="closeNavMenu()" style="color:#C2561A;font-weight:700">부트캠프<span class="nav-new" style="display:inline-block;margin-left:5px;font-size:10px;font-weight:800;color:#fff;background:linear-gradient(135deg,#C2561A,#EE8A2C);border-radius:99px;padding:1px 6px;vertical-align:2px">NEW</span></a><a href="/re/popquiz" onclick="closeNavMenu()" style="color:var(--accent);font-weight:700">Pop Quiz</a><a href="/re/ko/#pricing" onclick="closeNavMenu()">요금제</a><div class="exam-dd nav-more" data-nav-more><button type="button" class="exam-dd-btn" aria-haspopup="true" aria-expanded="false">더보기<span class="exam-dd-caret" aria-hidden="true">▾</span></button><ul class="exam-dd-list"><li><a href="/re/videos" onclick="closeNavMenu()">쇼츠</a></li><li><a href="/re/ko/#samples" onclick="closeNavMenu()">예제 문제</a></li><li><a href="/re/news/ko/" onclick="closeNavMenu()">부동산 위클리</a></li><li><a href="/re/exam-tips/ko/" onclick="closeNavMenu()">시험 안내</a></li></ul></div></nav>
     <div class="nav-actions">
       <a href="/re/app" class="btn btn-ghost btn-sm">로그인</a>
-      <a href="/re/ko/?signup=1" class="btn btn-primary btn-sm">무료로 시작하기</a>
+      <a href="/re/ko/?signup=1" class="btn btn-primary btn-sm">무료 시작</a>
     </div>
     </div>
     <div class="lang-toggle"><button id="btn-ko" onclick="location.href='/re/ko/bootcamp/'">KO</button><button id="btn-en" onclick="location.href='/re/bootcamp/'">EN</button></div>
@@ -159,11 +156,17 @@ details.bc-plan{scroll-margin-top:84px}
     </div>
   </div>
 </header>
+<script data-nav-dd>
+(function(){document.querySelectorAll('[data-nav-more]').forEach(function(dd){var b=dd.querySelector('.exam-dd-btn');function set(v){dd.classList.toggle('open',v);b.setAttribute('aria-expanded',v?'true':'false');}
+b.addEventListener('click',function(e){e.stopPropagation();set(!dd.classList.contains('open'));});dd.addEventListener('keydown',function(e){if(e.key==='Escape'){set(false);b.focus();}});document.addEventListener('click',function(e){if(!dd.contains(e.target))set(false);});});})();
+</script>
 <main>
-<section class="bc-hero"><div class="wrap">
+<section class="bc-hero"><div class="px-backbar"><a class="px-back" href="/re/ko/">&larr; RE 홈</a></div>
+<div class="wrap">
   <span class="bc-pro" style="margin-left:0">Pro 플랜에 포함</span>
   
   <h1>90일 단기 완성 부트캠프<em>하루 90분, 90일이면 시험 범위 완성.</em></h1>
+  <p class="bc-jump"><a href="#why">부트캠프 소개</a><a href="#plans">90일 일정표</a><a href="#faq">자주 묻는 질문</a></p>
   <svg class="bc-art" viewBox="0 0 520 270" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M40 270 L330 44 L420 124 L455 100 L560 270Z" fill="#FBE7D6"/><path d="M300 270 L430 154 L470 190 L490 176 L560 270Z" fill="#F6D6B8" opacity=".8"/><path d="M330 44 L356 64 L344 66 L360 82 L330 70 L316 76Z" fill="#fff" opacity=".9"/><path d="M120 258 L250 238 L170 210 L292 186 L215 154 L310 132 L262 104 L322 80 L330 50" fill="none" stroke="#EE8A2C" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="258" r="6" fill="#EE8A2C"/><circle cx="292" cy="186" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><circle cx="310" cy="132" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><path d="M330 48 V10" stroke="#C2561A" stroke-width="3.5" stroke-linecap="round"/><path d="M330 10 L362 20 L330 30Z" fill="#EE8A2C"/><g font-size="13" font-weight="800" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4"><text x="70" y="246" fill="#B98A68">Day 1</text><text x="302" y="192" fill="#B98A68">Day 30</text><text x="320" y="137" fill="#B98A68">Day 60</text><text x="370" y="24" fill="#C2561A">Day 90</text></g></svg>
   <p class="lead">이론 학습과 문제 풀이를 하나의 코스로 완벽히 끝냅니다. 매일 30~45분 동안 <b>주제별 이론 정리</b>로 그날의 개념을 배우고, 45~60분 동안 <b>같은 주제의 문제</b>를 풀며 학습한 내용을 확실히 확인합니다. 각 주별 맞춤형 90일 일정을 통해 내셔널과 주법 범위를 처음부터 끝까지 체계적으로 공부합니다.</p>
   <div class="bc-facts"><div class="bc-f"><b>90일</b><span>하루 90분 일정표</span></div><div class="bc-f"><b>약 1,800문제</b><span>부트캠프 내 문제 · 전체 문제의 약 3분의 1</span></div><div class="bc-f"><b>136~154개</b><span>내셔널 및 주별 이론 주제</span></div><div class="bc-f"><b>9개 주</b><span>각 주별 맞춤형 일정</span></div></div>
@@ -222,6 +225,9 @@ details.bc-plan{scroll-margin-top:84px}
 <script src="/exams.js?v=20261106d" defer></script>
 <script src="/re-states.js?v=81bc29e462"></script>
 <script src="/site-common.js?v=7218f33678"></script>
+<script data-lang-fix>(function(l){var r=document.getElementById('html-root');r.className='lang-'+l;r.setAttribute('lang',l);['ko','en'].forEach(function(x){document.getElementById('btn-'+x).classList.toggle('active',x===l);});
+document.querySelectorAll('header a,.px-back,.lp-list a').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('ea_lang',l)}catch(e){}});});
+['ko','en'].forEach(function(x){document.getElementById('btn-'+x).addEventListener('click',function(){try{localStorage.setItem('ea_lang',x)}catch(e){}},true);});})('ko');</script>
 <script>/* a link like #plan-tx (state pages) opens that state's list and scrolls to it */
 (function(){function go(){var h=location.hash;if(!/^#plan-[a-z]{2}$/.test(h))return;var d=document.querySelector(h);if(!d)return;document.querySelectorAll('details.bc-plan').forEach(function(x){x.open=(x===d);});d.scrollIntoView({block:'start'});}window.addEventListener('hashchange',go);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
 </script>

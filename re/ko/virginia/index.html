@@ -140,21 +140,17 @@
 .bcl-tag{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#C2561A,#EE8A2C);border-radius:99px;padding:4px 11px;position:relative}
 @media(max-width:900px){.bcl-art{position:static;display:block;width:100%;height:150px;margin:8px 0}.bcl-sec h2,.bcl-sec .em,.bcl-sec .lead{max-width:none}.bcl-steps{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/px-back.css?v=20261117a">
+<style data-jump>.bc-jump{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font-size:14.5px;font-weight:600;position:relative}.bc-jump a{color:#A84512;text-decoration:underline;text-underline-offset:4px}.bc-hero{padding-top:0!important}.bc-hero .px-backbar{padding-bottom:26px}.hero:has(>.px-backbar){padding-top:0}.hero>.px-backbar{position:relative;z-index:2;padding-bottom:18px}.hero .bc-jump{margin:18px 0 12px}.hero .bc-jump a{color:var(--navy)}</style>
 </head>
 <body data-exam="re">
 <header class="nav">
   <div class="nav-inner">
-    <div class="nav-brand"><a href="/re/ko/" class="logo" aria-label="PracExam"><img class="d" src="/img/logo-re.png?v=9c5f07a5c9" width="529" height="110" alt="PracExam"></a></div>
+    <div class="nav-brand"><a href="/" class="logo" aria-label="PracExam"><img class="d" src="/img/logo-re.png?v=9c5f07a5c9" width="529" height="110" alt="PracExam"></a></div>
     <div class="nav-right">
     <div class="nav-menu" id="nav-menu">
     <div class="exam-switch" data-exam-switch></div>
-    <nav class="nav-links">
-      <a href="#exam" onclick="closeNavMenu()">시험 안내</a>
-      <a href="#sample" onclick="closeNavMenu()">예제 문제</a>
-      <a href="#pricing" onclick="closeNavMenu()">요금제</a>
-      <a href="/re/exam-tips/ko/#va" onclick="closeNavMenu()">시험 안내</a>
-      <a href="/re/news/ko/" onclick="closeNavMenu()">부동산 위클리</a>
-    </nav>
+    <nav class="nav-links"><a href="/re/ko/#features" onclick="closeNavMenu()">주요 특징</a><a href="/re/ko/bootcamp/" onclick="closeNavMenu()" style="color:#C2561A;font-weight:700">부트캠프<span class="nav-new" style="display:inline-block;margin-left:5px;font-size:10px;font-weight:800;color:#fff;background:linear-gradient(135deg,#C2561A,#EE8A2C);border-radius:99px;padding:1px 6px;vertical-align:2px">NEW</span></a><a href="/re/popquiz" onclick="closeNavMenu()" style="color:var(--accent);font-weight:700">Pop Quiz</a><a href="/re/ko/#pricing" onclick="closeNavMenu()">요금제</a><div class="exam-dd nav-more" data-nav-more><button type="button" class="exam-dd-btn" aria-haspopup="true" aria-expanded="false">더보기<span class="exam-dd-caret" aria-hidden="true">▾</span></button><ul class="exam-dd-list"><li><a href="/re/videos" onclick="closeNavMenu()">쇼츠</a></li><li><a href="/re/ko/#samples" onclick="closeNavMenu()">예제 문제</a></li><li><a href="/re/news/ko/" onclick="closeNavMenu()">부동산 위클리</a></li><li><a href="/re/exam-tips/ko/#va" onclick="closeNavMenu()">시험 안내</a></li></ul></div></nav>
     <div class="nav-actions">
       <a href="/re/app" class="btn btn-ghost btn-sm">로그인</a>
       <a href="/re/ko/?state=va&signup=1" class="btn btn-primary btn-sm">무료 시작</a>
@@ -168,6 +164,10 @@
     </div>
   </div>
 </header>
+<script data-nav-dd>
+(function(){document.querySelectorAll('[data-nav-more]').forEach(function(dd){var b=dd.querySelector('.exam-dd-btn');function set(v){dd.classList.toggle('open',v);b.setAttribute('aria-expanded',v?'true':'false');}
+b.addEventListener('click',function(e){e.stopPropagation();set(!dd.classList.contains('open'));});dd.addEventListener('keydown',function(e){if(e.key==='Escape'){set(false);b.focus();}});document.addEventListener('click',function(e){if(!dd.contains(e.target))set(false);});});})();
+</script>
 
 <!-- Real Estate Weekly news ticker (boss 2026-12-03 «뉴스 티커처럼 지나가고 (전국, 주 뉴스 포함) 클릭하면 부동산 위클리 페이지로»).
      Headlines come from the latest published issue (public_re_news: national + every state section, practice question left out).
@@ -234,7 +234,8 @@
 </script>
 
 <main>
-<section class="hero"><div class="wrap hero-wrap">
+<section class="hero"><div class="px-backbar"><a class="px-back" href="/re/ko/">&larr; RE 홈</a></div>
+<div class="wrap hero-wrap">
   <div class="hero-left">
     <span class="eyebrow">Virginia · 판매원 Salesperson</span>
     <h1 style="margin-top:14px;">버지니아 부동산 라이센스, 이제 단번에 합격할 시간<br><em>최신 출제 경향을 반영한 버지니아 실전 문제로 단기 합격 완성.</em></h1>
@@ -243,6 +244,7 @@
       <a class="btn btn-primary btn-lg" href="/re/ko/?state=va&signup=1">30일 무료로 시작</a>
       <a class="btn btn-accent btn-lg" href="/re/ko/">PracExam 홈</a>
     </div>
+  <p class="bc-jump"><a href="#exam">시험 정보</a><a href="#sample">예제 문제</a><a href="#pricing">요금제</a></p>
     <p class="hero-free"><img class="hero-note-icon" src="/icon-192.png" alt="" width="34" height="34"><span>카드 등록 없이 30일 무료 · 매일 10문제</span></p>
     <div class="hero-note">
       <img class="hero-note-icon" src="/icon-192.png" alt="" width="34" height="34">
@@ -405,6 +407,9 @@ C: 사건과 연결된 손상을 비밀 역사로 분류할 수 있습니다. �
 <script src="/exams.js?v=20261106d" defer></script>
 <script src="/re-states.js?v=193fb93b25"></script>
 <script src="/site-common.js?v=7218f33678"></script>
+<script data-lang-fix>(function(l){var r=document.getElementById('html-root');r.className='lang-'+l;r.setAttribute('lang',l);['ko','en'].forEach(function(x){document.getElementById('btn-'+x).classList.toggle('active',x===l);});
+document.querySelectorAll('header a,.px-back,.lp-list a').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('ea_lang',l)}catch(e){}});});
+['ko','en'].forEach(function(x){document.getElementById('btn-'+x).addEventListener('click',function(){try{localStorage.setItem('ea_lang',x)}catch(e){}},true);});})('ko');</script>
 <script>try{PE_RE_STATE.set('va')}catch(e){}</script>
 </body>
 </html>
