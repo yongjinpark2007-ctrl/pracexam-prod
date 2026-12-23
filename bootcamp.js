@@ -396,13 +396,15 @@
     refreshDash();
   }
   // dashboard box: click = open the bootcamp page; the day starts there (boss 2026-12-03 «부트 버튼을 누르면 부트 페이지로 들어가서 거기서 시작»)
-  function dashCardHtml(){
+  // boss 2026-12-23: a day with a video lecture says video → study notes → questions (lec = that day's lecture, null = the old two steps)
+  function dashCardHtml(lec){
     var e = OV && OV.enrollment, code = curCourse(), c = code && courseOf(code);
     // boss 2026-12-10 «박스를 보는 사람들이 90일 부트캠프는 이론을 공부하고 실전 문제를 푼다는 것을 알 수 있도록 … 날짜와 진도에 너무 강조하지 않도록»:
     // the box leads with «theory → practice questions»; Day N of 90 is a small detail line, no «days left»
     var pct = 0, sub, head = L('이론을 공부하고 실전 문제를 풉니다', 'Use study notes, then solve practice questions');
     if (!e || !c){
-      sub = L('📖 오늘의 이론 읽기 → ✍️ 같은 주제의 실전 문제 풀기\n하루 90분 · 90일이면 시험 범위 완성', "📖 Read the day's study notes → ✍️ practice questions on the same topics\n90 minutes a day · the whole exam in 90 days");
+      if (lec) head = L('비디오 강의를 보고, 이론을 읽고, 문제를 풉니다', 'Watch the lecture, read the study notes, answer questions');
+      sub = (lec ? L('🎬 다니엘과 에밀리의 비디오 강의 10~15분\n', '🎬 A 10 to 15 minute video lecture with Daniel and Emily\n') : '') + L('📖 오늘의 이론 읽기 → ✍️ 같은 주제의 실전 문제 풀기\n하루 90분 · 90일이면 시험 범위 완성', "📖 Read the day's study notes → ✍️ practice questions on the same topics\n90 minutes a day · the whole exam in 90 days");
     } else {
       var nd = nextDay(code), done = c.done, qn = dayQ(code, nd);
       pct = Math.round(100 * done / c.days);
@@ -410,8 +412,8 @@
         head = L('90일 완주!', 'All 90 days done!');
         sub = L('시험 범위 한 바퀴 완성! 다음 단계를 확인하세요', 'One full lap done! See your next steps');
       } else {
-        head = L('오늘: 이론 공부 → 실전 문제 풀이', 'Today: study notes → practice questions');
-        sub = '📖 ' + (dayTopics(code, nd) || ('Day ' + nd)) + '\n'
+        head = lec ? L('오늘: 비디오 강의 → 이론 → 문제', 'Today: video lecture → study notes → questions') : L('오늘: 이론 공부 → 실전 문제 풀이', 'Today: study notes → practice questions');
+        sub = (lec ? L('🎬 비디오 강의 ' + vmin(lec) + '분', '🎬 Video lecture · ' + vmin(lec) + ' min') + '\n' : '') + '📖 ' + (dayTopics(code, nd) || ('Day ' + nd)) + '\n'
           + (qn ? L('✍️ 이 주제의 실전 문제 ' + qn + '개 · ' + c.days + '일 중 Day ' + nd, '✍️ ' + qn + ' practice questions on these topics · Day ' + nd + ' of ' + c.days)
                 : L('✍️ 이 주제의 실전 문제 · ' + c.days + '일 중 Day ' + nd, '✍️ Practice questions on these topics · Day ' + nd + ' of ' + c.days));
       }
@@ -438,7 +440,11 @@
     var box = document.getElementById('bc-dash-card'); if (!box) return;
     loadOV(false).then(function(){
       if (!OV || !(OV.courses || []).length || OV.access === 'none'){ box.innerHTML = ''; return; }
-      return loadTitles().then(function(){ box.innerHTML = dashCardHtml(); syncDashHeight(); setTimeout(syncDashHeight, 900); });
+      return loadTitles().then(function(){
+        box.innerHTML = dashCardHtml(); syncDashHeight(); setTimeout(syncDashHeight, 900);
+        var code = OV.enrollment ? curCourse() : (OV.courses[0] || {}).code; if (!code) return;
+        loadLecture(code, OV.enrollment ? nextDay(code) : 0).then(function(lec){ if (lec){ box.innerHTML = dashCardHtml(lec); syncDashHeight(); } });
+      });
     }, function(){ box.innerHTML = ''; });
   }
 
