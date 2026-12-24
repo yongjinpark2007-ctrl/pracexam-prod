@@ -868,11 +868,13 @@
   }
   function mmss(x){ x = Math.max(0, Math.round(x || 0)); return Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); }
   function vmin(lec){ return Math.max(1, Math.round(lec.seconds / 60)); }
+  var LTOK = null;      // the sign-in token the watch permission (cookie) was made with
   function lectureSession(){
+    var tk;
     return sb.auth.getSession().then(function(r){
-      var t = r && r.data && r.data.session && r.data.session.access_token; if (!t) throw new Error('signed out');
+      var t = tk = r && r.data && r.data.session && r.data.session.access_token; if (!t) throw new Error('signed out');
       return fetch('/api/lecture/session', { method: 'POST', headers: { authorization: 'Bearer ' + t }, credentials: 'same-origin' });
-    }).then(function(r){ if (!r.ok) throw new Error('session ' + r.status); });
+    }).then(function(r){ if (!r.ok) throw new Error('session ' + r.status); LTOK = tk; });
   }
   // the place where the member stopped: in the browser at once, on the server every 15 seconds and at every stop
   function lecKey(course, day){ return 'px_bc_lec_' + course + '_' + day; }
@@ -954,6 +956,25 @@
     var onFull = function(){ if (PLAYER !== P){ document.removeEventListener('fullscreenchange', onFull); return; } var on = document.fullscreenElement === v; if (on !== nat) natFull(on); }; document.addEventListener('fullscreenchange', onFull);
     ['timeupdate', 'seeking', 'seeked'].forEach(function(n){ v.addEventListener(n, ccDraw); });
     P.ccT = setInterval(function(){ if (PLAYER !== P) clearInterval(P.ccT); else if (!v.paused) ccDraw(); }, 100);
+    // The app gets a new sign-in token every hour; the watch permission must follow it, or the player is refused in the middle (124 refusals in 16 s, 2026-12-23)
+    P.keep = setInterval(function(){
+      if (PLAYER !== P){ clearInterval(P.keep); return; }
+      sb.auth.getSession().then(function(r){ var t = r && r.data && r.data.session && r.data.session.access_token; if (t && LTOK && t !== LTOK && PLAYER === P) return lectureSession(); }).catch(function(){});
+    }, 30000);
+    // iPhone: leave its full-screen player when the lecture ends, and have the scrolling part of the page rebuilt, so that the buttons under it take touches again
+    var wake = function(){ var c = box.closest ? box.closest('.content') : null; if (!c || !v.webkitEnterFullscreen || play.requestFullscreen) return; var y = c.scrollTop; c.style.overflow = 'hidden'; void c.offsetHeight; requestAnimationFrame(function(){ c.style.overflow = ''; c.scrollTop = y; }); };
+    v.addEventListener('ended', function(){ try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch(e){} setTimeout(wake, 100); setTimeout(wake, 900); });
+    v.addEventListener('webkitendfullscreen', function(){ setTimeout(wake, 100); setTimeout(wake, 900); });
+    // Part 3 Day 0-8: the closing logo (last 3.6 s) was joined in another picture size, 1280x720 after 1920x1080, and players break there (Chrome: decode error, every file, 2026-12-23).
+    // So these lectures end just before the logo. New files must have ONE picture size from start to end; then they need no line here.
+    var logo = course === 'EA-P3' && day <= 8 ? 3.9 : 0, over = false;
+    var finish = function(){
+      if (over || PLAYER !== P) return; over = true; try { v.pause(); } catch(e){}
+      try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); else if (document.fullscreenElement) document.exitFullscreen().catch(function(){}); } catch(e){}
+      P.lec.done = true; savePlace(true); setTimeout(wake, 100); setTimeout(wake, 900);
+    };
+    if (logo) P.endT = setInterval(function(){ if (PLAYER !== P) clearInterval(P.endT); else if (v.duration && !v.paused && !v.seeking && v.currentTime >= v.duration - logo) finish(); }, 100);
+    v.addEventListener('play', function(){ if (over){ over = false; at = 0; try { v.currentTime = 0; } catch(e){} } });      // play again = from the start
     var ccLoad = function(){
       if (P.ccAsked) return;
       P.ccAsked = true;
@@ -982,7 +1003,7 @@
     v.addEventListener('timeupdate', function(){ if (PLAYER === P){ if (P.ready && v.currentTime > 0) at = v.currentTime; if (!v.paused) P.tries = 0; savePlace(false); } });
     v.addEventListener('pause', function(){ if (PLAYER === P) savePlace(true); });
     // the watch permission lasts an hour: when it runs out in the middle, ask again and go on from the same second
-    v.addEventListener('error', function(){ if (PLAYER !== P || !v.getAttribute('src')) return; P.ready = false; if (P.tries++ < 2) load(true); else fail(); });
+    v.addEventListener('error', function(){ if (PLAYER !== P || !v.getAttribute('src')) return; var len = v.duration || lec.seconds; if (logo && Math.max(at, v.currentTime || 0) > len - 12){ P.lec.done = true; savePlace(true); at = 0; over = false; P.ready = false; try { v.pause(); if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch(e){} load(false); return; } P.ready = false; if (P.tries++ < 2) load(true); else fail(); });
     load(!!play0);
   }
   function openVideo(course, day){
