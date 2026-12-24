@@ -903,6 +903,13 @@
       + '<div class="bc-vbar"><span class="sp" role="group" aria-label="' + esc(L('재생 속도', 'Playback speed')) + '">' + [1, 1.25, 1.5].map(function(r){ return '<button type="button" data-r="' + r + '">' + r + 'x</button>'; }).join('') + '</span>'
       + '<span class="bc-vr"><button type="button" class="bc-o" data-cc hidden aria-pressed="false"></button><button type="button" class="bc-o" data-full>⛶ ' + esc(L('전체 화면으로 보기', 'Full screen')) + '</button></span></div>';
   }
+  function vttCues(txt){   // WebVTT file -> [[start, end, text], ...]
+    var sec = function(t){ return t.split(':').reduce(function(a, b){ return a * 60 + parseFloat(b); }, 0); };
+    return String(txt || '').replace(/\r\n?/g, '\n').split(/\n{2,}/).map(function(b){
+      var m = /^(?:[^\n]*\n)?((?:\d+:)?\d\d:\d\d\.\d{3})[ \t]+-->[ \t]+((?:\d+:)?\d\d:\d\d\.\d{3})[^\n]*\n([\s\S]+)$/.exec(b.trim());
+      return m && [sec(m[1]), sec(m[2]), m[3]];
+    }).filter(function(c){ return c && c[1] > c[0]; });
+  }
   function mountPlayer(box, course, day, lec, onDone, play0){   // play0: the member tapped a lecture in the list, so it starts at once
     closePlayer();
     var v = box.querySelector('video'), P = PLAYER = { v: v, course: course, day: day, lec: lec, onDone: onDone, at: 0, sent: lec.pos || 0, ready: false, tries: 0 };
@@ -938,13 +945,18 @@
     var ccSet = function(on){ want = on; try { localStorage.setItem('px_bc_cc', want ? '1' : '0'); } catch(e){} ccPaint(); };
     v.addEventListener('webkitbeginfullscreen', function(){ phoneFull = true; ccPaint(); }); v.addEventListener('webkitendfullscreen', function(){ phoneFull = false; ccPaint(); });
     var onFull = function(){ if (PLAYER !== P){ document.removeEventListener('fullscreenchange', onFull); return; } if (P.ccOn) ccPaint(); }; document.addEventListener('fullscreenchange', onFull);
+    // iPhone Safari cannot open the video at all («error 4») while a <track> element stands in it (found 2026-12-23), so there is no <track>:
+    // we read the caption file ourselves and hand the lines to the player as a script-made track. Everything else works as before.
     var ccLoad = function(){
-      if (tr) return;
-      tr = document.createElement('track'); tr.kind = 'captions'; tr.srclang = 'en'; tr.label = 'English'; tr.src = url + '.en.vtt';
-      tr.addEventListener('load', function(){ if (PLAYER !== P) return; cc.hidden = false; ccPaint(); P.ccOn = true; });
-      tr.track.addEventListener('cuechange', ccDraw);
-      tr.addEventListener('error', function(){ try { tr.remove(); } catch(e){} tr = null; });
-      v.appendChild(tr); tr.track.mode = 'hidden';   // «hidden» makes the browser fetch the file without showing it yet
+      if (tr || P.ccAsked || !v.addTextTrack || !window.VTTCue) return;
+      P.ccAsked = true;
+      fetch(url + '.en.vtt', { credentials: 'same-origin' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(txt){
+        var cues = vttCues(txt); if (!cues.length || PLAYER !== P) return;
+        tr = { track: v.addTextTrack('captions', 'English', 'en') }; tr.track.mode = 'hidden';
+        cues.forEach(function(c){ tr.track.addCue(new VTTCue(c[0], c[1], c[2])); });
+        tr.track.addEventListener('cuechange', ccDraw);
+        cc.hidden = false; ccPaint(); P.ccOn = true;
+      }).catch(function(){ P.ccAsked = false; });
     };
     cc.onclick = function(){ if (tr) ccSet(!want); };
     // the player's own captions menu (full screen, iPhone) changes the same thing
