@@ -880,7 +880,7 @@
     return sb.auth.getSession().then(function(r){
       var t = tk = r && r.data && r.data.session && r.data.session.access_token; if (!t) throw new Error('signed out');
       return fetch('/api/lecture/session', { method: 'POST', headers: { authorization: 'Bearer ' + t }, credentials: 'same-origin' });
-    }).then(function(r){ if (!r.ok) throw new Error('session ' + r.status); LTOK = tk; });
+    }).then(function(r){ lxSay('permission ' + r.status + (tk === LTOK ? ' same token' : ' new token')); if (!r.ok) throw new Error('session ' + r.status); LTOK = tk; }, function(e){ lxSay('permission failed ' + (e && e.message)); throw e; });
   }
   // the place where the member stopped: in the browser at once, on the server every 15 seconds and at every stop
   function lecKey(course, day){ return 'px_bc_lec_' + course + '_' + day; }
@@ -899,6 +899,33 @@
   function closePlayer(){ var P = PLAYER; if (!P) return; clearInterval(P.ccT); stopPlayer(); PLAYER = null; try { P.v.removeAttribute('src'); P.v.load(); } catch(e){} if (P.stage) P.stage.remove(); }
   var PHONE = !document.documentElement.requestFullscreen && !!HTMLVideoElement.prototype.webkitEnterFullscreen;      // iPhone (an iPad has the ordinary full screen)
   window.addEventListener('pagehide', stopPlayer);
+  // ── recorder, admin only (2026-12-24): what the phone does around a freeze goes to lecture_debug_log. Members never run it. ──
+  var REC = null;
+  function lxSay(m){ if (REC) REC.push(m); }
+  function lxRec(){
+    if (REC || !lxAdmin()) return;
+    var buf = [], t0 = Date.now(), last = Date.now(), busy = false;
+    REC = { push: function(m){ if (buf.length < 600) buf.push(((Date.now() - t0) / 1000).toFixed(1) + ' ' + String(m).slice(0, 380)); } };
+    var nm = function(e){ return e ? (e.tagName + '#' + (e.id || '') + '.' + String(e.className && e.className.baseVal === undefined ? e.className : '').slice(0, 24) + ' ' + String(e.innerText || '').trim().slice(0, 14)) : 'none'; };
+    var flush = function(){
+      if (busy || !buf.length) return; var out = buf.splice(0, 200); busy = true;
+      sb.rpc('lecture_debug', { p_lines: out }).then(function(r){ busy = false; if (r && r.error) buf = out.concat(buf).slice(0, 600); }, function(){ busy = false; buf = out.concat(buf).slice(0, 600); });
+    };
+    setInterval(flush, 4000);
+    lxSay('START ' + navigator.userAgent.slice(0, 120) + ' standalone ' + !!navigator.standalone + ' phone ' + PHONE);
+    ['touchstart', 'touchend', 'touchcancel', 'click'].forEach(function(k){ window.addEventListener(k, function(e){ try { var t = (e.changedTouches && e.changedTouches[0]) || e, x = Math.round(t.clientX), y = Math.round(t.clientY); lxSay(k + ' ' + x + ',' + y + ' on ' + nm(e.target) + ' / there ' + nm(document.elementFromPoint(x, y))); } catch(_){} }, { capture: true, passive: true }); });
+    ['loadstart', 'loadedmetadata', 'canplay', 'playing', 'pause', 'seeking', 'seeked', 'stalled', 'waiting', 'play', 'ratechange', 'abort', 'emptied', 'error', 'ended', 'webkitbeginfullscreen', 'webkitendfullscreen'].forEach(function(n){ document.addEventListener(n, function(e){ var v = e.target; if (!v || v.tagName !== 'VIDEO') return; lxSay('VIDEO ' + n + ' ' + String(v.getAttribute('src') || 'nosrc').slice(0, 40) + ' t=' + (v.currentTime || 0).toFixed(1) + ' rs=' + v.readyState + ' ns=' + v.networkState + (v.error ? ' ERR ' + v.error.code + ' ' + String(v.error.message || '').slice(0, 80) : '')); }, true); });
+    document.addEventListener('visibilitychange', function(){ lxSay('** visible ' + document.visibilityState); if (document.visibilityState === 'hidden') flush(); });
+    ['pagehide', 'pageshow', 'resize', 'blur', 'focus', 'orientationchange', 'online', 'offline'].forEach(function(k){ window.addEventListener(k, function(e){ lxSay('** ' + k + (e.persisted ? ' kept' : '')); }); });
+    window.addEventListener('error', function(e){ if (e.message) lxSay('JS ' + e.message + ' ' + String(e.filename || '').slice(-30) + ':' + e.lineno); });
+    window.addEventListener('unhandledrejection', function(e){ lxSay('REJ ' + (e.reason && e.reason.name) + ' ' + (e.reason && e.reason.message)); });
+    setInterval(function(){ var d = Date.now() - last; last = Date.now(); if (d > 1500) lxSay('STOOD STILL ' + d + 'ms'); }, 250);
+    setInterval(function(){ try {
+      var P = PLAYER, v = P && P.v; if (!v) return;
+      var r = v.getBoundingClientRect(), cx = Math.round(r.left + r.width / 2), cy = Math.round(r.top + r.height / 2), c = document.querySelector('.content'), w = window.visualViewport || {}, a = document.getElementById('app'), ar = a ? a.getBoundingClientRect() : {};
+      lxSay('state ' + P.course + ' ' + P.day + ' t ' + (v.currentTime || 0).toFixed(0) + ' paused ' + v.paused + ' ended ' + v.ended + ' full ' + !!v.webkitDisplayingFullscreen + ' ready ' + P.ready + ' tries ' + P.tries + ' rs ' + v.readyState + ' ns ' + v.networkState + ' win ' + innerWidth + 'x' + innerHeight + ' vv ' + Math.round(w.width) + 'x' + Math.round(w.height) + ' off ' + Math.round(w.offsetTop || 0) + ',' + Math.round(w.offsetLeft || 0) + ' scale ' + w.scale + ' scroll ' + Math.round(window.scrollX) + ',' + Math.round(window.scrollY) + ' app ' + Math.round(ar.left) + ',' + Math.round(ar.top) + ' ' + Math.round(ar.width) + 'x' + Math.round(ar.height) + ' video ' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' at-centre ' + nm(document.elementFromPoint(cx, cy)) + ' content ' + (c ? Math.round(c.scrollTop) : '') + ' vis ' + document.visibilityState);
+    } catch(e){ lxSay('state failed ' + e.message); } }, 3000);
+  }
   document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden' && PLAYER) savePlace(true); });
   function fullScreen(){
     var v = PLAYER && PLAYER.v, bx = v && v.parentNode; if (!v) return;
@@ -920,6 +947,7 @@
     }).filter(function(c){ return c && c[1] > c[0]; });
   }
   function mountPlayer(box, course, day, lec, onDone, play0){   // play0: the member tapped a lecture in the list, so it starts at once
+    lxRec(); lxSay('MOUNT ' + course + ' ' + day);
     closePlayer();
     var v = box.querySelector('video'), P = PLAYER = { v: v, course: course, day: day, lec: lec, onDone: onDone, at: 0, sent: lec.pos || 0, ready: false, tries: 0 };
     var loc = 0; try { loc = Number(localStorage.getItem(lecKey(course, day))) || 0; } catch(e){}
@@ -1010,7 +1038,7 @@
     v.addEventListener('timeupdate', function(){ if (PLAYER === P){ if (P.ready && v.currentTime > 0) at = v.currentTime; if (!v.paused) P.tries = 0; savePlace(false); } });
     v.addEventListener('pause', function(){ if (PLAYER === P) savePlace(true); });
     // the watch permission lasts an hour: when it runs out in the middle, ask again and go on from the same second
-    v.addEventListener('error', function(){ if (PLAYER !== P || !v.getAttribute('src')) return; var len = v.duration || lec.seconds; if (logo && Math.max(at, v.currentTime || 0) > len - 12){ P.lec.done = true; savePlace(true); at = 0; over = false; P.ready = false; try { v.pause(); if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch(e){} load(false); return; } P.ready = false; if (P.tries++ < 2) load(true); else fail(); });
+    v.addEventListener('error', function(){ if (PLAYER !== P || !v.getAttribute('src')) return; var len = v.duration || lec.seconds; if (logo && Math.max(at, v.currentTime || 0) > len - 12){ P.lec.done = true; savePlace(true); at = 0; over = false; P.ready = false; try { v.pause(); if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch(e){} load(false); return; } P.ready = false; lxSay('player error, try ' + P.tries + ' at ' + at); if (P.tries++ < 2) load(true); else fail(); });
     load(!!play0);
   }
   function openVideo(course, day){
