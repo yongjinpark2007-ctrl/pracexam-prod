@@ -6975,11 +6975,11 @@ function paintDashVideos(el, row, l, nLocked){
       '<div><div class="dv-lb">' + vidT('세법이 쉬워지는 부트캠프', 'Tax law made easier') + '</div>' +
         '<h3>' + vidT('90일, 하루&nbsp;15분 비디오&nbsp;강의', '90&nbsp;Days, One <span style="white-space:nowrap">15-Minute</span> Video a&nbsp;Day') + '</h3>' +
         '<p class="dv-desc">' + vidT('다니엘과 에밀리가 실제 IRS 서식을 화면에 펴 놓고 쉬운 말로 직접 설명합니다. 하루&nbsp;10~15분, 영어 강의입니다.', 'Daniel and Emily open the real IRS forms on screen and explain them in plain words. 10&nbsp;to&nbsp;15 minutes a day.') + '</p>' +
-      '<div class="dv-btns"><button type="button" class="dv-btn p" onclick="showScreen(\'bootcamp\')">' + vidT('90일 부트캠프 열기', 'Open the Crash Course') + '</button></div></div>' +
+      '<div class="dv-btns"><button type="button" class="dv-btn p" onclick="PXBootcamp.lectures()">' + vidT('강의 모두 보기', 'See all lectures') + '</button><button type="button" class="dv-btn s" onclick="showScreen(\'bootcamp\')">' + vidT('90일 부트캠프 열기', 'Open the Crash Course') + '</button></div></div>' +
     '</div>';
   el.innerHTML =
-    '<div class="sts-section-title">' + vidT('비디오 강의', 'Video Lectures') + '</div>' +
-    bcl + '<div class="dv-duo"><div class="dv-col"><div class="sts-section-title">' + vidT('세액공제 비디오 강의', 'Tax Credits Video Lectures') + '</div>' + lec + '</div>' +
+    '<div class="sts-section-title">' + vidT('Part 3 부트캠프 비디오 강의', 'Part 3 Crash Course Video Lectures') + '</div>' +
+    bcl + '<div class="dv-duo"><div class="dv-col"><div class="sts-section-title">' + vidT('Part 1 세액공제 비디오 강의', 'Part 1 Tax Credits Video Lectures') + '</div>' + lec + '</div>' +
       (short ? '<div class="dv-col"><div class="sts-section-title">' + vidT('쇼츠 · 짧은 문제풀이', 'Shorts: Quick Practice') + '</div>' + short + '</div>' : '') + '</div>';
   _DV_BCL_HTML = document.getElementById('dv-bcl-media').innerHTML;
   el.setAttribute('data-lang', LANG);
@@ -12696,6 +12696,6 @@ document.addEventListener('click', function(ev){
 });
 </script>
 <link rel="stylesheet" href="/lecture-card.css?v=20261222"><script src="/lecture-card.js?v=20261222" defer></script>
-<script src="/bootcamp.js?v=20261223b" defer></script>
+<script src="/bootcamp.js?v=20261223c" defer></script>
 </body>
 </html>

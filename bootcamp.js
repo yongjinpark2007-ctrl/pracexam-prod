@@ -225,6 +225,23 @@
     + '.bc-ov .box.bc-vbox{width:min(1100px,100%);}'
     + '.bc-day0{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;}.bc-day0 b{display:block;font-size:15.5px;}.bc-day0 span{font-size:13.5px;color:var(--text-muted);line-height:1.5;}'
     + '#bc-vid-badge{margin-left:8px;border:1px solid #F2C39C;background:#fff;color:#C2561A;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}'
+    // «Video Lectures» screen (boss 2026-12-23): every lecture in one place, no need to go through the days
+    + '#screen-lectures{max-width:1168px;word-break:keep-all;overflow-wrap:break-word;}#lx-root{max-width:1120px;margin:0 auto;padding-bottom:40px;}'
+    + '.lx-sub{color:var(--text-mid);font-size:15px;line-height:1.6;margin:-4px 0 18px;}'
+    + '.lx-next{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px;align-items:center;background:var(--bc-tint);border:1px solid var(--bc-bd);border-radius:16px;padding:16px;margin:0 0 26px;}'
+    + '.lx-next .lb{font-size:13px;font-weight:800;color:var(--bc-main);}.lx-next h3{font-size:21px;line-height:1.35;margin:4px 0 6px;color:var(--text-main);}.lx-next p{margin:0 0 14px;font-size:14.5px;color:var(--text-mid);line-height:1.5;}'
+    + '.lx-h{font-size:18px;font-weight:800;color:var(--text-main);margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;}.lx-h span{font-size:13.5px;font-weight:600;color:var(--text-muted);}'
+    + '.lx-yt{background:var(--card-bg,#fff);border-color:var(--border-clr,#e5e7eb);}'
+    + '.lx-list{list-style:none;margin:0 0 28px;padding:0;background:var(--card-bg,#fff);border:1px solid var(--border-clr,#e5e7eb);border-radius:14px;overflow:hidden;box-shadow:var(--card-shadow);}.lx-list li + li{border-top:1px solid var(--border-clr,#e5e7eb);}'
+    + '.lx-r{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:10px 18px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;}.lx-r:hover{background:var(--bc-tint);}.lx-r:focus-visible{outline:3px solid #EE8A2C;outline-offset:-3px;}.lx-th:focus-visible{outline:3px solid #EE8A2C;outline-offset:2px;}'
+    + '.lx-r .pl{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--bc-main);color:var(--bc-main);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;}.lx-r .pl svg{width:15px;height:15px;fill:currentColor;margin-left:1px;}.lx-r.done .pl{background:#2F6F4F;border-color:#2F6F4F;color:#fff;}.lx-r.now{background:var(--bc-tint);}.lx-r.now .pl{background:var(--bc-main);color:#fff;}'
+    + '.lx-r .d{flex:0 0 58px;font-size:14px;font-weight:800;color:var(--bc-main);white-space:nowrap;}.lx-r .t{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.4;color:var(--text-main);}.lx-r .s{flex:none;font-size:13.5px;font-weight:700;color:var(--bc-main);}.lx-r.done .s{color:#2F6F4F;}.lx-r .m{flex:0 0 52px;text-align:right;font-size:14px;color:var(--text-muted);white-space:nowrap;}'
+    + '.lx-th{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#10141a;padding:0;border:0;border-radius:0;overflow:hidden;}.lx-next .lx-th{border-radius:12px;cursor:pointer;}.lx-th img{width:100%;height:100%;object-fit:cover;display:block;}'
+    + '.lx-th .mn{position:absolute;right:8px;bottom:8px;background:rgba(10,20,26,.86);color:#fff;font-size:12.5px;font-weight:700;border-radius:7px;padding:3px 8px;}.lx-th .bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.55);}.lx-th .bar i{display:block;height:100%;background:var(--bc-main);}'
+    + '.lx-more{font-size:14px;color:var(--text-muted);margin:-10px 0 24px;}'
+    + '.lx-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;}.lx-pn{display:flex;gap:8px;}.lx-pn button:disabled{opacity:.4;cursor:default;}'
+    + '.lx-day{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;}.lx-day b{display:block;font-size:16px;margin-bottom:2px;}.lx-day span{font-size:14px;color:var(--text-mid);line-height:1.5;}'
+    + '@media(max-width:640px){.lx-next{grid-template-columns:1fr;gap:12px;}.lx-r{flex-wrap:wrap;gap:2px 10px;padding:11px 14px;}.lx-r .pl{order:0;}.lx-r .d{flex:none;}.lx-r .s{margin-left:auto;}.lx-r .m{flex:none;margin-left:auto;}.lx-r .s + .m{margin-left:0;}.lx-r .t{order:5;flex:1 1 100%;padding-left:42px;font-size:15.5px;}#lx-root .bc-play{margin:0 -1rem;border-radius:0;}.lx-top .bc-o{padding:9px 12px;font-size:13.5px;}.lx-day button{width:100%;}}@media(min-width:1025px) and (max-width:1200px){.header-sub{display:none;}}'   // room for the new menu item
     + '@media(max-width:600px){.bc-lec .bc-s{flex-direction:column;gap:4px;text-align:center;padding:9px 4px;}.bc-play{margin:0 -1rem;border-radius:0;}.bc-ov .bc-play{margin:0 -18px;}.bc-lec .bc-s span{display:block;}.bc-lec .bc-s .k{display:flex;}.bc-lec .bc-s span span{font-size:11.5px;}.bc-vbar .bc-vr{flex:1 1 100%;}.bc-vbar .bc-o{flex:1;padding:9px 8px;}.bc-lec .bc-s b{font-size:13px;}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -368,6 +385,18 @@
       mb.innerHTML = ICON_LINE.replace('class="nav-ico"', 'class="mob-ico"') + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
       mw.parentNode.insertBefore(mb, mw.nextSibling);
     }
+    // boss 2026-12-23: «Video Lectures» gets its own screen and its own menu item, right after the Crash Course (EA only: RE has no lectures yet)
+    if (!IS_RE && !document.getElementById('screen-lectures')){
+      var ls = document.createElement('div'); ls.id = 'screen-lectures'; ls.className = 'screen'; ls.innerHTML = '<div id="lx-root"></div>';
+      scr.parentNode.insertBefore(ls, scr.nextSibling);
+      [['nav-bootcamp', 'nav-btn', 'nav-lectures', 'nav-ico'], ['mob-bootcamp', 'mobile-nav-item', 'mob-lectures', 'mob-ico']].forEach(function(m){
+        var at = document.getElementById(m[0]); if (!at || !at.parentNode) return;
+        var bt = document.createElement('button'); bt.type = 'button'; bt.className = m[1]; bt.id = m[2];
+        bt.onclick = function(){ LXV = null; showScreen('lectures'); try { closeDrawer(); } catch(e){} };
+        bt.innerHTML = ICON_LEC.replace('class="nav-ico"', 'class="' + m[3] + '"') + '<span>' + esc(LECN()) + '</span>';
+        at.parentNode.insertBefore(bt, at.nextSibling);
+      });
+    }
     // boss 2026-12-03: the menu label follows the language switch (KO «부트캠프» / EN «Crash Course»); the dashboard box too
     if (typeof window.applyLang === 'function' && !window.applyLang._bc){
       var _al = window.applyLang;
@@ -376,12 +405,14 @@
         try {
           var sp = document.querySelector('#nav-bootcamp span'); if (sp) sp.textContent = L('부트캠프', 'Crash Course');
           var sm = document.querySelector('#mob-bootcamp span'); if (sm) sm.textContent = L('부트캠프', 'Crash Course');
+          ['#nav-lectures span', '#mob-lectures span'].forEach(function(q){ var e = document.querySelector(q); if (e) e.textContent = LECN(); });
           if (typeof window.updateResumeBadge === 'function' && document.getElementById('resume-badge')) window.updateResumeBadge();
           try { [].forEach.call(document.querySelectorAll('.bc-ov'), function(o){ if (o._relang && o._pl !== (en() ? 'en' : 'ko')) o._relang(); }); } catch(e){}
           try { sessionLabel(); } catch(e){}
           try { var eb = document.getElementById('exp-topic-badge'); if (eb && eb.classList.contains('bc-nt-badge')) notesBadge(); } catch(e){}   // boss: «오늘의 학습 노트» follows the language switch   // boss: the floating button follows the language too
           refreshDash();
           var bs = document.getElementById('screen-bootcamp'); if (bs && bs.classList.contains('active')) showScreen('bootcamp');
+          var lxs = document.getElementById('screen-lectures'); if (lxs && lxs.classList.contains('active')) showScreen('lectures');
         } catch(e){}
         return r;
       };
@@ -872,7 +903,7 @@
       + '<div class="bc-vbar"><span class="sp" role="group" aria-label="' + esc(L('재생 속도', 'Playback speed')) + '">' + [1, 1.25, 1.5].map(function(r){ return '<button type="button" data-r="' + r + '">' + r + 'x</button>'; }).join('') + '</span>'
       + '<span class="bc-vr"><button type="button" class="bc-o" data-cc hidden aria-pressed="false"></button><button type="button" class="bc-o" data-full>⛶ ' + esc(L('전체 화면으로 보기', 'Full screen')) + '</button></span></div>';
   }
-  function mountPlayer(box, course, day, lec, onDone){
+  function mountPlayer(box, course, day, lec, onDone, play0){   // play0: the member tapped a lecture in the list, so it starts at once
     closePlayer();
     var v = box.querySelector('video'), P = PLAYER = { v: v, course: course, day: day, lec: lec, onDone: onDone, at: 0, sent: lec.pos || 0, ready: false, tries: 0 };
     var loc = 0; try { loc = Number(localStorage.getItem(lecKey(course, day))) || 0; } catch(e){}
@@ -937,7 +968,7 @@
     v.addEventListener('pause', function(){ if (PLAYER === P) savePlace(true); });
     // the watch permission lasts an hour: when it runs out in the middle, ask again and go on from the same second
     v.addEventListener('error', function(){ if (PLAYER !== P || !v.getAttribute('src')) return; P.ready = false; if (P.tries++ < 2) load(true); else fail(); });
-    load(false);
+    load(!!play0);
   }
   function openVideo(course, day){
     var lec = LEC[dk(course, day)]; if (!lec) return;
@@ -949,6 +980,81 @@
       + '<div class="ft"><button class="bc-b">' + esc(L('닫고 문제로 돌아가기', 'Close and back to the question')) + '</button></div></div>';
     document.body.appendChild(ov); ov.querySelector('.ft button').onclick = close;
     mountPlayer(ov, course, day, lec);
+  }
+
+  // ── «Video Lectures» screen (boss 2026-12-23 «비디오만 보고 싶어 하는 사람이 있으면 …»): all lectures in one list, any order, for every member with access.
+  // The course itself stays day by day: notes and questions open as before, and watching here does not finish a day (it only ticks its video step).
+  var LX = null, LXV = null;      // the list from the server · the lecture on screen {course, day}
+  var ICON_LEC = '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M10 8l5 2.5-5 2.5z"/><path d="M8 21h8"/></svg>';
+  function LECN(){ return L('비디오 강의', 'Video Lectures'); }
+  function lxCover(x){ return '/img/lecture/' + x.course.toLowerCase() + '-day' + ('0' + x.day).slice(-2) + '.jpg'; }
+  function lxTitle(x){ return (en() ? x.title_en : x.title_ko) || x.title_en || ('Day ' + x.day); }
+  function lxPart(course){ return course.replace('EA-P', 'Part '); }
+  // boss 2026-12-23: the title says WHICH lectures (Part 3 Crash Course), because the Part 1 Tax Credits lectures stand on the same screen
+  function lxName(course){ return course ? L(lxPart(course) + ' 부트캠프 비디오 강의', lxPart(course) + ' Crash Course Video Lectures') : L('부트캠프 비디오 강의', 'Crash Course Video Lectures'); }
+  function lxPos(x){ var loc = 0; try { loc = Number(localStorage.getItem(lecKey(x.course, x.day))) || 0; } catch(e){} return x.done ? 0 : Math.max(x.pos || 0, loc); }
+  function lxAt(course, day){ return LX.lectures.filter(function(x){ return x.course === course && x.day === day; })[0] || null; }
+  function lxThumb(x){
+    var pc = Math.min(100, Math.round(100 * lxPos(x) / x.seconds));
+    return '<img src="' + esc(lxCover(x)) + '" width="1280" height="720" alt="" loading="lazy"><span class="mn">' + esc(L(vmin(x) + '분', vmin(x) + ' min')) + '</span>' + (pc > 1 ? '<span class="bar"><i style="width:' + pc + '%"></i></span>' : '');
+  }
+  function lxState(x){ return x.done ? L('봤어요', 'Watched') : lxPos(x) > 5 ? L(mmss(lxPos(x)) + '까지 봄', 'Stopped at ' + mmss(lxPos(x))) : ''; }
+  async function renderLectures(){
+    var el = document.getElementById('lx-root'); if (!el) return;
+    closePlayer(); lecMode(false);
+    var one = EA_ONLY.length === 1 ? EA_ONLY[0] : '', title = '<div class="section-title">' + esc(lxName(one)) + '</div>';
+    if (!LX) el.innerHTML = title + '<div class="lx-sub">' + esc(L('불러오는 중…', 'Loading…')) + '</div>';
+    try { LX = await rpc('bootcamp_lecture_list', { p_track: TRACK }); await loadOV(false); }
+    catch(e){ el.innerHTML = title + '<div class="bc-card">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + '</div>'; return; }
+    var sc = document.getElementById('screen-lectures'); if (!sc || !sc.classList.contains('active')) return;
+    if (!LX || !(LX.lectures || []).length){ el.innerHTML = title + '<div class="bc-card">' + esc(L('곧 공개됩니다.', 'Opening soon.')) + '</div>'; return; }
+    if (LXV && LX.access !== 'none' && lxAt(LXV.course, LXV.day)) { var pl = LXV.play; LXV.play = false; return lxWatch(lxAt(LXV.course, LXV.day), pl); }
+    LXV = null;
+    var all = LX.lectures, open = LX.access !== 'none', nx = null, h = title
+      + '<div class="lx-sub">' + esc(L('다니엘과 에밀리가 실제 IRS 서식을 화면에 펴 놓고 직접 설명합니다. 한 편 10~15분, 영어 강의와 영어 자막입니다. 보고 싶은 강의부터 보세요.',
+          'Daniel and Emily open the real IRS forms on screen and explain them in plain words. 10 to 15 minutes each, with English captions. Start with any lecture you like.')) + '</div>';
+    if (!open) h += '<div class="bc-card lx-day" style="margin:0 0 22px;"><div><b>' + esc(L('비디오 강의는 회원 전용입니다', 'Video lectures are for members')) + '</b><span>' + esc(L('Pro로 업그레이드하면 모든 강의를 다시 볼 수 있습니다.', 'Upgrade to Pro to watch every lecture again.')) + '</span></div><button class="bc-b" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div>';
+    else {
+      // the lecture to go on with: the one after the last watched or started, else the first
+      var last = -1; all.forEach(function(x, i){ if (x.done || lxPos(x) > 5) last = i; });
+      nx = last < 0 ? all[0] : !all[last].done ? all[last] : all.slice(last + 1).concat(all).filter(function(x){ return !x.done; })[0];
+      if (nx){
+        var at = lxPos(nx), go = 'PXBootcamp.lecture(\'' + esc(nx.course) + '\',' + nx.day + ')';
+        h += '<div class="lx-next"><button type="button" class="lx-th" onclick="' + go + '" aria-label="' + esc(lxTitle(nx)) + '">' + lxThumb(nx) + '</button><div><div class="lb">' + esc(last < 0 ? L('여기서 시작하세요', 'Start here') : at > 5 ? L('이어서 보기', 'Continue watching') : L('다음 강의', 'Next lecture')) + '</div>'
+          + '<h3>' + esc('Day ' + nx.day + ' · ' + lxTitle(nx)) + '</h3><p>' + esc(at > 5 ? L(mmss(at) + '까지 봤습니다 · 전체 ' + vmin(nx) + '분', 'You stopped at ' + mmss(at) + ' · ' + vmin(nx) + ' min in all') : L(vmin(nx) + '분', vmin(nx) + ' min')) + '</p>'
+          + '<button class="bc-b" onclick="' + go + '">▶ ' + esc(at > 5 ? L('이어서 보기', 'Continue') : L('강의 보기', 'Watch')) + '</button></div></div>';
+      }
+    }
+    var courses = []; all.forEach(function(x){ if (courses.indexOf(x.course) < 0) courses.push(x.course); });
+    courses.forEach(function(c){
+      var xs = all.filter(function(x){ return x.course === c; }), dn = xs.filter(function(x){ return x.done; }).length;
+      h += '<div class="lx-h">' + esc(c === one ? L('강의 목록', 'All lectures') : lxName(c)) + '<span>' + esc(L(xs.length + '편 중 ' + dn + '편 봤어요', dn + ' of ' + xs.length + ' watched')) + '</span></div><ul class="lx-list">'
+        + xs.map(function(x){ var s = lxState(x), nw = open && x === nx;
+            return '<li><button type="button" class="lx-r' + (x.done ? ' done' : '') + (nw ? ' now' : '') + '" onclick="' + (open ? 'PXBootcamp.lecture(\'' + esc(x.course) + '\',' + x.day + ')' : 'showPricingModal()') + '"><span class="pl" aria-hidden="true">' + (x.done ? '✓' : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>') + '</span>'
+              + '<span class="d">Day ' + x.day + '</span><span class="t">' + esc(lxTitle(x)) + '</span>' + (s ? '<span class="s">' + esc(s) + '</span>' : '') + '<span class="m">' + esc(L(vmin(x) + '분', vmin(x) + ' min')) + '</span></button></li>'; }).join('') + '</ul>';
+    });
+    h += '<div class="lx-more">' + esc(L('새 강의는 순서대로 계속 올라옵니다.', 'New lectures are added in order.')) + '</div>';
+    // the Tax Credits series is public on YouTube (same block as the public list /ea/lectures/)
+    h += '<div class="lx-h">' + esc(L('Part 1 세액공제 비디오 강의', 'Part 1 Tax Credits Video Lectures')) + '</div><div class="lx-next lx-yt"><a class="lx-th" href="https://www.youtube.com/playlist?list=PLA73YHgJ5qkI" target="_blank" rel="noopener" aria-label="' + esc(L('세액공제 강의 유튜브에서 보기', 'Watch the Tax Credits series on YouTube')) + '"><img src="/img/ea-credits-series.webp" width="960" height="540" alt="" loading="lazy"></a><div><h3>' + esc(L('세액공제 강의 시리즈', 'Tax Credits Series')) + '</h3><p>' + esc(L('시험에 자주 나오고 헷갈리기 쉬운 세액공제를 한 편에 하나씩 설명합니다. 영어 강의입니다.', 'The credits that are easy to mix up on the exam, one at a time.')) + '</p><a class="bc-o" style="display:inline-block;text-decoration:none;" href="https://www.youtube.com/playlist?list=PLA73YHgJ5qkI" target="_blank" rel="noopener">' + esc(L('YouTube에서 보기', 'Watch on YouTube')) + '</a></div></div>';
+    el.innerHTML = h; lxTop();
+  }
+  function lxTop(){ var c = document.querySelector('.content'); if (c) c.scrollTop = 0; try { window.scrollTo(0, 0); } catch(e){} }   // the app scrolls inside .content
+  function lxWatch(x, play){
+    var el = document.getElementById('lx-root'), all = LX.lectures, i = all.indexOf(x), pv = all[i - 1], nx = all[i + 1], k = dk(x.course, x.day);
+    var to = function(y){ return y ? 'PXBootcamp.lecture(\'' + esc(y.course) + '\',' + y.day + ')' : ''; };
+    var c = courseOf(x.course), on = !!(OV && OV.enrollment), nd = c ? nextDay(x.course) : 1, day = Math.max(1, x.day), fin = c && c.done >= c.days, card;
+    // the notes and the questions keep the day-by-day order of the course
+    if (!on) card = [L('이 강의의 이론과 문제', 'Study notes and questions for this lecture'), L('90일 부트캠프를 시작하면 강의마다 같은 주제의 이론과 문제가 이어집니다.', 'Start the 90-Day Exam Crash Course: each lecture comes with study notes and questions on the same topic.'), L('부트캠프 시작하기', 'Start the course'), 'showScreen(\'bootcamp\')'];
+    else if (fin || day <= nd) card = [L('Day ' + day + ' 이론과 문제', 'Day ' + day + ' study notes and questions'), L('방금 본 주제를 글로 정리하고 문제로 확인합니다.', 'Read the same topic, then check yourself with the questions.'), L('Day ' + day + ' 이론과 문제로 가기 →', 'Go to the Day ' + day + ' notes and questions →'), 'PXBootcamp.lectureDay(\'' + esc(x.course) + '\',' + day + ')'];
+    else card = [L('Day ' + day + ' 이론과 문제', 'Day ' + day + ' study notes and questions'), L('이론과 문제는 하루씩 열립니다. 지금은 Day ' + nd + '을 할 차례입니다.', 'Notes and questions open day by day. You are on Day ' + nd + ' now.'), L('Day ' + nd + ' 하러 가기 →', 'Go to Day ' + nd + ' →'), 'PXBootcamp.open(\'' + esc(x.course) + '\',' + nd + ')'];
+    if (x.day === 0 && on) card[1] = L('안내 비디오를 봤으면 Day 1부터 시작하세요.', 'After the welcome video, start with Day 1.');
+    el.innerHTML = '<div class="lx-top"><button class="bc-o" onclick="PXBootcamp.lectures()">← ' + esc(L('강의 목록', 'All lectures')) + '</button><span class="lx-pn"><button class="bc-o" onclick="' + to(pv) + '"' + (pv ? '' : ' disabled') + '>← ' + esc(L('이전 강의', 'Previous')) + '</button><button class="bc-o" onclick="' + to(nx) + '"' + (nx ? '' : ' disabled') + '>' + esc(L('다음 강의', 'Next')) + ' →</button></span></div>'
+      + '<div class="section-title" style="margin-bottom:4px;">' + esc(lxTitle(x)) + '</div><div class="lx-sub" style="margin:0 0 12px;">' + esc(lxPart(x.course) + ' · Day ' + x.day + ' · ' + L(vmin(x) + '분 · 영어 강의', vmin(x) + ' min')) + '</div>'
+      + playerHtml()
+      + '<div class="bc-card lx-day"><div><b>' + esc(card[0]) + '</b><span>' + esc(card[1]) + '</span></div><button class="bc-b" onclick="' + card[3] + '">' + esc(card[2]) + '</button></div>';
+    LEC[k] = x;      // the same record as in the day screen, so its video step is ticked there too
+    mountPlayer(el, x.course, x.day, x, null, play);
+    lxTop();
   }
 
   // ── a topic split over two days (bootcamp_day.sections): {"C3035": ["1","2","3","trap","example"]} · null = the whole sheet ──
@@ -1250,16 +1356,21 @@
   // ── hooks into the app: showScreen and showResults ──
   var _show = window.showScreen;
   window.showScreen = function(name){
-    if (name === 'bootcamp') ensureDom(); else closePlayer();
+    if (name === 'bootcamp' || name === 'lectures') ensureDom();
+    if (name === 'lectures' && !document.getElementById('screen-lectures')) name = arguments[0] = 'dashboard';
+    if (name !== 'bootcamp') closePlayer();
+    if (name !== 'lectures') LXV = null;
     // the app marks the active menu item by POSITION; take our item out while it does that, then put it back in place
-    var nbb = document.getElementById('nav-bootcamp'), nbbParent = nbb && nbb.parentNode, nbbNext = nbb && nbb.nextSibling;
-    if (nbb && nbbParent) nbbParent.removeChild(nbb);
+    var own = ['nav-lectures', 'nav-bootcamp'].map(function(id){ return document.getElementById(id); }).filter(function(b){ return b && b.parentNode; })
+      .map(function(b){ var o = { b: b, p: b.parentNode, n: b.nextSibling }; o.p.removeChild(b); return o; }).reverse();   // put back in the opposite order
     var r;
     try { r = _show.apply(this, arguments); }
-    finally { if (nbb && nbbParent) nbbParent.insertBefore(nbb, nbbNext && nbbNext.parentNode === nbbParent ? nbbNext : null); }
+    finally { own.forEach(function(o){ o.p.insertBefore(o.b, o.n && o.n.parentNode === o.p ? o.n : null); }); }
     var nb = document.getElementById('nav-bootcamp');
     if (nb) nb.classList.toggle('active', name === 'bootcamp');
     var mbb = document.getElementById('mob-bootcamp'); if (mbb) mbb.classList.toggle('active', name === 'bootcamp');
+    ['nav-lectures', 'mob-lectures'].forEach(function(id){ var b = document.getElementById(id); if (b) b.classList.toggle('active', name === 'lectures'); });
+    if (name === 'lectures') renderLectures();
     if (name === 'bootcamp') render();
     if (name === 'dashboard') refreshDash();
     return r;
@@ -1521,6 +1632,9 @@
     },
     exit: function(){ VIEW = null; showScreen('dashboard'); toast(L('저장되었습니다. 다음에 이어서 학습해 보세요.', 'Saved. Continue next time.')); },
     back: function(){ VIEW = null; if (!document.getElementById('screen-bootcamp').classList.contains('active')) showScreen('bootcamp'); else render(); },
+    lectures: function(){ LXV = null; showScreen('lectures'); },
+    lecture: function(course, day){ LXV = { course: course, day: day, play: true }; if (LX && document.getElementById('screen-lectures').classList.contains('active')){ var x = lxAt(course, day); if (x){ LXV.play = false; closePlayer(); return lxWatch(x, true); } } showScreen('lectures'); },
+    lectureDay: function(course, day){ STEP[dk(course, day)] = part(course, day).ids.length ? 3 : 2; PXBootcamp.open(course, day); },   // from the lecture straight to the notes of its day
     step: function(i){ if (PXBootcamp._step) PXBootcamp._step(i); },
     _sections: applySections,   // used by the check that every part of a split sheet stands on exactly one day
     go: function(course, day){ stopPlayer(); return go(course, day); }
