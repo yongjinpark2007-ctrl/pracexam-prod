@@ -238,6 +238,8 @@
     + '.lx-r .d{flex:0 0 58px;font-size:14px;font-weight:800;color:var(--bc-main);white-space:nowrap;}.lx-r .t{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.4;color:var(--text-main);}.lx-r .s{flex:none;font-size:13.5px;font-weight:700;color:var(--bc-main);}.lx-r.done .s{color:#2F6F4F;}.lx-r .m{flex:0 0 52px;text-align:right;font-size:14px;color:var(--text-muted);white-space:nowrap;}'
     + '.lx-th{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#10141a;padding:0;border:0;border-radius:0;overflow:hidden;}.lx-next .lx-th{border-radius:12px;cursor:pointer;}.lx-th img{width:100%;height:100%;object-fit:cover;display:block;}'
     + '.lx-th .mn{position:absolute;right:8px;bottom:8px;background:rgba(10,20,26,.86);color:#fff;font-size:12.5px;font-weight:700;border-radius:7px;padding:3px 8px;}.lx-th .bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.55);}.lx-th .bar i{display:block;height:100%;background:var(--bc-main);}'
+    + '#lx-stage{flex:none;background:var(--page-bg);padding:0 1rem 8px;box-shadow:0 2px 10px rgba(0,0,0,.10);position:relative;z-index:2;touch-action:manipulation;}#lx-stage .bc-play{margin:0 -1rem;border-radius:0;}#lx-stage .lx-top{margin:10px 0 0;flex-wrap:nowrap;gap:6px;}#lx-stage .lx-top .bc-o{padding:10px 11px;font-size:13.5px;white-space:nowrap;}#lx-stage .lx-pn{gap:6px;}#lx-stage .bc-vbar{margin:8px 0 0;flex-wrap:nowrap;}#lx-stage .bc-vbar .bc-vr{flex:1 1 auto;}'
+    + '@media(orientation:landscape){#lx-stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:0 max(1rem,env(safe-area-inset-right)) 0 max(0px,env(safe-area-inset-left));align-items:center;}#lx-stage .bc-play{margin:0;height:min(calc(100dvh - 120px),46vw);width:auto;}#lx-stage .lx-top{flex-wrap:wrap;margin:0;}#lx-stage .bc-vbar{flex-wrap:wrap;}}'
     + '.lx-more{font-size:14px;color:var(--text-muted);margin:-10px 0 24px;}'
     + '.lx-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;}.lx-pn{display:flex;gap:8px;}.lx-pn button:disabled{opacity:.4;cursor:default;}'
     + '.lx-day{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;}.lx-day b{display:block;font-size:16px;margin-bottom:2px;}.lx-day span{font-size:14px;color:var(--text-mid);line-height:1.5;}'
@@ -890,7 +892,8 @@
     rpc('bootcamp_lecture_save', { p_course: P.course, p_day: P.day, p_pos: t, p_done: !!P.lec.done }).then(function(){}, function(){});
   }
   function stopPlayer(){ var P = PLAYER; if (!P) return; try { savePlace(P.sent !== Math.floor(P.v.currentTime || 0)); P.v.pause(); } catch(e){} }
-  function closePlayer(){ var P = PLAYER; if (!P) return; clearInterval(P.ccT); stopPlayer(); PLAYER = null; try { P.v.removeAttribute('src'); P.v.load(); } catch(e){} }
+  function closePlayer(){ var P = PLAYER; if (!P) return; clearInterval(P.ccT); stopPlayer(); PLAYER = null; try { P.v.removeAttribute('src'); P.v.load(); } catch(e){} if (P.stage) P.stage.remove(); }
+  var PHONE = !document.documentElement.requestFullscreen && !!HTMLVideoElement.prototype.webkitEnterFullscreen;      // iPhone (an iPad has the ordinary full screen)
   window.addEventListener('pagehide', stopPlayer);
   document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden' && PLAYER) savePlace(true); });
   function fullScreen(){
@@ -1084,12 +1087,15 @@
     else if (fin || day <= nd) card = [L('Day ' + day + ' 이론과 문제', 'Day ' + day + ' study notes and questions'), L('방금 본 주제를 글로 정리하고 문제로 확인합니다.', 'Read the same topic, then check yourself with the questions.'), L('Day ' + day + ' 이론과 문제로 가기 →', 'Go to the Day ' + day + ' notes and questions →'), 'PXBootcamp.lectureDay(\'' + esc(x.course) + '\',' + day + ')'];
     else card = [L('Day ' + day + ' 이론과 문제', 'Day ' + day + ' study notes and questions'), L('이론과 문제는 하루씩 열립니다. 지금은 Day ' + nd + '을 할 차례입니다.', 'Notes and questions open day by day. You are on Day ' + nd + ' now.'), L('Day ' + nd + ' 하러 가기 →', 'Go to Day ' + nd + ' →'), 'PXBootcamp.open(\'' + esc(x.course) + '\',' + nd + ')'];
     if (x.day === 0 && on) card[1] = L('안내 비디오를 봤으면 Day 1부터 시작하세요.', 'After the welcome video, start with Day 1.');
-    el.innerHTML = '<div class="lx-top"><button class="bc-o" onclick="PXBootcamp.lectures()">← ' + esc(L('강의 목록', 'All lectures')) + '</button><span class="lx-pn"><button class="bc-o" onclick="' + to(pv) + '"' + (pv ? '' : ' disabled') + '>← ' + esc(L('이전 강의', 'Previous')) + '</button><button class="bc-o" onclick="' + to(nx) + '"' + (nx ? '' : ' disabled') + '>' + esc(L('다음 강의', 'Next')) + ' →</button></span></div>'
-      + '<div class="section-title" style="margin-bottom:4px;">' + esc(lxTitle(x)) + '</div><div class="lx-sub" style="margin:0 0 12px;">' + esc(lxPart(x.course) + ' · Day ' + x.day + ' · ' + L(vmin(x) + '분 · 영어 강의', vmin(x) + ' min')) + '</div>'
-      + playerHtml()
-      + '<div class="bc-card lx-day"><div><b>' + esc(card[0]) + '</b><span>' + esc(card[1]) + '</span></div><button class="bc-b" onclick="' + card[3] + '">' + esc(card[2]) + '</button></div>';
-    LEC[k] = x;      // the same record as in the day screen, so its video step is ticked there too
-    mountPlayer(el, x.course, x.day, x, null, play);
+    var top = '<div class="lx-top"><button class="bc-o" onclick="PXBootcamp.lectures()">← ' + esc(L('강의 목록', 'All lectures')) + '</button><span class="lx-pn"><button class="bc-o" onclick="' + to(pv) + '"' + (pv ? '' : ' disabled') + '>← ' + esc(L('이전 강의', 'Previous')) + '</button><button class="bc-o" onclick="' + to(nx) + '"' + (nx ? '' : ' disabled') + '>' + esc(L('다음 강의', 'Next')) + ' →</button></span></div>', title = '<div class="section-title" style="margin-bottom:4px;">' + esc(lxTitle(x)) + '</div><div class="lx-sub" style="margin:0 0 12px;">' + esc(lxPart(x.course) + ' · Day ' + x.day + ' · ' + L(vmin(x) + '분 · 영어 강의', vmin(x) + ' min')) + '</div>', more = '<div class="bc-card lx-day"><div><b>' + esc(card[0]) + '</b><span>' + esc(card[1]) + '</span></div><button class="bc-b" onclick="' + card[3] + '">' + esc(card[2]) + '</button></div>';
+    LEC[k] = x;      // the same record as in the day screen, so its video step is ticked there too;
+    var st = document.getElementById('lx-stage'), box = el; if (st) st.remove(); st = null;
+    if (PHONE){
+      st = box = document.createElement('div'); st.id = 'lx-stage'; st.innerHTML = '<div class="v"></div><div class="s">' + top + '</div>';
+      var hd = document.createElement('div'); hd.innerHTML = playerHtml(); st.querySelector('.v').appendChild(hd.querySelector('.bc-play')); st.querySelector('.s').appendChild(hd.querySelector('.bc-vbar'));
+      var ct = document.querySelector('.content'); ct.parentNode.insertBefore(st, ct); el.innerHTML = title + more;
+    } else el.innerHTML = top + title + playerHtml() + more;
+    mountPlayer(box, x.course, x.day, x, null, play); if (st) PLAYER.stage = st;
     lxTop();
   }
 
@@ -1394,7 +1400,7 @@
   window.showScreen = function(name){
     if (name === 'bootcamp' || name === 'lectures') ensureDom();
     if (name === 'lectures' && !document.getElementById('screen-lectures')) name = arguments[0] = 'dashboard';
-    if (name !== 'bootcamp') closePlayer();
+    if (name !== 'bootcamp' || (PLAYER && PLAYER.stage)) closePlayer();
     if (name !== 'lectures') LXV = null;
     // the app marks the active menu item by POSITION; take our item out while it does that, then put it back in place
     var own = ['nav-lectures', 'nav-bootcamp'].map(function(id){ return document.getElementById(id); }).filter(function(b){ return b && b.parentNode; })
