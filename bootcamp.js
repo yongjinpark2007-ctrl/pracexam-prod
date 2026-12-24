@@ -888,7 +888,7 @@
     rpc('bootcamp_lecture_save', { p_course: P.course, p_day: P.day, p_pos: t, p_done: !!P.lec.done }).then(function(){}, function(){});
   }
   function stopPlayer(){ var P = PLAYER; if (!P) return; try { savePlace(P.sent !== Math.floor(P.v.currentTime || 0)); P.v.pause(); } catch(e){} }
-  function closePlayer(){ var P = PLAYER; if (!P) return; stopPlayer(); PLAYER = null; try { P.v.removeAttribute('src'); P.v.load(); } catch(e){} }
+  function closePlayer(){ var P = PLAYER; if (!P) return; clearInterval(P.ccT); stopPlayer(); PLAYER = null; try { P.v.removeAttribute('src'); P.v.load(); } catch(e){} }
   window.addEventListener('pagehide', stopPlayer);
   document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden' && PLAYER) savePlace(true); });
   function fullScreen(){
@@ -923,6 +923,8 @@
     box.querySelector('[data-full]').onclick = box.querySelector('.bc-play .fs').onclick = fullScreen;
     // while the player's own buttons are on screen, the captions stand above them
     var play = box.querySelector('.bc-play'), upT = 0;
+    // iPhone: only its own full-screen button (the arrows in the video) stays, one way to a full screen (boss 2026-12-23 «이건지 저건지 헷갈립니다»)
+    if (!play.requestFullscreen && v.webkitEnterFullscreen) box.querySelectorAll('.bc-play .fs, [data-full]').forEach(function(b){ b.style.display = 'none'; });
     var up = function(){ play.classList.add('up'); clearTimeout(upT); upT = setTimeout(function(){ if (!v.paused) play.classList.remove('up'); }, 3000); };
     ['pointermove', 'pointerdown', 'keydown'].forEach(function(n){ play.addEventListener(n, up); }); ['play', 'pause', 'seeking'].forEach(function(n){ v.addEventListener(n, up); }); up();
     play.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse' && !v.paused) play.classList.remove('up'); });
@@ -931,36 +933,37 @@
     // First visit: on in the Korean app (the voices are English), off in the English app; after that the member's own choice.
     var cc = box.querySelector('[data-cc]'), tr = null, want = null; try { want = localStorage.getItem('px_bc_cc'); } catch(e){}
     want = want === null ? !en() : want === '1';
-    // «hidden» = the browser reads the captions but we draw them in our own box; «showing» only when the video element itself fills the screen (iPhone), where our box cannot go
-    var cap = box.querySelector('.bc-cap'), phoneFull = false;
+    // We draw the lines ourselves from our own list. Only inside the browser's own full-screen player (the button in its control bar), where our box cannot go,
+    // the lines are lent to it as a script-made track. ⛔ Nothing here may answer the track's «change» event: the iPhone switches tracks by itself and the two may never stop (likely why the page froze 2026-12-23).
+    // ⛔ No <track> element either: with one in the video iPhone Safari cannot open the video at all («error 4», 2026-12-23).
+    var cap = box.querySelector('.bc-cap'), cues = [], nat = false, last = null;
     var ccDraw = function(){
-      var c = tr && want && tr.track.mode === 'hidden' && tr.track.activeCues, s = c ? [].map.call(c, function(q){ return q.getCueAsHTML ? q.getCueAsHTML().textContent : q.text.replace(/<[^>]*>/g, ''); }).join('\n') : '';
-      cap.firstChild.textContent = s; cap.hidden = !s;
+      var t = v.currentTime, s = want && !nat ? cues.filter(function(c){ return c[0] <= t && t < c[1]; }).map(function(c){ return c[3]; }).join('\n') : '';
+      if (s !== last){ last = s; cap.firstChild.textContent = s; cap.hidden = !s; }
+    };
+    var natSet = function(){
+      if (nat && want && cues.length && !tr && v.addTextTrack && window.VTTCue){ tr = v.addTextTrack('captions', 'English', 'en'); cues.forEach(function(c){ tr.addCue(new VTTCue(c[0], c[1], c[2])); }); }
+      var m = nat && want ? 'showing' : 'disabled'; if (tr && tr.mode !== m) tr.mode = m;
     };
     var ccPaint = function(){
-      if (!tr) return;
-      var m = !want ? 'disabled' : phoneFull || document.fullscreenElement === v ? 'showing' : 'hidden'; if (tr.track.mode !== m) tr.track.mode = m;
-      cc.textContent = 'CC ' + (want ? L('자막 켜짐', 'Captions on') : L('자막 꺼짐', 'Captions off')); cc.setAttribute('aria-pressed', want ? 'true' : 'false'); ccDraw();
+      if (!cues.length) return;
+      cc.textContent = 'CC ' + (want ? L('자막 켜짐', 'Captions on') : L('자막 꺼짐', 'Captions off')); cc.setAttribute('aria-pressed', want ? 'true' : 'false'); natSet(); ccDraw();
     };
-    var ccSet = function(on){ want = on; try { localStorage.setItem('px_bc_cc', want ? '1' : '0'); } catch(e){} ccPaint(); };
-    v.addEventListener('webkitbeginfullscreen', function(){ phoneFull = true; ccPaint(); }); v.addEventListener('webkitendfullscreen', function(){ phoneFull = false; ccPaint(); });
-    var onFull = function(){ if (PLAYER !== P){ document.removeEventListener('fullscreenchange', onFull); return; } if (P.ccOn) ccPaint(); }; document.addEventListener('fullscreenchange', onFull);
-    // iPhone Safari cannot open the video at all («error 4») while a <track> element stands in it (found 2026-12-23), so there is no <track>:
-    // we read the caption file ourselves and hand the lines to the player as a script-made track. Everything else works as before.
+    var natFull = function(on){ nat = on; ccPaint(); if (on) setTimeout(function(){ if (PLAYER === P && nat) natSet(); }, 700); };
+    v.addEventListener('webkitbeginfullscreen', function(){ natFull(true); }); v.addEventListener('webkitendfullscreen', function(){ natFull(false); });
+    var onFull = function(){ if (PLAYER !== P){ document.removeEventListener('fullscreenchange', onFull); return; } var on = document.fullscreenElement === v; if (on !== nat) natFull(on); }; document.addEventListener('fullscreenchange', onFull);
+    ['timeupdate', 'seeking', 'seeked'].forEach(function(n){ v.addEventListener(n, ccDraw); });
+    P.ccT = setInterval(function(){ if (PLAYER !== P) clearInterval(P.ccT); else if (!v.paused) ccDraw(); }, 100);
     var ccLoad = function(){
-      if (tr || P.ccAsked || !v.addTextTrack || !window.VTTCue) return;
+      if (P.ccAsked) return;
       P.ccAsked = true;
       fetch(url + '.en.vtt', { credentials: 'same-origin' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(txt){
-        var cues = vttCues(txt); if (!cues.length || PLAYER !== P) return;
-        tr = { track: v.addTextTrack('captions', 'English', 'en') }; tr.track.mode = 'hidden';
-        cues.forEach(function(c){ tr.track.addCue(new VTTCue(c[0], c[1], c[2])); });
-        tr.track.addEventListener('cuechange', ccDraw);
-        cc.hidden = false; ccPaint(); P.ccOn = true;
+        if (PLAYER !== P) return;
+        cues = vttCues(txt); cues.forEach(function(c){ var d = document.createElement('div'); d.innerHTML = c[2].replace(/<[^>]*>/g, '').replace(/</g, '&lt;'); c[3] = d.textContent; });
+        if (cues.length){ cc.hidden = false; ccPaint(); }
       }).catch(function(){ P.ccAsked = false; });
     };
-    cc.onclick = function(){ if (tr) ccSet(!want); };
-    // the player's own captions menu (full screen, iPhone) changes the same thing
-    if (v.textTracks && v.textTracks.addEventListener) v.textTracks.addEventListener('change', function(){ if (PLAYER !== P || !tr || !P.ccOn) return; var m = tr.track.mode; if (m === 'showing' ? !want || !(phoneFull || document.fullscreenElement === v) : m === 'disabled' && want) ccSet(m === 'showing'); });
+    cc.onclick = function(){ if (!cues.length) return; want = !want; try { localStorage.setItem('px_bc_cc', want ? '1' : '0'); } catch(e){} ccPaint(); };
     var fail = function(){
       if (PLAYER !== P || box.querySelector('.err')) return;
       var e = document.createElement('div'); e.className = 'err';
