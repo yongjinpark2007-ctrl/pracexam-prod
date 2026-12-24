@@ -899,6 +899,15 @@
   function closePlayer(){ var P = PLAYER; if (!P) return; clearInterval(P.ccT); stopPlayer(); PLAYER = null; try { P.v.removeAttribute('src'); P.v.load(); } catch(e){} if (P.stage) P.stage.remove(); }
   var PHONE = !document.documentElement.requestFullscreen && !!HTMLVideoElement.prototype.webkitEnterFullscreen;      // iPhone (an iPad has the ordinary full screen)
   window.addEventListener('pagehide', stopPlayer);
+  var lxHome = function(){
+    [0, 120, 450, 1000].forEach(function(ms){ setTimeout(function(){ try {
+      if (!window.scrollY && !window.scrollX) return;
+      lxSay('page was pushed to ' + Math.round(window.scrollX) + ',' + Math.round(window.scrollY) + ' -> back to 0');
+      window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+    } catch(e){} }, ms); });
+  };
+  window.addEventListener('orientationchange', lxHome); window.addEventListener('resize', lxHome); window.addEventListener('scroll', lxHome);
+  try { if (window.visualViewport){ window.visualViewport.addEventListener('scroll', lxHome); window.visualViewport.addEventListener('resize', lxHome); } } catch(e){}
   // ── recorder, admin only (2026-12-24): what the phone does around a freeze goes to lecture_debug_log. Members never run it. ──
   var REC = null;
   function lxSay(m){ if (REC) REC.push(m); }
