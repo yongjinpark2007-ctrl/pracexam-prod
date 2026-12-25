@@ -226,57 +226,47 @@
       </form>
     </div>
   </div></section>
-  <!-- 2026-12-12 boss: one shared 90-Day Crash Course band for EA + Real Estate (no Part / state split).
-       Boss 2026-12-12 (later, design review): moved ABOVE «Which license are you working toward?» (right under the hero); its one button now points DOWN to the exam choice. No «Pro 플랜에 포함» pill here (boss: home only; landings keep it). Mountain-with-flag picture = the landing's (boss). Boss 2026-12-12: flag (pole + flag) at 70%, pinned at the pole foot on the peak; «Day 90» moved next to the smaller flag (same 8px gap as before, centred on the flag). -->
+  <!-- 90-Day Crash Course band for EA + Real Estate, right under the hero. 2026-12-25 boss: compact version B (488px -> ~200px), three small cells.
+       Video lectures exist for EA only: keep «Real Estate: coming soon» in the first cell until Real Estate has them (boss 2026-12-25).
+       The mountain picture is the fixed Crash Course symbol: never redraw it, only its size may change. -->
   <style>
-.bcb-sec{padding-top:44px;padding-bottom:44px}
-.bcb{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr);gap:22px 28px;align-items:center;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-left:5px solid #E07B2C;border-radius:16px;padding:30px 34px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(16,48,76,.06)}
-.bcb-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.bcb-tag{font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#C2561A,#EE8A2C);border-radius:99px;padding:4px 11px}
-.bcb-pro{font-size:12px;font-weight:800;color:#C2561A;background:#FFF1E6;border:1px solid #F6D6B8;border-radius:99px;padding:3px 10px}
-.bcb h2{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em;font-size:clamp(22px,2.2vw,27px);margin:0 0 6px}
-.bcb-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px}.bcb-head h2{margin:0 6px 0 0}
+.bcb-sec{padding-top:26px;padding-bottom:14px}
+#choose{padding-top:34px}
+.bcb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:5px solid #E07B2C;border-radius:16px;padding:20px 26px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(16,48,76,.06)}
+.bcb-top{display:grid;gap:7px;min-width:0}
+.bcb-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.bcb h2{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em;font-size:clamp(20px,2vw,25px);margin:0}
 .bcb-exs{display:inline-flex;gap:6px;flex-wrap:nowrap}.bcb-ex{font-size:13px;font-weight:700;border-radius:99px;padding:4px 11px;border:1px solid currentColor;white-space:nowrap}.bcb-ex.ea{color:#3E716C}.bcb-ex.re{color:#10304C}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bcb-ex.ea{color:#86C2BB}:root:not([data-theme="light"]) .bcb-ex.re{color:#9CC0E3}}:root[data-theme="dark"] .bcb-ex.ea{color:#86C2BB}:root[data-theme="dark"] .bcb-ex.re{color:#9CC0E3}
-.bcb-em{margin:0 0 18px;font-weight:700;color:#C2561A;font-size:17px}
-.bcb-btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1.5px solid #C2561A;color:#C2561A;font-weight:700;font-size:15px;text-decoration:none}
-.bcb-btn:hover{background:#C2561A;color:#fff}
-.bcb-top{grid-column:1/-1;grid-row:1;margin-bottom:-10px}
-.bcb-txt{grid-column:1;grid-row:2}
-.bcb-steps{grid-column:1;grid-row:3;display:grid;grid-template-columns:1fr;gap:10px}
-.bcb{position:relative}.bcb-top,.bcb-txt,.bcb-steps{position:relative;z-index:1}
-.bcb-art{position:absolute;z-index:0;right:0;bottom:0;height:77%;width:auto;aspect-ratio:520/270;transform:translateX(16%);display:block;pointer-events:none}
-html[lang="en"] .bcb-art{height:66%}
-@media (min-width:1101px) and (max-width:1149px){.bcb-art{height:71%}html[lang="en"] .bcb-art{height:60%}}
-@media (min-width:861px) and (max-width:1100px){.bcb-art,html[lang="en"] .bcb-art{height:50%}}
-@media (min-width:861px) and (max-width:960px){.bcb-art,html[lang="en"] .bcb-art{height:41%}}
-.bcb-steps>div{display:flex;align-items:baseline;gap:14px;border:1px solid #F6D6B8;border-radius:12px;padding:12px 16px;background:#FFF8F2}
-.bcb-steps b{flex:0 0 212px;color:#C2561A;font-size:16px;white-space:nowrap}
-html[lang="ko"] .bcb-steps b{flex-basis:142px}
-.bcb-steps span{display:block;white-space:nowrap;font-size:14px;line-height:1.45;color:var(--ink-mid)}
-@media (min-width:1101px){.bcb{grid-template-columns:590px minmax(0,1fr)}html[lang="ko"] .bcb{grid-template-columns:545px minmax(0,1fr)}}
-@media (max-width:1100px){.bcb-steps span{white-space:normal}}
-@media (max-width:860px){.bcb{grid-template-columns:1fr;padding:24px 20px}.bcb-top,.bcb-txt,.bcb-steps,.bcb-art{grid-column:1;grid-row:auto}.bcb-top{margin-bottom:0}.bcb-art,html[lang="en"] .bcb-art{position:static;width:100%;height:150px;order:1}.bcb-steps{order:2}}
-@media (max-width:520px){.bcb-steps>div{flex-direction:column;gap:2px}.bcb-steps b,html[lang] .bcb-steps b{flex:none}.bcb-art,html[lang="en"] .bcb-art{height:120px}} /* 2026-12-20 boss: on phones the KO 118px / EN 212px label width turned into a tall empty gap (column flex) */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bcb-pro{background:transparent;color:#F3A262;border-color:#7A4A26}:root:not([data-theme="light"]) .bcb-em,:root:not([data-theme="light"]) .bcb-steps b{color:#F3A262}:root:not([data-theme="light"]) .bcb-steps>div{border-color:#5A3B22;background:var(--surface)}:root:not([data-theme="light"]) .bcb-btn{color:#F3A262;border-color:#F3A262}}
-:root[data-theme="dark"] .bcb-pro{background:transparent;color:#F3A262;border-color:#7A4A26}:root[data-theme="dark"] .bcb-em,:root[data-theme="dark"] .bcb-steps b{color:#F3A262}:root[data-theme="dark"] .bcb-steps>div{border-color:#5A3B22;background:var(--surface)}:root[data-theme="dark"] .bcb-btn{color:#F3A262;border-color:#F3A262}
+.bcb-em{margin:0;font-weight:700;color:#C2561A;font-size:16px}
+.bcb-side{display:flex;align-items:center;gap:22px}
+.bcb-art{display:block;height:92px;width:auto;aspect-ratio:520/270}
+.bcb-btn{display:inline-block;padding:11px 20px;border-radius:999px;background:#C2561A;color:#fff;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.bcb-btn:hover{background:#A84712;color:#fff}
+.bcb-steps{grid-column:1/-1;min-width:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.bcb-steps>div{border:1px solid #F6D6B8;background:#FFF8F2;border-radius:12px;padding:10px 15px;display:grid;grid-template-columns:minmax(0,1fr);gap:1px;align-content:start}
+.bcb-steps b{display:flex;justify-content:space-between;gap:8px;font-size:15.5px}
+.bcb-steps b>span{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;min-width:0}
+.bcb-steps i{font-style:normal;color:#C2561A;white-space:nowrap}
+.bcb-steps small{font-size:14px;color:var(--ink-mid)}
+.bcb-only{display:inline-flex;gap:5px}.bcb-only em{font-style:normal;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;background:#3E716C;color:#fff;white-space:nowrap}.bcb-only em.off{background:transparent;color:var(--ink-mid);border:1px solid var(--line)}
+@media (max-width:1000px){.bcb-art{display:none}}
+@media (max-width:860px){.bcb-steps{grid-template-columns:minmax(0,1fr);gap:6px}.bcb-steps>div{padding:8px 13px}.bcb-steps small{display:none}}
+@media (max-width:700px){.bcb{grid-template-columns:minmax(0,1fr);padding:16px 18px;gap:12px}.bcb-side{order:3}.bcb-btn{flex:1;text-align:center}}
+@media (max-width:389px){.bcb-ex{font-size:12px;padding:3px 9px}.bcb-only{gap:4px}.bcb-only em{font-size:11px;padding:1px 6px}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bcb-ex.ea{color:#86C2BB}:root:not([data-theme="light"]) .bcb-ex.re{color:#9CC0E3}:root:not([data-theme="light"]) .bcb-em,:root:not([data-theme="light"]) .bcb-steps i{color:#F3A262}:root:not([data-theme="light"]) .bcb-steps>div{border-color:#5A3B22;background:var(--surface)}}
+:root[data-theme="dark"] .bcb-ex.ea{color:#86C2BB}:root[data-theme="dark"] .bcb-ex.re{color:#9CC0E3}:root[data-theme="dark"] .bcb-em,:root[data-theme="dark"] .bcb-steps i{color:#F3A262}:root[data-theme="dark"] .bcb-steps>div{border-color:#5A3B22;background:var(--surface)}
 </style>
   <section class="wrap bcb-sec" id="crash-course" aria-labelledby="bcb-h">
     <div class="bcb">
       <div class="bcb-top">
-        <div class="bcb-tags"><span class="bcb-tag" data-ko="NEW · 부트캠프" data-en="NEW · CRASH COURSE">NEW · CRASH COURSE</span></div>
         <div class="bcb-head"><h2 id="bcb-h" data-ko="90일 단기 완성 부트캠프" data-en="90-Day Exam Crash Course">90-Day Exam Crash Course</h2><span class="bcb-exs"><span class="bcb-ex ea" data-ko="미국 세무사 · EA" data-en="Enrolled Agent, EA">Enrolled Agent, EA</span><span class="bcb-ex re" data-ko="미국 부동산 라이센스" data-en="Real Estate License">Real Estate License</span></span></div>
-      </div>
-      <div class="bcb-txt">
         <p class="bcb-em" data-ko="하루 90분, 90일이면 시험 범위 완성." data-en="90 minutes a day, 90 days for the whole exam.">90 minutes a day, 90 days for the whole exam.</p>
-        <a class="bcb-btn" href="#choose" data-ko="아래에서 시험을 고르고 시작하세요 ↓" data-en="Pick your exam below to start ↓">Pick your exam below to start ↓</a>
       </div>
-      <svg class="bcb-art" viewBox="0 0 520 270" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M40 270 L330 44 L420 124 L455 100 L560 270Z" fill="#FBE7D6"/><path d="M300 270 L430 154 L470 190 L490 176 L560 270Z" fill="#F6D6B8" opacity=".8"/><path d="M330 44 L356 64 L344 66 L360 82 L330 70 L316 76Z" fill="#fff" opacity=".9"/><path d="M120 258 L250 238 L170 210 L292 186 L215 154 L310 132 L262 104 L322 80 L330 50" fill="none" stroke="#EE8A2C" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="258" r="6" fill="#EE8A2C"/><circle cx="292" cy="186" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><circle cx="310" cy="132" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><g transform="translate(330 48) scale(.7) translate(-330 -48)"><path d="M330 48 V10" stroke="#C2561A" stroke-width="3.5" stroke-linecap="round"/><path d="M330 10 L362 20 L330 30Z" fill="#EE8A2C"/></g><g font-size="13" font-weight="800" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4"><text x="132" y="245" fill="#B98A68">Day 1</text><text x="302" y="192" fill="#B98A68">Day 30</text><text x="320" y="137" fill="#B98A68">Day 60</text><text x="360" y="33" fill="#C2561A">Day 90</text></g></svg>
+      <div class="bcb-side"><svg class="bcb-art" viewBox="0 0 520 270" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M40 270 L330 44 L420 124 L455 100 L560 270Z" fill="#FBE7D6"/><path d="M300 270 L430 154 L470 190 L490 176 L560 270Z" fill="#F6D6B8" opacity=".8"/><path d="M330 44 L356 64 L344 66 L360 82 L330 70 L316 76Z" fill="#fff" opacity=".9"/><path d="M120 258 L250 238 L170 210 L292 186 L215 154 L310 132 L262 104 L322 80 L330 50" fill="none" stroke="#EE8A2C" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="258" r="6" fill="#EE8A2C"/><circle cx="292" cy="186" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><circle cx="310" cy="132" r="5" fill="#fff" stroke="#EE8A2C" stroke-width="2.5"/><g transform="translate(330 48) scale(.7) translate(-330 -48)"><path d="M330 48 V10" stroke="#C2561A" stroke-width="3.5" stroke-linecap="round"/><path d="M330 10 L362 20 L330 30Z" fill="#EE8A2C"/></g><g font-size="13" font-weight="800" font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="4"><text x="132" y="245" fill="#B98A68">Day 1</text><text x="302" y="192" fill="#B98A68">Day 30</text><text x="320" y="137" fill="#B98A68">Day 60</text><text x="360" y="33" fill="#C2561A">Day 90</text></g></svg><a class="bcb-btn" href="#choose" data-ko="시험 고르고 시작하기 ↓" data-en="Pick your exam to start ↓">Pick your exam to start ↓</a></div>
       <div class="bcb-steps">
-        <div><b data-ko="비디오 강의 10~15분" data-en="Video lecture · 10–15 min">Video lecture · 10–15 min</b><span data-ko="EA 과정. 실제 IRS 서식을 펴 놓고 쉬운 말로 설명합니다." data-en="EA course. The real IRS forms in plain words.">EA course. The real IRS forms in plain words.</span></div>
-        <div><b data-ko="핵심 이론 30~45분" data-en="Study notes · 30–45 min">Study notes · 30–45 min</b><span data-ko="그날의 필수 개념을 집중적으로 익힙니다." data-en="Focus on the day's must-know concepts.">Focus on the day's must-know concepts.</span></div>
-        <div><b data-ko="실전 문제 30~60분" data-en="Practice questions · 30–60 min">Practice questions · 30–60 min</b><span data-ko="배운 주제를 실제 문제에 바로 적용해 봅니다." data-en="Apply what you just learned to exam-style questions.">Apply what you just learned to exam-style questions.</span></div>
-        <div><b>Day 1 → Day 90</b><span data-ko="시험 전 범위를 처음부터 끝까지 빈틈없이 완주합니다." data-en="Cover the whole exam from start to finish, with no gaps.">Cover the whole exam from start to finish, with no gaps.</span></div>
+        <div><b><span><span data-ko="비디오 강의" data-en="Video lecture">Video lecture</span><span class="bcb-only"><em>EA</em><em class="off" data-ko="부동산 준비 중" data-en="Real Estate: coming soon">Real Estate: coming soon</em></span></span><i data-ko="10~15분" data-en="10–15 min">10–15 min</i></b><small data-ko="실제 IRS 서식으로 쉽게 설명" data-en="The real IRS forms in plain words">The real IRS forms in plain words</small></div>
+        <div><b><span><span data-ko="핵심 이론" data-en="Study notes">Study notes</span></span><i data-ko="30~45분" data-en="30–45 min">30–45 min</i></b><small data-ko="그날의 필수 개념" data-en="The day's must-know concepts">The day's must-know concepts</small></div>
+        <div><b><span><span data-ko="실전 문제" data-en="Practice questions">Practice questions</span></span><i data-ko="30~45분" data-en="30–45 min">30–45 min</i></b><small data-ko="배운 주제를 바로 문제로" data-en="Exam-style, on the same topic">Exam-style, on the same topic</small></div>
       </div>
     </div>
   </section>
