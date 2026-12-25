@@ -111,6 +111,13 @@ section{padding:88px 0;}
 .btn-primary:hover{background:var(--navy-mid); box-shadow:0 6px 18px rgba(var(--navy-rgb),.25);}
 .btn-ghost{background:transparent; color:var(--navy); border-color:var(--border-strong);}
 .btn-ghost:hover{background:var(--navy-light); border-color:var(--navy-light);}
+/* orange Crash Course buttons: same hover and press as .btn (boss 2026-12-24) */
+.lp-btn{display:inline-block;font-weight:700;font-size:15px;padding:11px 20px;border-radius:12px;text-decoration:none;background:linear-gradient(135deg,#C2561A,#EE8A2C);color:#fff}
+:is(.bcl-cta,.lec-cta,.bc-cta) a,.lp-btn{transition:transform .12s,box-shadow .12s,background .15s}
+:is(.bcl-cta,.lec-cta,.bc-cta) .p:hover,.lp-btn:hover{background:linear-gradient(135deg,#A34410,#D9761C);box-shadow:0 6px 18px rgba(194,86,26,.3)}
+.lp-btn.s{border:1.5px solid #C2561A;color:#C2561A;background:#fff}
+:is(.bcl-cta,.lec-cta,.bc-cta) .s:hover,.lp-btn.s:hover{background:#FFEFE2;box-shadow:none}
+:is(.bcl-cta,.lec-cta,.bc-cta) a:active,.lp-btn:active{transform:translateY(1px)}
 .btn-accent{background:var(--accent); color:#fff; border-color:var(--accent);}
 .btn-accent:hover{background:var(--accent-hover,#5D8F8A); border-color:var(--accent-hover,#5D8F8A);}
 .btn-lg{padding:12px 24px; font-size:15px; border-radius:10px;}

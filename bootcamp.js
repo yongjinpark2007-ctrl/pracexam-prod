@@ -1745,12 +1745,15 @@
   // A page can also set localStorage px_open_bootcamp = {"t": Date.now()} before sending a new user to sign-up;
   // the flag lives 24 hours, so the bootcamp opens on the first app load after sign-up.
   try { if (new URLSearchParams(location.search).get('bootcamp') === '1') localStorage.setItem('px_open_bootcamp', JSON.stringify({ t: Date.now() })); } catch(e){}
+  // /app?lectures=1, or the same flag with to: 'lectures' (set by the buttons on /ea/lectures/), opens the video lectures instead
+  try { if (!IS_RE && new URLSearchParams(location.search).get('lectures') === '1') localStorage.setItem('px_open_bootcamp', JSON.stringify({ t: Date.now(), to: 'lectures' })); } catch(e){}
   (function waitOpen(k){
     var f = null; try { f = JSON.parse(localStorage.getItem('px_open_bootcamp') || 'null'); } catch(e){}
+    var lec = !!(f && f.to === 'lectures'); if (lec && IS_RE) f = null;
     var ready = false; try { ready = !!(SB_USER && S && S.questions && S.questions.length); } catch(e){}
     if (ready) refreshDash();
     if (f && f.t && Date.now() - f.t <= 86400000){
-      if (ready){ try { localStorage.removeItem('px_open_bootcamp'); } catch(e){} showScreen('bootcamp'); return; }
+      if (ready){ try { localStorage.removeItem('px_open_bootcamp'); } catch(e){} if (lec) LXV = null; showScreen(lec ? 'lectures' : 'bootcamp'); return; }
     } else if (f){ try { localStorage.removeItem('px_open_bootcamp'); } catch(e){} }
     if (!ready && k < 120) setTimeout(function(){ waitOpen(k + 1); }, 500);   // about 60 s; the dashboard card appears once the app is ready
   })(0);
