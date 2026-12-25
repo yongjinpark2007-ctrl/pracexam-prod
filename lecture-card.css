@@ -16,6 +16,9 @@
 .lec-cta a{display:inline-block;font-weight:700;font-size:15px;padding:11px 20px;border-radius:12px;text-decoration:none}
 .lec-cta .p{background:linear-gradient(135deg,#C2561A,#EE8A2C);color:#fff}
 .lec-cta .s{border:1.5px solid #C2561A;color:#C2561A;background:#fff}
+.lec-cta .v{font-size:17px;padding:13px 24px;box-shadow:0 4px 12px rgba(194,86,26,.28)}
+.lec-cta .v svg{display:inline-block;width:20px;height:20px;fill:currentColor;vertical-align:-4px;margin:0 7px 0 -3px}
+@media(max-width:560px){.lec-cta a{flex:1 1 100%;text-align:center;box-sizing:border-box}}
 .lec-small{color:#4E5C66;font-size:14px;line-height:1.5;margin:10px 0 0;word-break:keep-all}
 @media(max-width:900px){.lec-in{grid-template-columns:minmax(0,1fr);gap:22px}.lec-sec{padding:40px 0}}
 .st-sec ~ .lec-sec .wrap,.lec-sec:has(~ .st-sec) .wrap{max-width:920px}  /* /ea/bootcamp/: same width as the other sections */
