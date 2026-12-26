@@ -251,6 +251,9 @@
     + '.lx-th .mn{position:absolute;right:8px;bottom:8px;background:rgba(10,20,26,.86);color:#fff;font-size:12.5px;font-weight:700;border-radius:7px;padding:3px 8px;}.lx-th .bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.55);}.lx-th .bar i{display:block;height:100%;background:var(--bc-main);}'
     + '#lx-stage{flex:none;background:var(--page-bg);padding:0 1rem 8px;box-shadow:0 2px 10px rgba(0,0,0,.10);position:relative;z-index:2;touch-action:manipulation;}#lx-stage .bc-play{margin:0 -1rem;border-radius:0;}#lx-stage .lx-top{margin:10px 0 0;flex-wrap:nowrap;gap:6px;}#lx-stage .lx-top .bc-o{padding:10px 11px;font-size:13.5px;white-space:nowrap;}#lx-stage .lx-pn{gap:6px;}#lx-stage .bc-vbar{margin:8px 0 0;flex-wrap:nowrap;}#lx-stage .bc-vbar .bc-vr{flex:1 1 auto;}'
     + '@media(orientation:landscape){#lx-stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:0 max(1rem,env(safe-area-inset-right)) 0 max(0px,env(safe-area-inset-left));align-items:center;}#lx-stage .bc-play{margin:0;height:min(calc(100dvh - 120px),46vw);width:auto;}#lx-stage .lx-top{flex-wrap:wrap;margin:0;}#lx-stage .bc-vbar{flex-wrap:wrap;}}'
+    + '.lx-us{margin:0 0 28px;display:grid;gap:10px;}.lx-u{background:var(--card-bg,#fff);border:1px solid var(--border-clr,#e5e7eb);border-radius:14px;overflow:hidden;box-shadow:var(--card-shadow);}.lx-u.on{border-color:var(--bc-bd);}.lx-u .lx-list{display:none;margin:0;border:0;border-top:1px solid var(--border-clr,#e5e7eb);border-radius:0;box-shadow:none;}.lx-u.on .lx-list{display:block;}'
+    + '.lx-uh{display:grid;grid-template-columns:148px minmax(0,1fr) auto 22px;gap:4px 14px;align-items:center;width:100%;min-height:60px;padding:12px 18px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;}.lx-uh:hover,.lx-u.on .lx-uh{background:var(--bc-tint);}.lx-uh:focus-visible{outline:3px solid #EE8A2C;outline-offset:-3px;}.lx-uh .n{font-size:13.5px;font-weight:800;color:var(--bc-main);white-space:nowrap;}.lx-uh .t{font-size:16.5px;font-weight:700;line-height:1.4;color:var(--text-main);}.lx-uh .c{font-size:13.5px;font-weight:600;color:var(--text-muted);white-space:nowrap;}.lx-uh .c.ok{color:#2F6F4F;}.lx-uh .c.no{color:#8A5200;}.lx-uh .v{width:22px;height:22px;fill:none;stroke:var(--text-muted);stroke-width:2.2;transition:transform .15s;}.lx-u.on .v{transform:rotate(180deg);}'
+    + '@media(max-width:640px){.lx-uh{grid-template-columns:minmax(0,1fr) auto 20px;padding:12px 14px;gap:3px 10px;}.lx-uh .n{grid-column:1;grid-row:1;}.lx-uh .c{grid-column:2;grid-row:1;font-size:13px;}.lx-uh .t{grid-column:1/3;grid-row:2;font-size:15.5px;}.lx-uh .v{grid-column:3;grid-row:1/3;width:20px;height:20px;}}'
     + '.lx-more{font-size:14px;color:var(--text-muted);margin:-10px 0 24px;}'
     + '.lx-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;}.lx-pn{display:flex;gap:8px;}.lx-pn button:disabled{opacity:.4;cursor:default;}'
     + '.lx-day{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;}.lx-day b{display:block;font-size:16px;margin-bottom:2px;}.lx-day span{font-size:14px;color:var(--text-mid);line-height:1.5;}'
@@ -1074,6 +1077,45 @@
   var LX = null, LXV = null, LXU = null, LXGO = 0;      // the list from the server · the lecture on screen {course, day}
   var ICON_LEC = '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M10 8l5 2.5-5 2.5z"/><path d="M8 21h8"/></svg>';
   function LECN(){ return L('비디오 강의', 'Video Lectures'); }
+  // boss 2026-12-26 «묶음으로 펼쳐 보이게»: 90 lectures in one list are too long, so they stand in the 12 units of the course (same units as /ea/podcast/). [first day, last day, KO, EN]
+  var LX_UNITS = {
+    'EA-P1': [[0, 5, "첫걸음: 납세자 정보·신고 의무·신고 지위", "First Steps: Who Files, When and How"],
+      [6, 13, "신고서의 큰 그림: 소득·공제·부양가족·크레딧", "The Big Picture of a Return"],
+      [14, 21, "과세 소득: 임금·이자·배당 등", "Taxable Income: Wages, Interest, Dividends and More"],
+      [22, 29, "패스스루 소득·IRA·은퇴", "Pass-Through Income, IRAs and Retirement"],
+      [30, 36, "자산 매각: 손익과 취득가액", "Selling Property: Gains, Losses and Basis"],
+      [37, 47, "소득 조정과 공제", "Adjustments and Deductions"],
+      [48, 55, "세액공제(크레딧)", "Tax Credits"],
+      [56, 66, "기타 세금과 특별한 경우", "Other Taxes and Special Situations"],
+      [67, 74, "절세 계획과 납세자 구제", "Tax Planning and Taxpayer Relief"],
+      [75, 79, "유산세와 증여세", "Estate and Gift Tax"],
+      [80, 82, "해외 계좌와 증여 신고", "Foreign Accounts and Gift Returns"],
+      [83, 90, "마지막 정리: 특별 주제", "Final Stretch: Special Topics"]],
+    'EA-P2': [[0, 7, "사업체의 종류와 첫 설정", "Business Entities: The Big Picture"],
+      [8, 16, "파트너십", "Partnerships"],
+      [17, 25, "C 법인", "C Corporations"],
+      [26, 31, "S 법인", "S Corporations"],
+      [32, 37, "사업 소득·원가·보수", "Business Income, Costs and Pay"],
+      [38, 48, "사업 공제와 세액공제", "Business Deductions and Credits"],
+      [49, 52, "자산의 기초가액·처분·교환", "Basis, Sales and Exchanges of Business Property"],
+      [53, 59, "재무제표·회계방법·K-1", "Financial Statements, Accounting Methods and the K-1"],
+      [60, 68, "소유주 거래·급여세·사업체 생애주기", "Owners, Payroll and the Business Life Cycle"],
+      [69, 73, "신탁과 유산", "Trusts and Estates"],
+      [74, 80, "면세단체와 퇴직연금", "Exempt Organizations and Retirement Plans"],
+      [81, 90, "농업과 임대 부동산", "Farmers and Rental Real Estate"]],
+    'EA-P3': [[0, 4, "첫걸음: 누가 IRS 대리 업무를 하나", "First Steps: Who Works Before the IRS"],
+      [5, 13, "세무 전문가의 매일 의무", "Everyday Duties of a Tax Pro"],
+      [14, 23, "감독·제재·가산세", "Supervision, Sanctions and Penalties"],
+      [24, 40, "고객을 대리하기: 위임장·고객정보·CAF", "Representing a Client: Power of Attorney, Privacy and the CAF"],
+      [41, 46, "납부 능력과 서류 살피기", "Ability to Pay and the Paper Trail"],
+      [47, 52, "세법 자료의 서열과 시효", "Tax Authority and Time Limits"],
+      [53, 58, "IRS 서신·통지·납세자 보호", "IRS Letters, Notices and Taxpayer Help"],
+      [59, 66, "징수: 분할납부부터 압류까지", "Collection: From Payment Plans to Levies"],
+      [67, 70, "가산세·이자 감면", "Penalty and Interest Relief"],
+      [71, 79, "세무조사와 불복", "IRS Exams and Appeals"],
+      [80, 83, "소프트웨어·기록 보관·데이터 보안", "Software, Record Keeping and Data Security"],
+      [84, 90, "전자신고(e-file)", "E-file"]]
+  }, LXO = {};      // LXO = units the member has opened or closed by hand
   function lxCover(x){ return '/img/lecture/' + x.course.toLowerCase() + '-day' + ('0' + x.day).slice(-2) + '.jpg'; }
   function lxTitle(x){ return (en() ? x.title_en : x.title_ko) || x.title_en || ('Day ' + x.day); }
   function lxPart(course){ return course.replace('EA-P', 'Part '); }
@@ -1156,10 +1198,18 @@
     var courses = []; all.forEach(function(x){ if (courses.indexOf(x.course) < 0) courses.push(x.course); });
     courses.forEach(function(c){
       var xs = all.filter(function(x){ return x.course === c; }), dn = xs.filter(function(x){ return x.done; }).length;
-      h += '<div class="lx-h">' + esc(c === one || adm ? L('강의 목록', 'All lectures') : lxName(c)) + '<span>' + esc(adm ? lxCount(xs) : L(xs.length + '편 중 ' + dn + '편 봤어요', dn + ' of ' + xs.length + ' watched')) + '</span></div><ul class="lx-list">'
-        + xs.map(function(x){ var s = lxState(x), nw = open && x === nx;
+      var head = '<div class="lx-h">' + esc(c === one || adm ? L('강의 목록', 'All lectures') : lxName(c)) + '<span>' + esc(adm ? lxCount(xs) : L(xs.length + '편 중 ' + dn + '편 봤어요', dn + ' of ' + xs.length + ' watched')) + '</span></div>', row = function(x){ var s = lxState(x), nw = open && x === nx;
             return '<li><button type="button" class="lx-r' + (x.done ? ' done' : '') + (nw ? ' now' : '') + '" onclick="' + (open ? 'PXBootcamp.lecture(\'' + esc(x.course) + '\',' + x.day + ')' : 'showPricingModal()') + '"><span class="pl" aria-hidden="true">' + (x.done ? '✓' : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>') + '</span>'
-              + '<span class="d">Day ' + x.day + '</span><span class="t">' + esc(lxTitle(x)) + '</span>' + (adm ? lxBadge(x) : '') + (s ? '<span class="s">' + esc(s) + '</span>' : '') + '<span class="m">' + esc(L(vmin(x) + '분', vmin(x) + ' min')) + '</span></button></li>'; }).join('') + '</ul>';
+              + '<span class="d">Day ' + x.day + '</span><span class="t">' + esc(lxTitle(x)) + '</span>' + (adm ? lxBadge(x) : '') + (s ? '<span class="s">' + esc(s) + '</span>' : '') + '<span class="m">' + esc(L(vmin(x) + '분', vmin(x) + ' min')) + '</span></button></li>'; };
+      var us = LX_UNITS[c], fr = adm ? xs.filter(function(x){ return x.passed === false; })[0] || nx : nx;      // the unit to show open: the next lecture, for the administrator the first one to review
+      h += head;
+      if (!us){ h += '<ul class="lx-list">' + xs.map(row).join('') + '</ul>'; return; }
+      h += '<div class="lx-us">' + us.map(function(u, i){
+        var ys = xs.filter(function(x){ return x.day >= u[0] && x.day <= u[1]; }); if (!ys.length) return '';
+        var k = c + '_' + i, on = k in LXO ? LXO[k] : ys.indexOf(fr || xs[0]) >= 0, dn = ys.filter(function(x){ return x.done; }).length, no = ys.filter(function(x){ return x.passed === false; }).length, all = dn === u[1] - u[0] + 1;
+        return '<section class="lx-u' + (on ? ' on' : '') + '"><button type="button" class="lx-uh" aria-expanded="' + on + '" aria-controls="lx-u-' + k + '" onclick="PXBootcamp.lectureUnit(this,\'' + k + '\')"><span class="n">Unit ' + (i + 1) + ' · Day ' + u[0] + '–' + u[1] + '</span><span class="t">' + esc(L(u[2], u[3])) + '</span>'
+          + '<span class="c' + (adm && no ? ' no' : adm || all ? ' ok' : '') + '">' + esc(adm ? (no ? L('검토 전 ' + no + '편', no + ' to review') : L('✓ 모두 합격', '✓ All passed')) : all ? L('✓ 다 봤어요', '✓ All watched') : dn ? L(ys.length + '편 중 ' + dn + '편 봤어요', dn + ' of ' + ys.length + ' watched') : L(ys.length + '편', ys.length + (ys.length > 1 ? ' lectures' : ' lecture'))) + '</span><svg class="v" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
+          + '<ul class="lx-list" id="lx-u-' + k + '">' + ys.map(row).join('') + '</ul></section>'; }).join('') + '</div>';
     });
     if (all.length) h += '<div class="lx-more">' + esc(L('새 강의는 순서대로 계속 올라옵니다.', 'New lectures are added in order.')) + '</div>';
     // the Tax Credits series is public on YouTube (same block as the public list /ea/lectures/)
@@ -1180,6 +1230,7 @@
   }
   function lxWatch(x, play){
     if (lxAdmin()) LXT = x.course;
+    (LX_UNITS[x.course] || []).forEach(function(u, i){ if (x.day >= u[0] && x.day <= u[1]) LXO[x.course + '_' + i] = true; });      // back in the list, the unit of this lecture stands open
     var el = document.getElementById('lx-root'), all = LX.lectures.filter(function(y){ return y.course === x.course; }), i = all.indexOf(x), pv = all[i - 1], nx = all[i + 1], k = dk(x.course, x.day);
     var to = function(y){ return y ? 'PXBootcamp.lecture(\'' + esc(y.course) + '\',' + y.day + ')' : ''; };
     var more = '<div id="lx-dc">' + (OV ? lxCard(x) : '') + '</div>';
@@ -1783,6 +1834,7 @@
     back: function(){ VIEW = null; if (!document.getElementById('screen-bootcamp').classList.contains('active')) showScreen('bootcamp'); else render(); },
     lecturePass: lxPass,
     lectureTab: function(c){ LXT = c; try { localStorage.setItem('px_lx_tab', c); } catch(e){} LXV = null; renderLectures(); },
+    lectureUnit: function(b, k){ var on = b.getAttribute('aria-expanded') !== 'true'; LXO[k] = on; b.setAttribute('aria-expanded', on); b.parentNode.classList.toggle('on', on); },
     lectures: function(){ LXV = null; showScreen('lectures'); },
     lecture: function(course, day){ LXV = { course: course, day: day, play: true }; if (LX && document.getElementById('screen-lectures').classList.contains('active')){ var x = lxAt(course, day); if (x){ LXV.play = false; closePlayer(); return lxWatch(x, true); } } showScreen('lectures'); },
     lectureDay: function(course, day){ STEP[dk(course, day)] = part(course, day).ids.length ? 3 : 2; PXBootcamp.open(course, day); },   // from the lecture straight to the notes of its day
