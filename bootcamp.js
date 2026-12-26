@@ -1131,11 +1131,11 @@
     return last || (all.some(function(x){ return x.course === 'EA-P3'; }) ? 'EA-P3' : (all[0] || {}).course || 'EA-P3');
   }
   function lxTabs(all, cur, adm){
-    return (adm ? '<div class="lx-adm">' + esc(L('관리자 화면 · 고객에게는 합격한 강의만 보입니다 (Part 1, 2는 Day 15까지)', 'Admin view · members see passed lectures only (Parts 1 and 2 up to Day 15)')) + '</div>' : '') + '<div class="lx-tabs" role="tablist">' + LX_PARTS.map(function(p){ var k = all.filter(function(x){ return x.course === p[0]; }).length;
+    return (adm ? '<div class="lx-adm">' + esc(L('관리자 화면 · 고객에게는 Part 3의 합격한 강의만 보입니다 (Part 1, 2는 2027년 3월 공개)', 'Admin view · members see the passed Part 3 lectures only (Parts 1 and 2 open in March 2027)')) + '</div>' : '') + '<div class="lx-tabs" role="tablist">' + LX_PARTS.map(function(p){ var k = all.filter(function(x){ return x.course === p[0]; }).length;
       return !k && !adm ? '' : '<button type="button" role="tab" aria-selected="' + (p[0] === cur) + '" onclick="PXBootcamp.lectureTab(\'' + p[0] + '\')"><b>' + esc(lxPart(p[0])) + '</b><span>' + esc(L(p[1], p[2]) + ' · ' + (k ? L(k + '편', k + (k > 1 ? ' lectures' : ' lecture')) : L('아직 없음', 'none yet'))) + '</span></button>'; }).join('') + '</div>';
   }
   // boss 2026-12-25: every lecture shows whether he has passed it, and his «Pass» button passes it. In a course that is open to members (Part 3) passing also opens the lecture;
-  // in Parts 1 and 2 members get the passed lectures up to Day 15 (2026-12-26), the later ones stay closed with the course. The rule itself sits in the database (bootcamp_lecture_pass), administrator only.
+  // in Parts 1 and 2 it only marks it: members see NOTHING of Parts 1 and 2 until March 2027 (boss 2026-12-26). The rule itself sits in the database (bootcamp_lecture_pass), administrator only.
   function lxBadge(x){ return x.passed == null ? '' : '<span class="lx-pb' + (x.passed ? ' ok' : '') + '">' + esc(x.passed ? L('합격', 'Passed') : L('검토 전', 'To review')) + '</span>'; }
   function lxCount(xs){ var ok = xs.filter(function(x){ return x.passed; }).length, no = xs.length - ok; return L('합격 ' + ok + '편 · 검토 전 ' + no + '편', ok + ' passed · ' + no + ' to review'); }
   function lxPassBar(x){
@@ -1152,7 +1152,7 @@
     bar.outerHTML = lxPassBar(x);
   }
   function lxAt(course, day){ return LX.lectures.filter(function(x){ return x.course === course && x.day === day; })[0] || null; }
-  // boss 2026-12-26 «Part 1, 2, 3 모두 Day 15까지는 가입한 회원은 프로 회원이든 아니든 다 열어주세요»: every EA member watches Day 0-15 of the three parts, also after the trial
+  // boss 2026-12-26 «파트 3만 공개입니다» (Parts 1 and 2 open in March 2027): every EA member watches Part 3 Day 0-15, also after the trial
   // or the membership has ended. The rule itself sits in the database (bootcamp_lecture_free); x.free and free_last come with the list. A lecture shows after he has passed it.
   function lxCan(x){ return !!x && (LX.access !== 'none' || !!x.free); }
   function lxThumb(x){
