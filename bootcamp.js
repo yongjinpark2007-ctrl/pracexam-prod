@@ -39,9 +39,15 @@
   function toast(m){ try { showToast(m); } catch(e){} }
   // Korean particle after «Day N»: 2·4·5·9 end in a vowel (이·사·오·구) -> 와, otherwise 과 (일·삼·육·칠·팔·십)
   function waGwa(n){ return /[2459]$/.test(String(n)) ? '와' : '과'; }
+  function RO(n){ return /[2459178]$/.test(String(n)) ? '로' : '으로'; }   // Day 1·7·8 (일·칠·팔, ㄹ) and 2·4·5·9 -> 로, 3·6·10 -> 으로
   function NAME(){ return L('90일 단기 완성 부트캠프', '90-Day Exam Crash Course'); }
   function trialUser(){ try { return typeof isTrialLimited === 'function' && isTrialLimited(); } catch(e){ return false; } }
-  function trialLeft(){ try { return Math.max(0, 10 - (S.dailyUsed || 0)); } catch(e){ return 10; } }
+  // boss 2026-12-25 «네, 초안대로 앱과 홈페이지에 올려 주세요»: trial members answer the first 7 days of EA Part 3 with no question limit (check_answer does not count those questions)
+  var FREE_LAST = { 'EA-P3': 7 };
+  function freeDay(course, day){ return Number(day) >= 1 && Number(day) <= (FREE_LAST[course] || 0); }
+  function trialLeft(course, day){ if (freeDay(course, day)) return Infinity; try { return Math.max(0, 10 - (S.dailyUsed || 0)); } catch(e){ return 10; } }
+  function trialText(ko, e){ var f = IS_RE ? 0 : FREE_LAST[curCourse() || EA_ONLY[0]] || 0;
+    return f ? L('무료 체험 · Day 1~' + f + '은 문제 수 제한 없이, Day ' + (f + 1) + '부터 하루 10문제', 'Free trial · no question limit on Days 1–' + f + ', then 10 questions a day') : L(ko, e); }
   function stateName(){
     if (!IS_RE) return '';
     var m = { ca:['캘리포니아','California'], ny:['뉴욕','New York'], tx:['텍사스','Texas'], fl:['플로리다','Florida'], il:['일리노이','Illinois'],
@@ -331,7 +337,7 @@
       .then(function(m){ if (m) SRVPART[k] = m; }, function(){ delete PUSHED[k]; });
   }
   function clearPart(code, day){ try { localStorage.removeItem(partKey(code, day)); } catch(e){} delete SRVPART[code + '_' + day]; delete PUSHED[code + '_' + day]; }
-  function trialLine(){ return trialUser() ? '<div class="tr">🎁 ' + esc(L('무료 체험 중에도 이용할 수 있습니다 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : ''; }
+  function trialLine(){ return trialUser() ? '<div class="tr">🎁 ' + esc(trialText('무료 체험 중에도 이용할 수 있습니다 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : ''; }
 
   // ── the dark card (dashboard + top of the course map) ──
   function heroHtml(where){
@@ -468,7 +474,7 @@
       + '<div class="bc-pc" role="button" tabindex="0" onclick="showScreen(\'bootcamp\')" onkeydown="if(event.key===\'Enter\')showScreen(\'bootcamp\')">'
       + '<div class="ico">' + ICON_LINE.replace('class="nav-ico"', '') + '</div>'
       + '<div class="bd"><div class="tt">' + esc(head) + '</div>'
-      + esc(sub).split('\n').map(function(x){ return '<div class="sub">' + x + '</div>'; }).join('') + (trialUser() ? '<div class="sub">🎁 ' + esc(L('무료 체험 중에도 이용 가능 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
+      + esc(sub).split('\n').map(function(x){ return '<div class="sub">' + x + '</div>'; }).join('') + (trialUser() ? '<div class="sub">🎁 ' + esc(trialText('무료 체험 중에도 이용 가능 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
       + ring + '</div>';
   }
   // boss 2026-12-03 «부트 박스 두께도 … 모의고사 워룸박스와 통일»: same padding as .prem-card, and at least as tall as the mock / War Room tiles
@@ -1294,8 +1300,11 @@
     DAYSEC[dk(course, day)] = d.sections || null;
     var ids = d.question_ids || [], p = part(course, day), left = ids.filter(function(id){ return p.ids.indexOf(id) < 0; });
     var tm = dayMinutes(course, (d.sheets || []).length, ids.length, !!d.reread);
-    var tl = trialUser() ? trialLeft() : null;
-    var trialNote = (tl !== null && left.length > tl)
+    var tl = trialUser() ? trialLeft(course, day) : null, fl = FREE_LAST[course];
+    var trialNote = (tl === Infinity && left.length)
+      ? '<div class="bc-warn">🎁 ' + esc(L('Day ' + fl + '까지는 문제 수 제한이 없습니다. 오늘의 ' + ids.length + '문제를 모두 풀고 Day ' + (Number(day) + 1) + RO(Number(day) + 1) + ' 넘어가세요.',
+          'No question limit through Day ' + fl + '. Answer all ' + ids.length + ' today and move on to Day ' + (Number(day) + 1) + '.')) + '</div>'
+      : (tl !== null && left.length > tl)
       ? '<div class="bc-warn">🎁 ' + esc(L('무료 체험은 하루 10문제까지입니다. 오늘은 ' + tl + '문제를 풀고, 나머지 ' + (left.length - tl) + '문제는 내일 이어서 풀 수 있습니다. Pro로 업그레이드하면 오늘 바로 모두 풀 수 있습니다.',
           'The free trial allows 10 questions a day. Today you can answer ' + tl + '; the other ' + (left.length - tl) + ' continue tomorrow. Upgrade to Pro to finish them all today.')) + '</div>' : '';
     var lec = await lecP;
@@ -1364,8 +1373,8 @@
   async function go(course, day, idsArg){
     var ids = (idsArg || PXBootcamp._ids || []).slice();
     if (!ids.length) return;
-    if (trialUser() && trialLeft() <= 0){ trialDoneModal(); return; }
-    try { if (!canStartQuiz()) return; } catch(e){}
+    if (trialUser() && trialLeft(course, day) <= 0){ trialDoneModal(); return; }
+    try { if (!(freeDay(course, day) ? checkTrialAccess() : canStartQuiz())) return; } catch(e){}
     var p = part(course, day);
     var have = {}; (S.questions || []).forEach(function(q){ have[q.id] = true; });
     // boss 2026-12-19 «이어서 하기 … 리셋»: the whole day stays in the list (1 … N) · answered ones show as done · start at the first one not answered
@@ -1373,7 +1382,7 @@
     var left = all.filter(function(id){ return p.ids.indexOf(id) < 0; });
     if (!all.length){ toast(L('⚠️ 이 코스의 문제가 아직 이 버전에서는 열리지 않았습니다.', '⚠️ This course\'s questions are not open in this edition yet.')); return; }
     if (!left.length) return finishDay(course, day, p);   // every question answered already (the «done» mark did not reach the server)
-    var capped = trialUser() && left.length > trialLeft();   // trial: today's questions left, the rest tomorrow (the quota modal below says so)
+    var capped = trialUser() && left.length > trialLeft(course, day);   // trial: today's questions left, the rest tomorrow (the quota modal below says so)
     try { await rpc('bootcamp_mark', { p_course: course, p_day: day, p_what: 'read' }); } catch(e){}
     var startIt = async function(){
       clearInterval(S.timerInt);
@@ -1482,6 +1491,8 @@
     // the questions answered in an earlier sitting are in that sitting's record already: keep them out of this one
     if (match) (S.sessionAnswers || []).forEach(function(a, i){ if (a && a.bcPrev) S.sessionAnswers[i] = null; });
     var r = _results.apply(this, arguments);
+    // the boxes put above the buttons by an earlier bootcamp day must not stay on the next result screen
+    try { var old = []; [].forEach.call(document.getElementById('result-btns-area').parentNode.children, function(x){ if (/\bbc-(warn|note)\b/.test(x.className)) old.push(x); }); old.forEach(function(x){ x.remove(); }); } catch(e){}
     if (!match) return r;
     try { localStorage.removeItem(LIVE_KEY); } catch(e){}
     var total = live.total || p.ids.length;
@@ -1491,7 +1502,7 @@
     var setBtns = function(html){ if (btns) btns.innerHTML = html; };
     if (doneN < total){
       savePart(live.course, live.day, p);
-      if (trialUser() && trialLeft() <= 0){
+      if (trialUser() && trialLeft(live.course, live.day) <= 0){
         setBtns('<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('내일 이어서 하기', 'Continue tomorrow')) + '</button>'
           + '<button class="btn-primary" style="flex:1;" onclick="showPricingModal()">' + esc(L('Pro로 오늘 바로 이어서 학습하기', 'Go Pro and continue today')) + '</button>');
         if (btns) btns.insertAdjacentHTML('beforebegin', '<div class="bc-warn" style="margin:10px 0;">🎁 ' + esc(L('오늘 체험 문제 10개를 다 풀었습니다. Day ' + live.day + '의 나머지 ' + (total - doneN) + '문제는 내일 이 자리에서 이어서 풀 수 있습니다.',
@@ -1511,6 +1522,9 @@
           : '<button class="btn-navy" style="flex:1;" onclick="PXBootcamp.exit()">' + esc(L('저장하고 나가기', 'Save and exit')) + '</button>'
             + '<button class="btn-primary" style="flex:1;" onclick="PXBootcamp.open(\'' + esc(live.course) + '\',' + (live.day + 1) + ')">' + esc(L('Day ' + (live.day + 1) + ' 시작 →', 'Start Day ' + (live.day + 1) + ' →')) + '</button>');
       if (tomorrow && !last && btns) btns.insertAdjacentHTML('beforebegin', '<div class="bc-note" style="text-align:center;margin:8px 0;">' + esc(L('Day ' + live.day + ' 완료 · 내일 미리보기 Day ' + (live.day + 1) + ': ' + tomorrow, 'Day ' + live.day + ' complete · Tomorrow, Day ' + (live.day + 1) + ': ' + tomorrow)) + '</div>');
+      // boss 2026-12-25: after the last day without a limit, say what changes from the next day
+      if (btns && trialUser() && live.day === FREE_LAST[live.course]) btns.insertAdjacentHTML('beforebegin', '<div class="bc-warn" style="margin:10px 0;">🎁 ' + esc(L('첫 ' + live.day + '일을 마쳤습니다. Day ' + (live.day + 1) + '부터 무료 체험은 하루 10문제까지입니다. Pro로 업그레이드하면 지금 속도 그대로 이어 갈 수 있습니다.',
+        'You finished the first ' + live.day + ' days. From Day ' + (live.day + 1) + ', the free trial allows 10 questions a day. Upgrade to Pro to keep your pace.')) + ' <a href="#" style="color:var(--bc-main);font-weight:700;" onclick="showPricingModal();return false;">' + esc(L('Pro로 업그레이드하기', 'Upgrade to Pro')) + '</a></div>');
       toast(L('Day ' + live.day + ' 완료', 'Day ' + live.day + ' complete'));
     }, function(){
       savePart(live.course, live.day, p);
@@ -1612,7 +1626,7 @@
   var _sdqm = window.showDailyQuotaModal;
   if (typeof _sdqm === 'function' && !_sdqm._bc){
     window.showDailyQuotaModal = function(){
-      if (bootcampQuizLive() && trialUser()){
+      if (bootcampQuizLive() && trialUser() && !PXBootcamp.freeNow()){   // a day without a limit: the box is about Practice, not about the course
         try { mergeLive(JSON.parse(localStorage.getItem(LIVE_KEY) || 'null')); } catch(e){}
         return trialDoneModal();
       }
@@ -1695,6 +1709,8 @@
   }
 
   window.PXBootcamp = {
+    // true while a bootcamp day without a question limit is being answered: the app then neither stops at 10 nor counts (server: check_answer)
+    freeNow: function(){ try { var l = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); return !!l && !S.reviewMode && freeDay(l.course, l.day) && bootcampQuizLive(); } catch(e){ return false; } },
     _ids: [],
     start: async function(x){
       var order = (typeof x === 'number') ? ORDERS[x].o : x;

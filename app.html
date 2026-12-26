@@ -4423,6 +4423,10 @@ async function eaStartTrial(b){
 function isTrialLimited(){
   return !!SB_USER && SB_USER.id !== ADMIN_UID && !S.isPaid;
 }
+// The 10-a-day count for the question on screen (boss 2026-12-25: Part 3 Crash Course Days 1-7 are not counted; same rule in check_answer)
+function quotaCounts(){
+  return isTrialLimited() && !(window.PXBootcamp && PXBootcamp.freeNow && PXBootcamp.freeNow());
+}
 
 // Study Setup 화면을 체험 사용자용으로 단순화 — 문제 수 5 또는 10 (2026-11-10, 하루 10문제)
 function applyTrialSetupRestrictions(){
@@ -9716,7 +9720,7 @@ function selectOption(i,btn){
 }
 
 async function autoTimeout(){
-  if(isTrialLimited() && (S.dailyUsed || 0) >= 10){ showDailyQuotaModal(); return; }
+  if(quotaCounts() && (S.dailyUsed || 0) >= 10){ showDailyQuotaModal(); return; }
   const q=curQ(); if(!q) return;
   S.submitted=true; clearInterval(S.timerInt);
 
@@ -9745,7 +9749,7 @@ async function autoTimeout(){
   if(!S.sessionAnswers) S.sessionAnswers = new Array(S.quizQueue.length).fill(null);
   S.sessionAnswers[S.quizIdx] = {selected: -1, submitted: true, isCorrect: false};
   save();
-  if(isTrialLimited()){ S.dailyUsed=(S.dailyUsed||0)+1; try{ updateTrialStatusUI(); updateTrialQuotaBanner(); }catch(e){} }
+  if(quotaCounts()){ S.dailyUsed=(S.dailyUsed||0)+1; try{ updateTrialStatusUI(); updateTrialQuotaBanner(); }catch(e){} }
   document.querySelectorAll('.option-btn').forEach((b,i)=>{b.disabled=true;if(i===q.correct) b.classList.add('reveal');});
   renderQuestionPills();
   renderQuizNavButtons();
@@ -9803,7 +9807,7 @@ async function submitAnswer(){
   if(S.submitted||S.selected===null) return;
   if(S.reviewMode){ return revealReviewAnswer(); }   // 복습 = 로컬 채점 (한도 무관)
   // UX 사전 차단 (서버가 최종 권위). 트라이얼 일일 한도.
-  if(isTrialLimited() && (S.dailyUsed || 0) >= 10){ showDailyQuotaModal(); return; }
+  if(quotaCounts() && (S.dailyUsed || 0) >= 10){ showDailyQuotaModal(); return; }
   const q=curQ(); if(!q) return;
   const chosen=S.selected;
 
@@ -9855,7 +9859,7 @@ async function submitAnswer(){
   else{S.answered[q.id].wrong++;S.results.wrong++;}
   save();
   // 트라이얼 일일 사용량: 서버가 차감 → 로컬은 표시용으로만 미러링(클라우드 write 안 함)
-  if(isTrialLimited()){ S.dailyUsed=(S.dailyUsed||0)+1; try{ updateTrialStatusUI(); updateTrialQuotaBanner(); }catch(e){} }
+  if(quotaCounts()){ S.dailyUsed=(S.dailyUsed||0)+1; try{ updateTrialStatusUI(); updateTrialQuotaBanner(); }catch(e){} }
 
   document.querySelectorAll('.option-btn').forEach((b,i)=>{
     b.disabled=true; b.classList.remove('sel');
@@ -12696,6 +12700,6 @@ document.addEventListener('click', function(ev){
 });
 </script>
 <link rel="stylesheet" href="/lecture-card.css?v=20261222"><script src="/lecture-card.js?v=20261222" defer></script>
-<script src="/bootcamp.js?v=20261224c" defer></script>
+<script src="/bootcamp.js?v=20261225a" defer></script>
 </body>
 </html>
