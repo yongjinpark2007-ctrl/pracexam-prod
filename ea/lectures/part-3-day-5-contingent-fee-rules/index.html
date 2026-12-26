@@ -62,6 +62,7 @@
 .lp-list .d{font-size:14.5px;font-weight:800;color:#A84512;white-space:nowrap}.lp .lp-list h3{font-size:17px;margin:0}.lp-list p{margin:2px 0 0;font-size:14.5px;line-height:1.5;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lp-list .m{font-size:14px;color:var(--text-muted);white-space:nowrap;text-align:right}.lp-list .m b{display:block;color:#A84512;font-size:13px}
 .lp-cr{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:center;background:var(--card-bg);border:1px solid var(--border-clr);border-radius:14px;padding:14px}.lp-cr img{width:100%;height:auto;border-radius:9px;display:block}.lp-cr ol{list-style:none;margin:0;padding:0}.lp-cr li{display:flex;gap:12px;padding:6px 0;font-size:15.5px;line-height:1.45}.lp-cr li a{color:inherit}.lp-cr li span:first-child{color:#A84512;font-weight:700}.lp-cr li span:last-child{margin-left:auto;white-space:nowrap;color:var(--text-muted);font-size:14px}
 .lang-ko .lp{word-break:keep-all}
+.lp-rest{margin:12px 0 0}.lp-rest summary{cursor:pointer;font-weight:700;color:#A84512;padding:13px 18px;background:var(--card-bg);border:1px solid var(--border-clr);border-radius:12px}.lp-rest[open] summary{margin:0 0 12px}
 @media(max-width:700px){.lp-cr{grid-template-columns:1fr}.lp{padding:18px 18px 44px}.lp-first{grid-template-columns:1fr;gap:14px}.lp-list a{grid-template-columns:34px 1fr auto;padding:12px 14px;gap:2px 10px}.lp-list .tx{grid-column:2/4;grid-row:2}.lp-list .m b{display:inline;margin-right:8px}}
 .lp-w{max-width:1280px;padding-top:14px}body:has(.lp-w) .px-backbar{max-width:1280px}.lp-w h1{font-size:clamp(23px,2.6vw,31px);margin:0 0 14px}
 .lp-w .lp-v{width:min(100%,max(640px,calc((100vh - 235px)*16/9)));margin:0 auto}
@@ -151,7 +152,7 @@ b.addEventListener('click',function(e){e.stopPropagation();set(!dd.classList.con
 <script src="/exams.js?v=20261106d" defer></script>
 <script src="/site-common.js?v=7218f33678"></script>
 <script>
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.lp-btn[href="/ea/?signup=1"]');if(a)try{localStorage.setItem('px_open_bootcamp',JSON.stringify({t:Date.now(),to:'lectures'}))}catch(x){}});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.lp-btn[href="/ea/?signup=1"],.lp-list a[href="/ea/?signup=1"]');if(a)try{localStorage.setItem('px_open_bootcamp',JSON.stringify({t:Date.now(),to:'lectures'}))}catch(x){}});
 </script>
 <script>
 (function(){var f=document.getElementById('lp-f');function go(s){f.src=f.dataset.src+'&autoplay=1&start='+s;f.scrollIntoView({block:'center'});}
