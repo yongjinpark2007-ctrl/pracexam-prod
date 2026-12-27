@@ -64,8 +64,12 @@
   // While EA_ONLY has one course the EA app behaves like RE: no Part-order step, the course starts directly.
   var EA_ONLY = ['EA-P3'];
   var SINGLE = IS_RE || EA_ONLY.length === 1;
-  function eaOnly(o){ if (!IS_RE && o && o.courses) o.courses = o.courses.filter(function(c){ return EA_ONLY.indexOf(c.code) >= 0; }); return o; }
-  function courseLabel(){ return IS_RE ? stateName() : (EA_ONLY.length === 1 ? EA_ONLY[0].replace('EA-P', 'Part ') : ''); }
+  // boss 2026-12-27: the administrator works through Parts 1, 2 and 3 himself on the 2027 questions (database: bootcamp_days_admin, ea_edition). Members see EA_ONLY as before.
+  var EA_ALL = ['EA-P1','EA-P2','EA-P3'], ADM_TAB = 'px_bc_adm_tab';
+  function eaAdm(){ return !IS_RE && lxAdmin(); }
+  function eaOnly(o){ var show = eaAdm() ? EA_ALL : EA_ONLY; if (!IS_RE && o && o.courses) o.courses = o.courses.filter(function(c){ return show.indexOf(c.code) >= 0; }); return o; }
+  function admTab(){ if (!eaAdm()) return null; var c = null; try { c = localStorage.getItem(ADM_TAB); } catch(e){} return EA_ALL.indexOf(c) >= 0 && courseOf(c) ? c : null; }
+  function courseLabel(){ if (eaAdm() && curCourse()) return curCourse().replace('EA-P', 'Part '); return IS_RE ? stateName() : (EA_ONLY.length === 1 ? EA_ONLY[0].replace('EA-P', 'Part ') : ''); }
   var ORDERS = [
     { o: ['EA-P1','EA-P2','EA-P3'], ko: '정통 코스', ko2: '세무 경험이 있고 1년 안에 취득을 목표로 하는 분', en: 'Standard track', en2: 'Tax experience, aiming to pass within a year' },
     { o: ['EA-P1','EA-P3','EA-P2'], ko: '시험 사이클 코스', ko2: '해를 걸러 시험을 준비하는 분', en: 'Exam-cycle track', en2: 'Preparing across testing windows' },
@@ -282,7 +286,7 @@
   function prog(code){ return ((OV && OV.progress) || []).filter(function(p){ return p.course === code; }); }
   function doneSet(code){ var s = {}; prog(code).forEach(function(p){ if (p.done) s[p.day] = true; }); return s; }
   function courseDone(code){ var c = courseOf(code); return c && c.done >= c.days; }
-  function curCourse(){ var e = OV && OV.enrollment; return (e && (VIEW_COURSE || e.current_course)) || null; }
+  function curCourse(){ var e = OV && OV.enrollment; return (e && (VIEW_COURSE || admTab() || e.current_course)) || null; }
   function nextDay(code){ var c = courseOf(code), d = doneSet(code), x = 1; if (!c) return 1; while (d[x] && x <= c.days) x++; return x; }
   function dayRow(code, day){ var c = courseOf(code); return c && (c.day_sheets || []).filter(function(r){ return r[0] === day; })[0]; }
   function dayTopics(code, day){ var r = dayRow(code, day); return r ? (r[1] || []).map(titleOf).filter(Boolean).join(' · ') : ''; }
@@ -333,7 +337,9 @@
     var loc = null; try { loc = JSON.parse(localStorage.getItem(partKey(code, day)) || 'null'); } catch(e){}
     var srv = SRVPART[code + '_' + day];
     if (srv === undefined){ var r = prog(code).filter(function(p){ return Number(p.day) === Number(day) && !p.done; })[0]; srv = r ? r.part : null; }
-    return keepDay(joinPart(loc, srv), DAYIDS[code + '_' + day]);
+    var o = joinPart(loc, srv), L1 = eaAdm() && S.edition ? String.fromCharCode(65 + Number(S.edition) - 2024) : '';   // administrator: saved answers of the other edition (C / D) do not count
+    if (L1) o = keepDay(o, o.ids.filter(function(id){ return String(id).charAt(0) === L1; }));
+    return keepDay(o, DAYIDS[code + '_' + day]);
   }
   function savePart(code, day, p){
     try { localStorage.setItem(partKey(code, day), JSON.stringify(p)); } catch(e){}
@@ -557,10 +563,10 @@
   }
 
   function mapHtml(){
-    var e = OV.enrollment, order = e.course_order || [], cur = curCourse();
+    var e = OV.enrollment, adm = eaAdm(), order = adm ? EA_ALL : (e.course_order || []), cur = curCourse();
     var tabs = order.length > 1 ? '<div class="bc-tabs">' + order.map(function(code, i){
         var c = courseOf(code); if (!c) return '';
-        var open = i === 0 || courseDone(order[i - 1]);
+        var open = adm || i === 0 || courseDone(order[i - 1]);
         return '<button class="bc-tab' + (code === cur ? ' on' : '') + '"' + (open ? '' : ' disabled') + ' onclick="PXBootcamp.tab(\'' + esc(code) + '\')">'
           + esc(code.replace('EA-P', 'Part ')) + ' · ' + c.done + '/' + c.days + '</button>';
       }).join('') + '</div>' : '';
@@ -1814,7 +1820,7 @@
       VIEW = null; VIEW_COURSE = null; render();
     },
     startDefault: function(){ var cs = (OV && OV.courses) || []; if (SINGLE && cs.length) PXBootcamp.start([cs[0].code]); else showScreen('bootcamp'); },
-    tab: function(code){ VIEW_COURSE = code; VIEW = null; render(); },
+    tab: function(code){ VIEW_COURSE = code; if (eaAdm()) try { localStorage.setItem(ADM_TAB, code); } catch(e){} VIEW = null; render(); },
     sel: function(d){
       var cur = curCourse(), c = courseOf(cur); if (!c) return;
       d = Math.max(1, Math.min(c.days || 90, d)); SEL = { course: cur, day: d };
