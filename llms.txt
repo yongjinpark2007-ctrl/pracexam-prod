@@ -30,15 +30,15 @@
 ## Enrolled Agent (EA): 90-Day Exam Crash Course · Part 3
 
 > A day-by-day study course for Part 3 of the IRS Special Enrollment Examination (Representation, Practices and Procedures), opened December 2026.
-> 90 minutes a day for 90 days, in three steps on the same topics: watch a video lecture (10-15 minutes), read the study notes (30-45 minutes), then answer practice questions (30-45 minutes).
+> 90 minutes a day for 90 days, in three steps on the same topics: watch a free video lecture (10-15 minutes), read the study notes (30-45 minutes), then answer practice questions (30-45 minutes).
 > PracExam has checked that the Part 3 rules and procedures stay the same on the 2027 exam, and the few dollar amounts that change every year are updated in the 2027 edition, so it opened first: what you study in Part 3 now carries over. Part 1 and Part 2 courses open in March 2027, with the questions for the 2027 exam.
 
 - Course page (English): https://pracexam.com/ea/bootcamp/
 - Course page (Korean / 한국어): https://pracexam.com/ea/bootcamp/ko/
 - Covers all 120 Part 3 topics; the 90-day topic list is on the course page.
-- Video lectures (started December 2026): Daniel and Emily open the real IRS forms, like Form 1040 and Form 2848, and explain them in plain words. In English, with English captions. New lectures are added in order, starting with Part 3.
+- Free 90-Day Crash Course video lectures (무료 90일 부트캠프 비디오 강의, started December 2026): every video lecture is free for signed-up members, also after the 30-day trial. Daniel and Emily open the real IRS forms, like Form 1040 and Form 2848, and explain them in plain words. In English, with English captions. They start with Part 3. New videos are added all the time.
 - All video lectures, with chapters, short answers and full transcripts: https://pracexam.com/ea/lectures/
-- The same list in Korean / 비디오 강의 목록: https://pracexam.com/ea/lectures/ko/
+- The same list in Korean / 무료 EA 시험 비디오 강의 목록: https://pracexam.com/ea/lectures/ko/
 - Tax Credits Series (Part 1, 5 video lectures on YouTube): https://www.youtube.com/playlist?list=PLA73YHgJ5qkI
 - YouTube playlist: https://www.youtube.com/playlist?list=PLQrHrtzDnSMw
 
@@ -82,7 +82,7 @@
 > PracExam is an online question bank for the IRS Enrolled Agent (EA) exam. It offers
 > 5,000+ practice questions with detailed bilingual (English/Korean) explanations and
 > exam tips, covering Parts 1, 2, and 3 based on 2025 tax law for the 2026 exam, together with
-> study notes for every topic and video lectures (starting with Part 3).
+> study notes for every topic and free 90-Day Crash Course video lectures (starting with Part 3).
 
 ### What it is
 
@@ -105,7 +105,7 @@
 ### Key pages
 
 - EA landing page (product overview, pricing): https://pracexam.com/ea/
-- EA exam video lectures with transcripts: https://pracexam.com/ea/lectures/
+- Free EA exam video lectures with transcripts: https://pracexam.com/ea/lectures/
 - IRS Tax Tips, weekly plain-English summary with links to IRS.gov (English): https://pracexam.com/ea/irs-news/
 - IRS Tax Tips, weekly Korean summary: https://pracexam.com/ea/irs-news/ko/
 - Study Tips (exam-strategy articles): https://pracexam.com/tips/
