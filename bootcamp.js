@@ -98,6 +98,9 @@
     + '.bc-pc .tt small{font-size:11.5px;font-weight:600;color:var(--text-muted);margin-left:6px;}'
     + '.bc-pc .sub{font-size:11.5px;color:#6b4a36;margin-top:2px;line-height:1.45;}'
     // ring = exact copy of the live site's .prem-ring (re/app.html «진도 원그래프 2026-11-25»): 66px, 7px track, round caps, number + small % only
+    // boss 2026-12-27: the three parts of the day stand on ONE line, so the box is as low as the mock exam / War Room tiles. Only the topic names are cut short when the line is full
+    + '.bc-pc .tp{display:flex;align-items:center;gap:10px;padding-right:104px;}.bc-pc .tp .sub{margin:0;line-height:1.35;}.bc-pc .ln{display:flex;gap:14px;white-space:nowrap;}.bc-pc .ln span{flex:none;}.bc-pc .ln .m{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}'
+    + '@media(max-width:640px){.bc-pc .tp{padding-right:62px;}.bc-pc .ln{gap:8px;}.bc-pc .ln i{display:none;}}.bc-pc .ln i{font-style:normal;}'
     + '.bc-ring{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:66px;height:66px;border-radius:50%;pointer-events:none;}'
     + '.bc-ring::before{content:"";position:absolute;inset:7px;background:var(--bc-tint);border-radius:50%;z-index:2;}'
     + '.bc-ring .pr-cap{position:absolute;inset:0;z-index:1;}'
@@ -466,21 +469,21 @@
     var e = OV && OV.enrollment, code = curCourse(), c = code && courseOf(code);
     // boss 2026-12-10 «박스를 보는 사람들이 90일 부트캠프는 이론을 공부하고 실전 문제를 푼다는 것을 알 수 있도록 … 날짜와 진도에 너무 강조하지 않도록»:
     // the box leads with «theory → practice questions»; Day N of 90 is a small detail line, no «days left»
+    var ln = function(x, m){ return '<span' + (m ? ' class="m" title="' + esc(x) + '"' : '') + '>' + esc(x) + '</span>'; };
     var pct = 0, sub, head = L('이론을 공부하고 실전 문제를 풉니다', 'Use study notes, then solve practice questions');
     if (!e || !c){
       if (lec) head = L('비디오 강의를 보고, 이론을 읽고, 문제를 풉니다', 'Watch the lecture, read the study notes, answer questions');
-      sub = (lec ? L('🎬 다니엘과 에밀리의 비디오 강의 10~15분\n', '🎬 A 10 to 15 minute video lecture with Daniel and Emily\n') : '') + L('📖 오늘의 이론 읽기 → ✍️ 같은 주제의 실전 문제 풀기\n하루 90분 · 90일이면 시험 범위 완성', "📖 Read the day's study notes → ✍️ practice questions on the same topics\n90 minutes a day · the whole exam in 90 days");
+      sub = (lec ? ln(L('🎬 비디오 강의', '🎬 Video lecture')) : '') + ln(L('📖 이론', '📖 Study notes')) + ln(L('✍️ 실전 문제', '✍️ Practice questions')) + ln(L('⏱ 하루 90분', '⏱ 90 min a day'));
     } else {
       var nd = nextDay(code), done = c.done, qn = dayQ(code, nd);
       pct = Math.round(100 * done / c.days);
       if (done >= c.days){
         head = L('90일 완주!', 'All 90 days done!');
-        sub = L('시험 범위 한 바퀴 완성! 다음 단계를 확인하세요', 'One full lap done! See your next steps');
+        sub = ln(L('시험 범위 한 바퀴 완성! 다음 단계를 확인하세요', 'One full lap done! See your next steps'), 'm');
       } else {
         head = lec ? L('오늘: 비디오 강의 → 이론 → 문제', 'Today: video lecture → study notes → questions') : L('오늘: 이론 공부 → 실전 문제 풀이', 'Today: study notes → practice questions');
-        sub = (lec ? L('🎬 비디오 강의 ' + vmin(lec) + '분', '🎬 Video lecture · ' + vmin(lec) + ' min') + '\n' : '') + '📖 ' + (dayTopics(code, nd) || ('Day ' + nd)) + '\n'
-          + (qn ? L('✍️ 이 주제의 실전 문제 ' + qn + '개 · ' + c.days + '일 중 Day ' + nd, '✍️ ' + qn + ' practice questions on these topics · Day ' + nd + ' of ' + c.days)
-                : L('✍️ 이 주제의 실전 문제 · ' + c.days + '일 중 Day ' + nd, '✍️ Practice questions on these topics · Day ' + nd + ' of ' + c.days));
+        sub = (lec ? ln(L('🎬 비디오 ' + vmin(lec) + '분', '🎬 Video ' + vmin(lec) + ' min')) : '') + ln('📖 ' + (dayTopics(code, nd) || L('이론', 'Study notes')), 'm')
+          + '<span>' + esc(qn ? L('✍️ 문제 ' + qn + '개', '✍️ ' + qn + ' questions') : L('✍️ 실전 문제', '✍️ Practice questions')) + '<i> · Day ' + nd + '</i></span>';
       }
     }
     var v = Math.max(0, Math.min(100, pct));
@@ -489,16 +492,16 @@
       + '<span class="pr-n"><b>' + v + '<i>%</i></b></span></div>';
     return '<div class="sts-section-title">' + esc(NAME()) + (courseLabel() ? ' · ' + esc(courseLabel()) : '') + '</div>'
       + '<div class="bc-pc" role="button" tabindex="0" onclick="showScreen(\'bootcamp\')" onkeydown="if(event.key===\'Enter\')showScreen(\'bootcamp\')">'
-      + '<div class="ico">' + ICON_LINE.replace('class="nav-ico"', '') + '</div>'
-      + '<div class="bd"><div class="tt">' + esc(head) + '</div>'
-      + esc(sub).split('\n').map(function(x){ return '<div class="sub">' + x + '</div>'; }).join('') + (trialUser() ? '<div class="sub">🎁 ' + esc(trialText('무료 체험 중에도 이용 가능 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
+      + '<div class="tp"><div class="ico">' + ICON_LINE.replace('class="nav-ico"', '') + '</div>'
+      + (trialUser() ? '<div class="sub">🎁 ' + esc(trialText('무료 체험 중에도 이용 가능 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
+      + '<div class="bd"><div class="tt">' + esc(head) + '</div><div class="sub ln">' + sub + '</div></div>'
       + ring + '</div>';
   }
   // boss 2026-12-03 «부트 박스 두께도 … 모의고사 워룸박스와 통일»: same padding as .prem-card, and at least as tall as the mock / War Room tiles
   function syncDashHeight(){
     var pc = document.querySelector('#bc-dash-card .bc-pc'); if (!pc) return;
     var t = 0; [].forEach.call(document.querySelectorAll('.prem-card'), function(e){ if (e.offsetHeight > t) t = e.offsetHeight; });
-    pc.style.minHeight = t ? t + 'px' : '';
+    pc.style.minHeight = t && window.innerWidth > 640 ? t + 'px' : '';   // phones: the two tiles are narrow and tall there, so the box keeps its own low height (2026-12-27)
   }
   window.addEventListener('resize', function(){ syncDashHeight(); });
   function refreshDash(){
