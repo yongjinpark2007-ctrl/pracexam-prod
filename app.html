@@ -4579,8 +4579,8 @@ function _syncUpgradeNav(){
   var en = (LANG === 'en');
   var msg = S.trialExpired
     ? (en ? 'Your free trial has ended. Subscribe to keep practicing.' : '무료 체험이 끝났습니다. 구독하시고 계속 학습하세요.')
-      + ' <a href="#" onclick="PXBootcamp.lectures();return false;" style="color:inherit;text-decoration:underline;white-space:nowrap;">'   // boss 2026-12-26: say here that the video lectures stay open up to Day 15
-      + (en ? 'Video lectures are free up to Day 15.' : '비디오 강의는 Day 15까지 무료입니다.') + '</a>'
+      + ' <a href="#" onclick="PXBootcamp.lectures();return false;" style="color:inherit;text-decoration:underline;white-space:nowrap;">'   // boss 2026-12-26: say here that the video lectures stay open · 2026-12-27: all of them are free
+      + (en ? 'Every video lecture is still free.' : '비디오 강의는 계속 무료로 볼 수 있습니다.') + '</a>'
     : (en ? 'Upgrade to Pro for every question, mock exam and War Room.' : 'Pro 업그레이드로 모든 문제·모의고사·War Room을 이용하세요.');
   b.innerHTML = '<span style="font-size:14px;font-weight:600;color:var(--text-main,#232e30);">' + msg + '</span>'
     + '<button onclick="showPricingModal()" style="border:0;border-radius:999px;padding:8px 18px;font-weight:700;font-size:14px;'
@@ -12709,6 +12709,6 @@ document.addEventListener('click', function(ev){
 });
 </script>
 <link rel="stylesheet" href="/lecture-card.css?v=20261222"><script src="/lecture-card.js?v=20261222" defer></script>
-<script src="/bootcamp.js?v=20261227d" defer></script>
+<script src="/bootcamp.js?v=20261227e" defer></script>
 </body>
 </html>

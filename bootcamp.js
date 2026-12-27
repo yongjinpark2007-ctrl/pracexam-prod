@@ -389,32 +389,32 @@
     lastScr.parentNode.insertBefore(scr, lastScr.nextSibling);
     // nav: appended at the END, so the index map in showScreen() keeps its numbers
     var an = document.getElementById('nav-anomaly');
-    // boss 2026-12-03: the menu item sits between War Room and 약점보강 (nav-statistics); fall back to the end
-    var wr = document.getElementById('nav-warroom');
+    // boss 2026-12-27: Dashboard, Study, Crash Course, Mock Exam, War Room («모의고사보다는 부트캠프를 더 많이»); fall back to the end
+    var wr = document.getElementById('nav-mock');
     if (wr && wr.parentNode){
       var b0 = document.createElement('button'); b0.className = 'nav-btn'; b0.id = 'nav-bootcamp';
       b0.onclick = function(){ showScreen('bootcamp'); try { closeDrawer(); } catch(e){} };
       b0.innerHTML = ICON_LINE + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
-      wr.parentNode.insertBefore(b0, wr.nextSibling);
+      wr.parentNode.insertBefore(b0, wr);
     } else if (an && an.parentNode){
       var b = document.createElement('button'); b.className = 'nav-btn'; b.id = 'nav-bootcamp';
       b.onclick = function(){ showScreen('bootcamp'); try { closeDrawer(); } catch(e){} };
       b.innerHTML = ICON_LINE + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
       an.parentNode.insertBefore(b, an.nextSibling);
     }
-    // boss 2026-12-03 «모바일에서 부트 캠프 메뉴가 없어 집니다»: the phone menu (drawer) gets the same item, right after War Room
-    var mw = document.getElementById('mob-warroom');
+    // boss 2026-12-03 «모바일에서 부트 캠프 메뉴가 없어 집니다»: the phone menu (drawer) gets the same item, before Mock Exam like the top menu (2026-12-27)
+    var mw = document.getElementById('mob-mock');
     if (mw && mw.parentNode && !document.getElementById('mob-bootcamp')){
       var mb = document.createElement('button'); mb.className = 'mobile-nav-item'; mb.id = 'mob-bootcamp'; mb.type = 'button';
       mb.onclick = function(){ showScreen('bootcamp'); try { closeDrawer(); } catch(e){} };
       mb.innerHTML = ICON_LINE.replace('class="nav-ico"', 'class="mob-ico"') + '<span>' + esc(L('부트캠프', 'Crash Course')) + '</span>';
-      mw.parentNode.insertBefore(mb, mw.nextSibling);
+      mw.parentNode.insertBefore(mb, mw);
     }
-    // boss 2026-12-23: «Video Lectures» gets its own screen and its own menu item, right after the Crash Course (EA only: RE has no lectures yet)
+    // boss 2026-12-23: «Video Lectures» gets its own screen and its own menu item, right after War Room (EA only: RE has no lectures yet)
     if (!IS_RE && !document.getElementById('screen-lectures')){
       var ls = document.createElement('div'); ls.id = 'screen-lectures'; ls.className = 'screen'; ls.innerHTML = '<div id="lx-root"></div>';
       scr.parentNode.insertBefore(ls, scr.nextSibling);
-      [['nav-bootcamp', 'nav-btn', 'nav-lectures', 'nav-ico'], ['mob-bootcamp', 'mobile-nav-item', 'mob-lectures', 'mob-ico']].forEach(function(m){
+      [['nav-warroom', 'nav-btn', 'nav-lectures', 'nav-ico'], ['mob-warroom', 'mobile-nav-item', 'mob-lectures', 'mob-ico']].forEach(function(m){
         var at = document.getElementById(m[0]); if (!at || !at.parentNode) return;
         var bt = document.createElement('button'); bt.type = 'button'; bt.className = m[1]; bt.id = m[2];
         bt.onclick = function(){ LXV = null; showScreen('lectures'); try { closeDrawer(); } catch(e){} };
@@ -1163,7 +1163,7 @@
     bar.outerHTML = lxPassBar(x);
   }
   function lxAt(course, day){ return LX.lectures.filter(function(x){ return x.course === course && x.day === day; })[0] || null; }
-  // boss 2026-12-26 «파트 3만 공개입니다» (Parts 1 and 2 open in March 2027): every EA member watches Part 3 Day 0-15, also after the trial
+  // boss 2026-12-26 «파트 3만 공개입니다» (Parts 1 and 2 open in March 2027): every EA member watches Part 3, all days (boss 2026-12-27 «전체 비디오를 프리로»; it was Day 0-15), also after the trial
   // or the membership has ended. The rule itself sits in the database (bootcamp_lecture_free); x.free and free_last come with the list. A lecture shows after he has passed it.
   function lxCan(x){ return !!x && (LX.access !== 'none' || !!x.free); }
   function lxThumb(x){
@@ -1193,11 +1193,11 @@
     if (!LX || !(LX.lectures || []).length){ el.innerHTML = title + '<div class="bc-card">' + esc(L('곧 공개됩니다.', 'Opening soon.')) + '</div>'; return; }
     if (LXV && lxCan(lxAt(LXV.course, LXV.day))) { var pl = LXV.play; LXV.play = false; return lxWatch(lxAt(LXV.course, LXV.day), pl); }
     LXV = null;
-    var full = LX.lectures, cur = tabs ? lxTab(full) : '', all = tabs ? full.filter(function(x){ return x.course === cur; }) : full, free = all.filter(lxCan), ended = LX.access === 'none', lastFree = LX.free_last || (free.length ? free[free.length - 1].day : 0), nx = null, h = title
+    var full = LX.lectures, cur = tabs ? lxTab(full) : '', all = tabs ? full.filter(function(x){ return x.course === cur; }) : full, free = all.filter(lxCan), ended = LX.access === 'none', nx = null, h = title
       + (tabs ? lxTabs(full, cur, adm) + '<div class="lx-h">' + esc(lxName(cur)) + '</div>' : '')
       + (!all.length ? '<div class="bc-card lx-soon"><b>' + esc(L(lxPart(cur) + ' 비디오가 아직 앱에 없습니다', 'No ' + lxPart(cur) + ' lectures in the app yet')) + '</b><span>' + esc(L('비디오를 클라우드플레어에 올리면 여기에 나타납니다. 고객에게는 3월 이후에 엽니다.', 'They appear here after the files are uploaded. Members get them after March.')) + '</span></div>' : '<div class="lx-sub">' + esc(L('다니엘과 에밀리가 실제 IRS 서식을 화면에 펴 놓고 직접 설명합니다. 한 편 10~15분, 영어 강의와 영어 자막입니다. 보고 싶은 강의부터 보세요.',
           'Daniel and Emily open the real IRS forms on screen and explain them in plain words. 10 to 15 minutes each, with English captions. Start with any lecture you like.')) + '</div>');
-    if (ended) h += '<div class="bc-card lx-day" style="margin:0 0 22px;"><div><b>' + esc(free.length ? L('Day ' + lastFree + '까지 비디오 강의는 무료입니다', 'Video lectures up to Day ' + lastFree + ' are free') : L('비디오 강의는 회원 전용입니다', 'Video lectures are for members')) + '</b><span>' + esc(free.length ? L('Pro로 업그레이드하면 모든 강의와 이론, 문제로 이어집니다.', 'Upgrade to Pro for every lecture, with study notes and practice questions.') : L('Pro로 업그레이드하면 모든 강의를 다시 볼 수 있습니다.', 'Upgrade to Pro to watch every lecture again.')) + '</span></div><button class="bc-b" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div>';
+    if (ended) h += '<div class="bc-card lx-day" style="margin:0 0 22px;"><div><b>' + esc(free.length ? L('비디오 강의는 모두 무료입니다', 'Every video lecture is free') : L('비디오 강의는 회원 전용입니다', 'Video lectures are for members')) + '</b><span>' + esc(free.length ? L('Pro로 업그레이드하시고 같은 주제의 이론과 문제까지 공부하세요.', 'Upgrade to Pro and study the same topics with notes and practice questions.') : L('Pro로 업그레이드하면 모든 강의를 다시 볼 수 있습니다.', 'Upgrade to Pro to watch every lecture again.')) + '</span></div><button class="bc-b" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div>';
     if (free.length){
       // the lecture to go on with: the one after the last watched or started, else the first
       var last = -1; free.forEach(function(x, i){ if (x.done || lxPos(x) > 5) last = i; });
