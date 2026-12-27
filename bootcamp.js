@@ -542,7 +542,7 @@
       var a = document.getElementById('bc-sub90'), b = document.getElementById('bc-plan90'), row = function(k, t){ return '<div class="bc-stat"><span>' + esc(k) + '</span><b>' + esc(t) + '</b></div>'; };
       if (a) a.textContent = L('하루 90분: 비디오 강의로 먼저 이해하고(10~15분), 이론을 읽고(30~45분), 같은 주제의 문제를 풉니다(30~45분).', '90 minutes a day: watch the lecture (10–15 min), read the study notes (30–45 min), then answer questions on the same topic (30–45 min).');
       if (b) b.innerHTML = row(L('① 비디오 강의 10~15분', '① Video lecture · 10–15 min'), L('쉬운 설명으로 먼저 이해합니다', 'Understand the topic first')) + row(L('② 이론 30~45분', '② Study notes · 30–45 min'), L('같은 주제를 글로 정리합니다', 'Read the same topic'))
-        + row(L('③ 문제 30~45분', '③ Questions · 30–45 min'), L('배운 내용을 확인합니다', 'Check what you learned')) + row('Day 1 → 90', L('다 풀면 다음 날이 열립니다', 'Finish a day to open the next'));
+        + row(L('③ 문제 30~45분', '③ Questions · 30–45 min'), L('배운 내용을 확인합니다', 'Check what you learned')) + row('Day 1 → 90', L('다 풀고 다음 날로 넘어가세요', 'Finish a day to open the next'));
     });
   }
 
@@ -551,7 +551,7 @@
       return '<div class="bc-card"><h3>' + esc(L('이렇게 진행합니다', 'How it works')) + '</h3>'
         + '<div id="bc-plan90"><div class="bc-stat"><span>' + esc(L('① 이론 30~45분', '① Study notes · 30–45 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
         + '<div class="bc-stat"><span>' + esc(L('② 문제 45~60분', '② Questions · 45–60 min')) + '</span><b>' + esc(L('같은 주제의 문제' + (IS_RE ? ' · 하루 약 20문제' : ''), 'Same topic' + (IS_RE ? ' · about 20 a day' : ''))) + '</b></div>'
-        + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(L('다 풀면 다음 날이 열립니다', 'Finish a day to open the next')) + '</b></div></div></div>';
+        + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(L('다 풀고 다음 날로 넘어가세요', 'Finish a day to open the next')) + '</b></div></div></div>';
     }
     return '<div class="bc-card" style="margin-bottom:14px;"><b>' + esc(L('먼저 Part 순서를 선택해 주세요.', 'First, choose your Part order.')) + '</b>'
       + '<div class="bc-note">' + esc(L('각 Part는 90일 코스입니다. 한 Part를 마친 후 모의고사를 보고 다음 Part로 넘어갑니다.', 'Each Part is a 90-day course. After a Part, take its mock exam, then move to the next Part.')) + '</div></div>'
@@ -610,7 +610,7 @@
       + '</div>'   // boss 2026-12-04: RE note in the map card removed
       + tiles4 + nx
       // boss 2026-12-04: the pace message from the intro pages, at the bottom of the course screen (same approved copy)
-      + '<div class="bc-pace"><p>💡 ' + esc(L('하루 90분은 여유로운 페이스입니다. 오늘의 문제를 완료하면 다음 날의 학습이 바로 열립니다. 더 빠르게 진행하여 Day 90 전에 마칠 수도 있습니다.',
+      + '<div class="bc-pace"><p>💡 ' + esc(L('하루 90분은 여유로운 페이스입니다. 오늘의 문제를 모두 푸시고 바로 다음 날 학습으로 넘어가세요. 더 빠르게 진행하여 Day 90 전에 마칠 수도 있습니다.',
         '90 minutes a day is a comfortable pace. The next day opens as soon as you finish today\'s questions, so you can go faster and finish before Day 90.')) + '</p></div>';
   }
 
@@ -1236,11 +1236,11 @@
   function lxCard(x){
     var c = courseOf(x.course), on = !!(OV && OV.enrollment), nd = c ? nextDay(x.course) : 1, day = Math.max(1, x.day), fin = c && c.done >= c.days, card;
     // the notes and the questions keep the day-by-day order of the course
-    if (!lxAdmin() && EA_ONLY.indexOf(x.course) < 0) card = [L(lxPart(x.course) + ' 부트캠프는 2027년 3월에 열립니다', 'The ' + lxPart(x.course) + ' Crash Course opens in March 2027'), L('이 강의의 이론과 문제도 그때 함께 열립니다. 지금은 비디오를 먼저 보세요.', 'The study notes and questions for this lecture open with it. You can watch the videos now.'), L('강의 목록 보기', 'All lectures'), 'PXBootcamp.lectures()'];
+    if (!lxAdmin() && EA_ONLY.indexOf(x.course) < 0) card = [L(lxPart(x.course) + ' 부트캠프는 2027년 3월에 시작합니다', 'The ' + lxPart(x.course) + ' Crash Course opens in March 2027'), L('이 강의의 이론과 문제도 그때 함께 공부하세요. 지금은 비디오를 먼저 보세요.', 'The study notes and questions for this lecture open with it. You can watch the videos now.'), L('강의 목록 보기', 'All lectures'), 'PXBootcamp.lectures()'];
     else if (LX && LX.access === 'none') card = [L('이 강의의 이론과 문제', 'Study notes and questions for this lecture'), L('Pro로 업그레이드하면 같은 주제의 이론과 문제로 이어집니다.', 'Upgrade to Pro and go on with study notes and questions on the same topic.'), L('Pro 시작하기', 'Upgrade to Pro'), 'showPricingModal()'];
     else if (!on) card = [L('이 강의의 이론과 문제', 'Study notes and questions for this lecture'), L('90일 부트캠프를 시작하면 강의마다 같은 주제의 이론과 문제가 이어집니다.', 'Start the 90-Day Exam Crash Course: each lecture comes with study notes and questions on the same topic.'), L('부트캠프 시작하기', 'Start the course'), 'showScreen(\'bootcamp\')'];
     else if (fin || day <= nd) card = [L('Day ' + day + ' 이론과 문제', 'Day ' + day + ' study notes and questions'), L('방금 본 주제를 글로 정리하고 문제로 확인합니다.', 'Read the same topic, then check yourself with the questions.'), L('Day ' + day + ' 이론과 문제로 가기 →', 'Go to the Day ' + day + ' notes and questions →'), 'PXBootcamp.lectureDay(\'' + esc(x.course) + '\',' + day + ')'];
-    else card = [L('Day ' + day + ' 이론과 문제', 'Day ' + day + ' study notes and questions'), L('이론과 문제는 하루씩 열립니다. 지금은 Day ' + nd + '을 할 차례입니다.', 'Notes and questions open day by day. You are on Day ' + nd + ' now.'), L('Day ' + nd + ' 하러 가기 →', 'Go to Day ' + nd + ' →'), 'PXBootcamp.open(\'' + esc(x.course) + '\',' + nd + ')'];
+    else card = [L('Day ' + day + ' 이론과 문제', 'Day ' + day + ' study notes and questions'), L('이론과 문제는 하루씩 순서대로 공부합니다. 지금은 Day ' + nd + '을 할 차례입니다.', 'Notes and questions open day by day. You are on Day ' + nd + ' now.'), L('Day ' + nd + ' 하러 가기 →', 'Go to Day ' + nd + ' →'), 'PXBootcamp.open(\'' + esc(x.course) + '\',' + nd + ')'];
     if (x.day === 0 && on && !(LX && LX.access === 'none') && (lxAdmin() || EA_ONLY.indexOf(x.course) >= 0)) card[1] = L('안내 비디오를 봤으면 Day 1부터 시작하세요.', 'After the welcome video, start with Day 1.');
     return '<div class="bc-card lx-day"><div><b>' + esc(card[0]) + '</b><span>' + esc(card[1]) + '</span></div><button class="bc-b" onclick="' + card[3] + '">' + esc(card[2]) + '</button></div>';
   }
@@ -1330,7 +1330,7 @@
       + '<div class="bc-pane" id="bc-p1">' + playerHtml() + '<div class="bc-note">' + esc(L('멈춘 곳은 저장됩니다. 다시 들어오면 이어서 볼 수 있습니다. 비디오는 영어로 진행됩니다.', 'We save the place where you stop, so you can pick up from there.')) + '</div></div>'
       + '<div class="bc-pane" id="bc-p2">' + sheets.map(function(code, i){ return '<div class="bc-card bc-sheet" id="bc-sheet-' + i + '"><div class="wr-title">' + esc(titleOf(code)) + '</div><div class="wr-loading">' + esc(L('불러오는 중…', 'Loading…')) + '</div></div>'; }).join('') + '<div id="bc-videos"></div></div>'
       + '<div class="bc-pane" id="bc-p3"><div class="bc-card"><h3 style="font-size:18px;margin-bottom:6px;">' + esc(L('오늘 배운 주제의 ' + ids.length + '문제', ids.length + ' questions on today\'s topics')) + '</h3><div class="bc-note" style="font-size:14.5px;">'
-      + esc(p.ids.length ? L('이미 ' + p.ids.length + '문제를 풀었습니다. 남은 ' + left + '문제부터 이어서 풉니다.', p.ids.length + ' done already. You continue with the other ' + left + '.') : L('비디오와 스터디 노트에서 배운 내용을 바로 확인해 보세요. 다 풀면 다음 날이 열립니다.', 'Check what you learned from the video and the study notes. The next day opens when you finish.')) + '</div></div>' + trialNote + '</div>'
+      + esc(p.ids.length ? L('이미 ' + p.ids.length + '문제를 풀었습니다. 남은 ' + left + '문제부터 이어서 풉니다.', p.ids.length + ' done already. You continue with the other ' + left + '.') : L('비디오와 스터디 노트에서 배운 내용을 바로 확인해 보세요. 다 풀고 다음 날로 넘어가세요.', 'Check what you learned from the video and the study notes. The next day opens when you finish.')) + '</div></div>' + trialNote + '</div>'
       + '<div class="bc-dock"><div class="in" id="bc-dockin"></div></div>';
     var paint = function(){
       var now = STEP[k]; if (!document.getElementById('bc-stepbar')) return;

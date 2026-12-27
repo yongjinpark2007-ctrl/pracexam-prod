@@ -323,7 +323,7 @@
     rpc('redeem_pro_pass', { p_code: code }).then(function(d){
       if (!d || !d.ok){ toast(reasonText(d && d.reason)); return; }
       if (d.result === 'queued'){ extendPaddle(code, after); return; }
-      else toast(L('Pro 30일이 열렸습니다. ' + fmt(String(d.until).slice(0, 10)) + '까지 이용하실 수 있습니다.', '30 days of Pro are now open, until ' + fmt(String(d.until).slice(0, 10)) + '.'));
+      else toast(L('Pro 30일 이용이 시작되었습니다. ' + fmt(String(d.until).slice(0, 10)) + '까지 이용하실 수 있습니다.', '30 days of Pro are now open, until ' + fmt(String(d.until).slice(0, 10)) + '.'));
       try { loadTrialStatus(); } catch(e){}
       loadInfo(); if (after) after();
     }).catch(function(e){ console.warn('redeem_pro_pass', e && e.message); toast(reasonText()); });
