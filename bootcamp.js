@@ -229,6 +229,10 @@
     + '.bc-play{container-type:inline-size;}.bc-cap{position:absolute;left:4%;right:4%;bottom:1%;text-align:center;pointer-events:none;transition:bottom .15s;}.bc-cap[hidden]{display:none;}.bc-play.up .bc-cap{bottom:74px;}'
     + '.bc-cap span{display:inline-block;background:rgba(10,20,26,.86);color:#fff;font-size:14px;font-size:clamp(14px,1.61cqw,34px);font-weight:600;line-height:1.35;padding:.18em .6em .22em;border-radius:.3em;white-space:pre-line;}'
     + '.bc-play .fs{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:10px;background:rgba(10,20,26,.72);color:#fff;font-size:20px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s;}.bc-play.up .fs,.bc-play .fs:focus-visible{opacity:1;pointer-events:auto;}'
+    // big play / pause in the middle (boss 2026-12-27), only with a mouse: phones and tablets have their own. It goes away when the mouse rests, so that a paused slide can be read
+    + '.bc-mid{display:none;position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;padding:0;border:0;border-radius:50%;background:rgba(10,20,26,.66);color:#fff;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s,background .15s;}.bc-mid:hover{background:rgba(10,20,26,.84);}.bc-mid svg{width:42px;height:42px;fill:currentColor;display:block;margin:21px;}.bc-mid .b,.bc-play.on .bc-mid .a{display:none;}.bc-play.on .bc-mid .b{display:block;}'
+    + '@media(hover:hover) and (pointer:fine){.bc-mid{display:block;}.bc-play.act .bc-mid,.bc-play.fresh .bc-mid,.bc-mid:focus-visible{opacity:1;pointer-events:auto;}}'
+    + '.bc-sk{position:absolute;top:50%;transform:translateY(-50%);padding:10px 16px;border-radius:999px;background:rgba(10,20,26,.72);color:#fff;font-size:17px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s;}.bc-sk.l{left:9%;}.bc-sk.r{right:9%;}.bc-sk.go{opacity:1;transition:none;}'
     + '.bc-play:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;margin:0;box-shadow:none;}'
     + '.bc-link{border:0;background:none;color:var(--bc-main);font:inherit;font-size:14.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 0;}'
     + '.bc-part{display:inline-block;background:var(--bc-tint);border:1px solid var(--bc-bd);border-radius:8px;padding:4px 10px;font-size:13.5px;line-height:1.5;color:var(--text-mid);margin:0 0 10px;}'
@@ -965,7 +969,8 @@
     else if (v.webkitEnterFullscreen) try { v.webkitEnterFullscreen(); } catch(e){}   // iPhone
   }
   function playerHtml(){
-    return '<div class="bc-play"><video controls playsinline preload="metadata" controlslist="nodownload nofullscreen" oncontextmenu="return false"></video><div class="bc-cap" aria-hidden="true" hidden><span></span></div><button type="button" class="fs" aria-label="' + esc(L('전체 화면', 'Full screen')) + '">⛶</button></div>'
+    return '<div class="bc-play"><video controls playsinline preload="metadata" controlslist="nodownload nofullscreen" oncontextmenu="return false"></video><div class="bc-cap" aria-hidden="true" hidden><span></span></div><span class="bc-sk l" aria-hidden="true">« ' + esc(L('10초', '10 sec')) + '</span><span class="bc-sk r" aria-hidden="true">' + esc(L('10초', '10 sec')) + ' »</span>'
+      + '<button type="button" class="bc-mid" aria-label="' + esc(L('재생 또는 멈춤', 'Play or pause')) + '"><svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="b" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><button type="button" class="fs" aria-label="' + esc(L('전체 화면', 'Full screen')) + '">⛶</button></div>'
       + '<div class="bc-vbar"><span class="sp" role="group" aria-label="' + esc(L('재생 속도', 'Playback speed')) + '">' + [1, 1.25, 1.5].map(function(r){ return '<button type="button" data-r="' + r + '">' + r + 'x</button>'; }).join('') + '</span>'
       + '<span class="bc-vr"><button type="button" class="bc-o" data-cc hidden aria-pressed="false"></button><button type="button" class="bc-o" data-full aria-label="' + esc(L('전체 화면으로 보기', 'Full screen')) + '">' + lxTwo('⛶ ' + L('전체 화면으로 보기', 'Full screen'), 'full', L('전체 화면', 'Full screen')) + '</button></span></div>';
   }
@@ -995,6 +1000,39 @@
     var up = function(){ play.classList.add('up'); clearTimeout(upT); upT = setTimeout(function(){ if (!v.paused) play.classList.remove('up'); }, 3000); };
     ['pointermove', 'pointerdown', 'keydown'].forEach(function(n){ play.addEventListener(n, up); }); ['play', 'pause', 'seeking'].forEach(function(n){ v.addEventListener(n, up); }); up();
     play.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse' && !v.paused) play.classList.remove('up'); });
+    // the button in the middle, and the keyboard: left / right = 10 seconds, space = play / pause (boss 2026-12-27). No click on the video is needed first
+    var actT = 0, skT = 0, act = function(){ play.classList.add('act'); clearTimeout(actT); actT = setTimeout(function(){ play.classList.remove('act'); }, 2500); };
+    var toggle = function(){ if (!P.ready){ P.play = !P.play; return; } if (v.paused){ var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } else v.pause(); };
+    var skip = function(s){
+      var end = Math.max(0, (v.duration || lec.seconds || 0) - logo - 0.3); if (!P.ready || !end) return; if (s < 0) over = false; else if (over) return;
+      v.currentTime = Math.max(0, Math.min(end, v.currentTime + s));
+      play.querySelectorAll('.bc-sk').forEach(function(b){ b.classList.toggle('go', b.classList.contains(s < 0 ? 'l' : 'r')); }); clearTimeout(skT); skT = setTimeout(function(){ play.querySelectorAll('.bc-sk').forEach(function(b){ b.classList.remove('go'); }); }, 600);
+    };
+    play.classList.add('fresh'); play.querySelector('.bc-mid').onclick = function(e){ toggle(); act(); if (e.detail) this.blur(); };
+    play.addEventListener('pointermove', act); play.addEventListener('pointerleave', function(){ play.classList.remove('act'); });
+    v.addEventListener('play', function(){ play.classList.add('on'); play.classList.remove('fresh'); }); v.addEventListener('pause', function(){ play.classList.remove('on'); });
+    // a mouse click anywhere on the picture does the same. Some browsers do it by themselves, some do not: we look a moment later and act only when nothing has changed.
+    // The bar at the bottom and its menu (three dots) belong to the browser; a click in them looks like a click on the video, so it is left alone
+    var was = null, menuT = 0;
+    v.addEventListener('pointerdown', function(e){ was = e.pointerType === 'mouse' && e.button === 0 ? v.paused : null; });
+    v.addEventListener('click', function(e){
+      var r = v.getBoundingClientRect(), w = was, x = r.right - e.clientX, y = r.bottom - e.clientY; was = null; if (w === null) return;
+      if (x < 340 && y < 400 && (Date.now() - menuT < 15000 || (x < 70 && y > 24 && y < 84))){ menuT = Date.now(); return; }
+      menuT = 0; if (y < 84) return;
+      setTimeout(function(){ if (PLAYER === P && v.paused === w){ toggle(); act(); } }, 40);
+    });
+    var keys = function(e){
+      if (PLAYER !== P){ document.removeEventListener('keydown', keys, true); return; }
+      var k = e.key === 'ArrowLeft' ? -10 : e.key === 'ArrowRight' ? 10 : e.key === ' ' ? 0 : null, g = e.target;
+      if (k === null || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (g && g.closest && (g.closest('input,textarea,select') || g.isContentEditable || (k === 0 && g.closest('button,a,summary,[role="button"]')))) return;
+      // only while the picture is really in view: not on another tab of the day, not under a dialog
+      var r = play.getBoundingClientRect(), m = r.width && document.elementFromPoint(r.left + r.width / 2, Math.max(0, r.top) + Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) / 2);
+      if (!m || !play.contains(m) || play.querySelector('.err')) return;
+      e.preventDefault(); e.stopImmediatePropagation(); up();
+      if (k) skip(k); else if (!e.repeat) toggle();
+    };
+    document.addEventListener('keydown', keys, true);
     paint();
     // English captions (boss 2026-12-22 «영어 자막만 먼저»): /api/lecture/<course>/<day>.en.vtt · the button shows only when the day has captions.
     // First visit: on in the Korean app (the voices are English), off in the English app; after that the member's own choice.
@@ -1028,13 +1066,13 @@
     }, 30000);
     // iPhone: leave its full-screen player when the lecture ends, and have the scrolling part of the page rebuilt, so that the buttons under it take touches again
     var wake = function(){ var c = box.closest ? box.closest('.content') : null; if (!c || !v.webkitEnterFullscreen || play.requestFullscreen) return; var y = c.scrollTop; c.style.overflow = 'hidden'; void c.offsetHeight; requestAnimationFrame(function(){ c.style.overflow = ''; c.scrollTop = y; }); };
-    v.addEventListener('ended', function(){ try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch(e){} setTimeout(wake, 100); setTimeout(wake, 900); });
+    v.addEventListener('ended', function(){ play.classList.add('fresh'); play.classList.remove('on'); try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch(e){} setTimeout(wake, 100); setTimeout(wake, 900); });
     v.addEventListener('webkitendfullscreen', function(){ setTimeout(wake, 100); setTimeout(wake, 900); });
     // Part 3 Day 0-8: the closing logo (last 3.6 s) was joined in another picture size, 1280x720 after 1920x1080, and players break there (Chrome: decode error, every file, 2026-12-23).
     // So these lectures end just before the logo. New files must have ONE picture size from start to end; then they need no line here.
     var logo = course === 'EA-P3' && day <= 8 ? 3.9 : 0, over = false;
     var finish = function(){
-      if (over || PLAYER !== P) return; over = true; try { v.pause(); } catch(e){}
+      if (over || PLAYER !== P) return; over = true; play.classList.add('fresh'); try { v.pause(); } catch(e){}
       try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); else if (document.fullscreenElement) document.exitFullscreen().catch(function(){}); } catch(e){}
       P.lec.done = true; savePlace(true); setTimeout(wake, 100); setTimeout(wake, 900);
     };
