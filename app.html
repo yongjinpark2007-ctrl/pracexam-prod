@@ -5624,6 +5624,12 @@ async function loadFromCloud(){
       count: r.count, correct: r.correct, pct: r.pct,
       question_ids: r.question_ids || []
     }));
+    // boss 2026-12-27: the administrator works on the 2027 edition; sessions of the other edition (C / D) are kept in the database but not listed,
+    // because their questions are not loaded («풀기» could not open them) and the counts beside them are for this edition only.
+    if(S.isAdminUser && S.edition){
+      var _edL = String.fromCharCode(65 + Number(S.edition) - 2024);
+      S.sessions = S.sessions.filter(function(s){ return s.question_ids.some(function(id){ return String(id).charAt(0) === _edL; }); });
+    }
 
     // ── 진행 중 세션 (loadLiveSessionFromCloud 에서 병렬 취득 완료) ──
     if(liveCloud){
