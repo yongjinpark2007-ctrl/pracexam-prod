@@ -631,6 +631,7 @@ html, body {
 @media(hover:hover){.preset-card:hover{border-color:var(--sel-border);}}
 .preset-card.selected{background:var(--sel-bg);border-color:var(--sel-border);}
 .preset-card.empty,.preset-card.setup-locked{opacity:.5;}
+.preset-card.empty{padding:14px;text-align:left;}  /* not the big «.empty» message box further down (boss 2026-12-27) */
 .preset-ico{flex:0 0 42px;height:42px;border-radius:50%;border:1.5px solid var(--border-clr);display:flex;align-items:center;justify-content:center;color:var(--text-main);background:var(--card-bg);}
 .preset-card.selected .preset-ico{border-color:var(--sel-border);color:var(--sel-text);}
 .preset-ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
@@ -644,7 +645,7 @@ html, body {
 .setup-manual-toggle.open .chev{transform:rotate(180deg);}
 #setup-manual.collapsed{display:none;}
 .setup-manual-toggle:not(.open){margin-bottom:32px;}  /* room above the Start Session button (boss 2026-12-06) */
-@media(max-width:640px){.preset-grid{gap:8px;}.preset-card{flex-direction:column;align-items:flex-start;padding:12px;gap:8px;}.setup-manual-toggle small{display:block;margin:2px 0 0;}}
+@media(max-width:640px){.preset-grid{gap:8px;}.preset-card{flex-direction:column;align-items:flex-start;padding:12px;gap:8px;}.preset-card.empty{padding:12px;}.setup-manual-toggle small{display:block;margin:2px 0 0;}}
 .setup-repeat-btn.selected .setup-repeat-sub{color:var(--sel-text);font-weight:700;}
 /* 저장 뱃지 */
 .setup-saved-badge{
