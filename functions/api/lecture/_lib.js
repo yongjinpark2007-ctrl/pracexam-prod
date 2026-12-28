@@ -2,8 +2,8 @@
 // The bucket is bound to the Pages project as LECTURES, so there is no storage key anywhere.
 // Who may watch is decided by the database (bootcamp_lecture): same gate as the notes and the questions of the day.
 // The Supabase address and the publishable key are the same public values that /app already ships.
-const SUPABASE_URL = "https://ufrhvodruulpgnmudzwh.supabase.co";
-const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmcmh2b2RydXVscGdubXVkendoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5OTgyOTYsImV4cCI6MjA5NzU3NDI5Nn0.evW9GggJ2saXHgZah1SRQvSdle7AC5esAnrmpbm5jb8";
+export const SUPABASE_URL = "https://ufrhvodruulpgnmudzwh.supabase.co";
+export const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmcmh2b2RydXVscGdubXVkendoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5OTgyOTYsImV4cCI6MjA5NzU3NDI5Nn0.evW9GggJ2saXHgZah1SRQvSdle7AC5esAnrmpbm5jb8";
 export const COOKIE = "px_lec";
 
 const seen = new Map();              // «this member may watch this day», remembered for 5 minutes per server instance

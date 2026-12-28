@@ -256,7 +256,7 @@
     + '.lx-next .lb{font-size:13px;font-weight:800;color:var(--bc-main);}.lx-next h3{font-size:21px;line-height:1.35;margin:4px 0 6px;color:var(--text-main);}.lx-next p{margin:0 0 14px;font-size:14.5px;color:var(--text-mid);line-height:1.5;}'
     + '.lx-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px;}.lx-tabs button{font:inherit;text-align:left;border:1.5px solid var(--border-clr,#e5e7eb);background:var(--card-bg,#fff);border-radius:12px;padding:11px 16px;cursor:pointer;color:var(--text-main);line-height:1.35;}.lx-tabs button:hover{border-color:var(--bc-main);}.lx-tabs button:focus-visible{outline:3px solid #EE8A2C;outline-offset:2px;}'
     + '.lx-tabs b{display:block;font-size:16px;}.lx-tabs span{font-size:13.5px;color:var(--text-muted);}.lx-tabs button[aria-selected="true"]{background:var(--bc-main);border-color:var(--bc-main);color:#fff;}.lx-tabs button[aria-selected="true"] span{color:#fff;}'
-    + '.lx-adm{display:inline-block;background:#354649;color:#fff;border-radius:7px;font-size:12.5px;font-weight:700;padding:4px 10px;margin:0 0 12px;}.lx-soon{margin:0 0 26px;}.lx-soon b{display:block;font-size:16.5px;margin-bottom:3px;}.lx-soon span{font-size:14.5px;color:var(--text-mid);line-height:1.55;}'
+    + '.lx-adm{display:inline-block;background:#354649;color:#fff;border-radius:7px;font-size:12.5px;font-weight:700;padding:4px 10px;margin:0 0 12px;}.lx-pc{margin:0 0 24px;padding:14px 18px;}.lx-pc b{font-size:15.5px;}.lx-pc p{margin:2px 0 10px;font-size:13px;color:var(--text-mid);line-height:1.5;}.lx-pc table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;}.lx-pc th{font-size:12px;font-weight:700;color:var(--text-mid);}.lx-pc th,.lx-pc td{padding:6px 4px;text-align:right;border-top:1px solid var(--border-clr);}.lx-pc th:first-child,.lx-pc td:first-child{text-align:left;}.lx-pc tr.s td{font-weight:700;}.lx-soon{margin:0 0 26px;}.lx-soon b{display:block;font-size:16.5px;margin-bottom:3px;}.lx-soon span{font-size:14.5px;color:var(--text-mid);line-height:1.55;}'
     + '.lx-h + .lx-sub{margin-top:-6px;}.lx-yt .lx-by{font-size:13.5px;font-weight:700;color:var(--text-muted);margin:0 0 4px;}'
     + '.lx-h{font-size:18px;font-weight:800;color:var(--text-main);margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;}.lx-h span{font-size:13.5px;font-weight:600;color:var(--text-muted);}'
     + '.lx-yt{background:var(--card-bg,#fff);border-color:var(--border-clr,#e5e7eb);}'
@@ -1215,6 +1215,18 @@
   }
   // boss 2026-12-25: every lecture shows whether he has passed it, and his «Pass» button passes it. In a course that is open to members (Part 3) passing also opens the lecture;
   // in Parts 1 and 2 it only marks it: members see NOTHING of Parts 1 and 2 until March 2027 (boss 2026-12-26). The rule itself sits in the database (bootcamp_lecture_pass), administrator only.
+  // boss 2026-12-28: how often the public lectures (homepage, Part 3 Day 0-7, no sign-up) were played. Numbers only, administrator only (lecture_public_plays_admin).
+  var LXPC = null;
+  function lxPlays(){
+    if (!LXPC || !LXPC.days) return '';
+    var t = { plays: 0, week: 0, half: 0, finished: 0 }, ks = ['plays', 'week', 'half', 'finished'];
+    var rows = LXPC.days.map(function(x){ ks.forEach(function(k){ t[k] += x[k]; }); return '<tr><td>Day ' + x.day + '</td>' + ks.map(function(k){ return '<td>' + x[k] + '</td>'; }).join('') + '</tr>'; }).join('');
+    return '<div class="bc-card lx-pc"><b>' + esc(L('홈페이지 공개 강의 재생 횟수', 'Plays of the public lectures on the homepage')) + '</b><p>'
+      + esc(LXPC.since ? L(LXPC.since + '부터 센 숫자 · 관리자 재생은 뺐습니다', 'Counted since ' + LXPC.since + ' · without the administrator') : L('아직 재생 기록이 없습니다', 'No plays yet')) + '</p><table><tr><th></th><th>'
+      + [L('재생', 'Plays'), L('최근 7일', 'Last 7 days'), L('절반까지', 'Half'), L('끝까지', 'To the end')].map(esc).join('</th><th>') + '</th></tr>' + rows
+      + '<tr class="s"><td>' + esc(L('합계', 'Total')) + '</td>' + ks.map(function(k){ return '<td>' + t[k] + '</td>'; }).join('') + '</tr></table></div>';
+  }
+  function lxPlaysLoad(){ rpc('lecture_public_plays_admin').then(function(d){ LXPC = d; var b = document.getElementById('lx-pc'); if (b) b.innerHTML = lxPlays(); }).catch(function(){}); }
   function lxBadge(x){ return x.passed == null ? '' : '<span class="lx-pb' + (x.passed ? ' ok' : '') + '">' + esc(x.passed ? L('합격', 'Passed') : L('검토 전', 'To review')) + '</span>'; }
   function lxCount(xs){ var ok = xs.filter(function(x){ return x.passed; }).length, no = xs.length - ok; return L('합격 ' + ok + '편 · 검토 전 ' + no + '편', ok + ' passed · ' + no + ' to review'); }
   function lxPassBar(x){
@@ -1262,7 +1274,7 @@
     if (LXV && lxCan(lxAt(LXV.course, LXV.day))) { var pl = LXV.play; LXV.play = false; return lxWatch(lxAt(LXV.course, LXV.day), pl); }
     LXV = null;
     var full = LX.lectures, cur = tabs ? lxTab(full) : '', all = tabs ? full.filter(function(x){ return x.course === cur; }) : full, free = all.filter(lxCan), ended = LX.access === 'none', nx = null, h = title
-      + (tabs ? lxTabs(full, cur, adm) + '<div class="lx-h">' + esc(lxName(cur)) + '</div>' : '')
+      + (tabs ? lxTabs(full, cur, adm) + (adm && cur === 'EA-P3' ? '<div id="lx-pc">' + lxPlays() + '</div>' : '') + '<div class="lx-h">' + esc(lxName(cur)) + '</div>' : '')
       + (!all.length ? '<div class="bc-card lx-soon"><b>' + esc(L(lxPart(cur) + ' 비디오가 아직 앱에 없습니다', 'No ' + lxPart(cur) + ' lectures in the app yet')) + '</b><span>' + esc(L('비디오를 클라우드플레어에 올리면 여기에 나타납니다. 고객에게는 3월 이후에 엽니다.', 'They appear here after the files are uploaded. Members get them after March.')) + '</span></div>' : '<div class="lx-sub">' + esc(L('다니엘과 에밀리의 대화로 편하게 배우는 세법. 어려운 규정을 생활 속 이야기로 쉽게 풀어 드립니다. 실제 IRS 서식도 화면에 펴 놓고 쉬운 말로 설명해 드립니다. 한 편 10~15분, 영어 강의와 영어 자막입니다. 보고 싶은 강의부터 보세요.',
           'Tax Law, Demystified. Daniel and Emily talk through the hard rules with everyday stories, light and easy to follow. They open the real IRS forms on screen and demystify them in plain words. 10 to 15 minutes each, with English captions. Start with any lecture you like.')) + '</div>');
     if (ended) h += '<div class="bc-card lx-day" style="margin:0 0 22px;"><div><b>' + esc(free.length ? L('비디오 강의는 모두 무료입니다', 'Every video lecture is free') : L('비디오 강의는 회원 전용입니다', 'Video lectures are for members')) + '</b><span>' + esc(free.length ? L('Pro로 업그레이드하시고 같은 주제의 이론과 문제까지 공부하세요.', 'Upgrade to Pro and study the same topics with notes and practice questions.') : L('Pro로 업그레이드하면 모든 강의를 다시 볼 수 있습니다.', 'Upgrade to Pro to watch every lecture again.')) + '</span></div><button class="bc-b" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div>';
@@ -1297,7 +1309,7 @@
     // the Tax Credits series is public on YouTube (same block as the public list /ea/lectures/)
     // It is NOT part of the Crash Course and has other hosts, so Daniel and Emily must not be named above it as if they taught it (boss 2026-12-23).
     if (!tabs || cur === 'EA-P1') h += '<div class="lx-h">' + esc(L('Part 1 세액공제 비디오 강의', 'Part 1 Tax Credits Video Lectures')) + '</div><div class="lx-next lx-yt"><a class="lx-th" href="https://www.youtube.com/playlist?list=PLA73YHgJ5qkI" target="_blank" rel="noopener" aria-label="' + esc(L('세액공제 강의 유튜브에서 보기', 'Watch the Tax Credits series on YouTube')) + '"><img src="/img/ea-credits-series.webp" width="960" height="540" alt="" loading="lazy"></a><div><h3>' + esc(L('세액공제 강의 시리즈', 'Tax Credits Series')) + '</h3><div class="lx-by">' + esc(L('부트캠프와 별도 시리즈 · 진행자가 다릅니다', 'Separate from the Crash Course · different hosts')) + '</div><p>' + esc(L('시험에 자주 나오고 헷갈리기 쉬운 세액공제를 한 편에 하나씩 설명합니다. 영어 강의입니다.', 'The credits that are easy to mix up on the exam, one at a time.')) + '</p><a class="bc-o" style="display:inline-block;text-decoration:none;" href="https://www.youtube.com/playlist?list=PLA73YHgJ5qkI" target="_blank" rel="noopener">' + esc(L('YouTube에서 보기', 'Watch on YouTube')) + '</a></div></div>';
-    el.innerHTML = h; if (!keep) lxTop();
+    el.innerHTML = h; if (adm && cur === 'EA-P3') lxPlaysLoad(); if (!keep) lxTop();
   }
   function lxTop(){ var c = document.querySelector('.content'); if (c) c.scrollTop = 0; try { window.scrollTo(0, 0); } catch(e){} }   // the app scrolls inside .content
   // the card under the video («Day N notes and questions»): it needs the course overview, so it may come a moment after the video
