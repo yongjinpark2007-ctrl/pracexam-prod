@@ -6985,9 +6985,10 @@ function paintDashVideos(el, row, l, nLocked){
       '<div class="lec-media" id="dv-bcl-media"><button type="button" onclick="dvLectureBack();return pxPlayLecture(this)" aria-label="' + vidT('부트캠프 Day 0 강의 재생', 'Play the Crash Course Day 0 lecture') + '">' +
         '<img src="/img/lecture/ea-crash-course-day00-640.webp" srcset="/img/lecture/ea-crash-course-day00-640.webp 640w, /img/lecture/ea-crash-course-day00.webp 1280w" sizes="(max-width:640px) 100vw, 460px" width="1280" height="720" alt="" loading="lazy">' +
         '<span class="lec-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' + vidT('Day 0 보기 · 12분', 'Watch Day 0 · 12 min') + '</span></button></div>' +
-      '<div><div class="dv-lb">' + vidT('세법이 쉬워지는 부트캠프', 'Tax law made easier') + '</div>' +
+      '<div>' + vidT('<div class="dv-lb">세법이 쉬워지는 부트캠프</div>', '') +
         '<h3>' + vidT('무료 90일 부트캠프 비디오&nbsp;강의', 'Free 90-Day Crash Course Video&nbsp;Lectures') + '</h3>' +
-        '<p class="dv-desc">' + vidT('다니엘과 에밀리가 실제 IRS 서식을 화면에 펴 놓고 쉬운 말로 직접 설명합니다. 영어 강의이며, 새로운 비디오가 계속 업데이트됩니다.', 'Daniel and Emily open the real IRS forms on screen and explain them in plain words. New videos are added all the time.') + '</p>' +
+        '<p class="lec-pitch"><b>' + vidT('다니엘과 에밀리의 대화로 편하게 배우는 세법', 'Tax Law, Demystified') + '</b><br>' + vidT('어려운 규정을 생활 속 이야기로 쉽게 풀어 드립니다.', 'Daniel and Emily talk through the hard rules with everyday stories, light and easy to follow.') + '</p>' +
+        '<p class="dv-desc">' + vidT('실제 IRS 서식도 화면에서 함께 봅니다. 영어 강의이며, 새로운 비디오가 계속 업데이트됩니다.', 'You see the real IRS forms on screen. New videos are added all the time.') + '</p>' +
       '<div class="dv-btns"><button type="button" class="dv-btn p" onclick="PXBootcamp.lectures()">' + vidT('강의 모두 보기', 'See all lectures') + '</button><button type="button" class="dv-btn s" onclick="showScreen(\'bootcamp\')">' + vidT('90일 부트캠프 열기', 'Open the Crash Course') + '</button></div></div>' +
     '</div>';
   el.innerHTML =
@@ -12698,7 +12699,7 @@ document.addEventListener('click', function(ev){
   if (code) { try { openWarRoomTopic(code); } catch(e){} }
 });
 </script>
-<link rel="stylesheet" href="/lecture-card.css?v=20261222"><script src="/lecture-card.js?v=20261222" defer></script>
-<script src="/bootcamp.js?v=20261227h" defer></script>
+<link rel="stylesheet" href="/lecture-card.css?v=20261227p"><script src="/lecture-card.js?v=20261222" defer></script>
+<script src="/bootcamp.js?v=20261227i" defer></script>
 </body>
 </html>

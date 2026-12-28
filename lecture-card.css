@@ -23,3 +23,8 @@
 @media(min-width:901px){.bc-day.bc-day4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:561px) and (max-width:900px){.bc-day.bc-day4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:901px){.bcl-sec .bcl-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* pitch line above the lead (boss 2026-12-27): what makes our lectures different, two people talking and everyday stories */
+.lec-pitch{border-left:4px solid #E8590C;padding:1px 0 1px 14px;margin:0 0 14px;font-size:16px;line-height:1.5;word-break:keep-all;}
+.lec-pitch b{font-size:18px;}
+.dv-bcl .lec-pitch{padding-left:12px;margin:6px 0 8px;font-size:14px;color:var(--text-main);}
+.dv-bcl .lec-pitch b{font-size:15px;}
