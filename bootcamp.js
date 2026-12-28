@@ -157,6 +157,7 @@
     + '.bc-chip{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;}.bc-chip.done{background:var(--bc-main);color:#fff;}.bc-chip.now{background:#fff;color:var(--bc-main);box-shadow:inset 0 0 0 1.5px var(--bc-main);}.bc-chip.locked{background:#EFE7E0;color:#8A7766;}'
     + '.bc-sel-tt{margin:0;font-size:14px;line-height:1.5;min-height:3em;word-break:keep-all;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text-main);}.bc-sel.locked .bc-sel-tt{color:#6E6259;}'
     + '.bc-sel-again{border:1.5px solid var(--bc-main);background:#fff;color:var(--bc-main);font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:6px 14px;cursor:pointer;}'
+    + '.bc-flow{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;margin-top:5px;font-size:14px;line-height:1.5;color:var(--text-main);}.bc-flow span{white-space:nowrap;}.bc-flow i{font-style:normal;color:var(--bc-main);font-weight:700;}.bc-sel.locked .bc-flow{color:#6E6259;}.bc-sel-body.v{min-height:4.9em;}.bc-sel-body.v .bc-sel-tt{min-height:0;}'
     + '.bc-sel-ft{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px;}'
     + '.bc-sel-lock{font-size:13px;color:#8A7766;}'
     + '.bc-sel-today{border:0;background:none;color:var(--bc-main);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;}'
@@ -241,6 +242,12 @@
     + '.bc-part{display:inline-block;background:var(--bc-tint);border:1px solid var(--bc-bd);border-radius:8px;padding:4px 10px;font-size:13.5px;line-height:1.5;color:var(--text-mid);margin:0 0 10px;}'
     + '.bc-ov .box.bc-vbox{width:min(1100px,100%);}'
     + '.bc-day0{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;}.bc-day0 b{display:block;font-size:15.5px;}.bc-day0 span{font-size:13.5px;color:var(--text-muted);line-height:1.5;}'
+    // boss 2026-12-27: the sub-logo «Tax Law, Demystified» with Daniel and Emily; after the video was watched the box is one slim row again
+    // the Crash Course title is always bigger than the sub-logo (boss 2026-12-27 «부트 캠프 크래시 코스 제목이 먼저 더 중요합니다»)
+    + '.bc-day0.big{position:relative;overflow:hidden;display:block;background:#FBF7F1;border-color:#F3E6D6;padding:20px 24px;min-height:236px;}.bc-day0.big .tx,.bc-day0.big button{position:relative;z-index:1;}.bc-day0.big .tx{max-width:400px;}'
+    + '.bc-day0.big strong{display:block;font-size:25px;font-weight:800;line-height:1.25;letter-spacing:-.4px;color:#354649;word-break:keep-all;}.bc-day0.big .tx img{display:block;width:142px;height:auto;margin:8px 0 14px -3px;}.bc-day0.big b{color:#232e30;}.bc-day0.big span{color:#4E5C66;}.bc-day0.big button{margin-top:12px;}'
+    + '.bc-day0.big .pt{position:absolute;right:0;top:0;bottom:0;width:60%;background:url(/img/lecture/hosts-talking.webp) right 30%/cover no-repeat;-webkit-mask:linear-gradient(90deg,transparent,#000 38%);mask:linear-gradient(90deg,transparent,#000 38%);}'
+    + '@media(max-width:700px){.bc-day0.big .pt{position:static;width:auto;height:170px;margin:-20px -24px 10px;background-position:50% 25%;-webkit-mask:linear-gradient(180deg,#000 70%,transparent);mask:linear-gradient(180deg,#000 70%,transparent);}.bc-day0.big .tx{max-width:none;}}'
     + '#bc-vid-badge{margin-left:8px;border:1px solid #F2C39C;background:#fff;color:#C2561A;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}'
     // «Video Lectures» screen (boss 2026-12-23): every lecture in one place, no need to go through the days
     + '#screen-lectures{max-width:1168px;word-break:keep-all;overflow-wrap:break-word;}#lx-root{max-width:1120px;margin:0 auto;padding-bottom:40px;}'
@@ -376,7 +383,8 @@
     var p = part(code, nd), qn = dayQ(code, nd), resume = p.ids.length > 0 && p.ids.length < qn;
     var finished = done >= c.days;
     var line = '<b>Day ' + (finished ? c.days : nd) + ' / ' + c.days + '</b> · ' + esc(L('남은 날 ' + (c.days - done) + '일', (c.days - done) + ' days left')) + (sk ? ' · 🔥 ' + esc(L(sk + '일 연속', sk + '-day streak')) : '');
-    var today = finished ? '' : '<div class="today">📖 ' + esc(L('오늘: ', 'Today: ')) + esc(dayTopics(code, nd) || ('Day ' + nd)) + ' · ' + esc(L(qn + '문제', qn + ' questions')) + '</div>';
+    var flow = dash ? '' : dayFlow(code, nd, L(qn + '문제', qn + ' questions'));
+    var today = finished ? '' : '<div class="today">' + (flow ? '' : '📖 ') + esc(L('오늘: ', 'Today: ')) + esc(dayTopics(code, nd) || ('Day ' + nd)) + (flow || ' · ' + esc(L(qn + '문제', qn + ' questions'))) + '</div>';
     var btn = finished
       ? '<button class="bc-b go" onclick="event.stopPropagation();showScreen(\'bootcamp\')">' + esc(L('다음 단계 보기', 'Next steps')) + ' →</button>'
       : resume
@@ -538,7 +546,7 @@
     // boss 2026-12-03 «중복내용이 너무 많아요»: the start view says each thing once — no page subtitle here, the card and the 3 steps carry it
     if (!OV.enrollment){ el.innerHTML = '<div class="section-title">' + esc(NAME()) + '</div>' + (SINGLE ? heroHtml('map') : '') + startHtml(courses); lecTexts((courses[0] || {}).code); return; }
     el.innerHTML = head + mapHtml();
-    welcomeCard(curCourse()); lecTexts(curCourse());
+    welcomeCard(curCourse()); lecTexts(curCourse()); dayLecs();
   }
 
   // boss 2026-12-22: the 90 minutes = video 10–15 · notes 30–45 · questions 30–45. Said only when lectures are open to this member (Day 0 exists for them).
@@ -717,6 +725,24 @@
         + '<text x="' + h[0] + '" y="' + (h[1] - 14.5) + '" text-anchor="middle">' + esc(L('현재 위치', 'You are here')) + '</text></g>'; }
     return out + '</svg></div>';
   }
+  // boss 2026-12-27 «주제하고 퀘스천 넘버가 있는데 비디오가 빠져있네요»: a day with a video lecture shows all three steps, video → study notes → questions
+  var DLEC = {}, DLECU = null;      // course → { day: seconds }, from the same list as the video lecture menu
+  function dayFlow(course, day, qs){
+    var x = DLEC[course] && DLEC[course][day]; if (!x) return '';
+    return '<div class="bc-flow"><span>🎬 ' + esc(L('비디오 강의 ' + vmin(x) + '분', 'Video lecture ' + vmin(x) + ' min')) + '</span><i>→</i><span>📖 ' + esc(L('이론', 'Study notes')) + '</span><i>→</i><span>✍️ ' + esc(qs) + '</span></div>';
+  }
+  function dayLecs(){
+    var uid = (SB_USER && SB_USER.id) || '';
+    if (IS_RE || DLECU === uid) return;
+    rpc('bootcamp_lecture_list', { p_track: TRACK }).then(function(d){
+      DLEC = {}; ((d && d.lectures) || []).forEach(function(x){ if (x.seconds && (d.access !== 'none' || x.free)) (DLEC[x.course] = DLEC[x.course] || {})[x.day] = x; });
+      DLECU = uid;
+      var h = document.querySelector('#bc-root .bc-hero'), b = document.getElementById('bc-selcard'), cur = curCourse();
+      if (!b || !cur || !SEL) return;      // another screen was opened meanwhile
+      if (h) h.outerHTML = heroHtml('map');
+      b.innerHTML = selCardHtml(cur, SEL.day);
+    }, function(){});
+  }
   function selCardHtml(cur, d){
     // boss 2026-12-04 «깔끔하게 정리»: arrows at the card edges, Day + one status, topics one per line, one small meta line, one action
     var c = courseOf(cur); if (!c) return '';
@@ -727,6 +753,7 @@
     var chip = { done: L('완료', 'Done'), now: L('오늘', 'Today'), locked: L('잠김', 'Locked') }[st];
     var titles = (row[1] || []).map(titleOf).filter(Boolean);
     var meta = row[3] + L('문제', ' questions') + (row[2] ? ' · ' + (IS_RE ? L('다시 읽기', 're-read') : L('문제풀이 추가 학습', 'extra practice')) : '');
+    var flow = dayFlow(cur, d, meta);
     var foot = st === 'locked'
       ? '<div class="bc-sel-ft"><span class="bc-sel-lock">🔒 ' + esc(L('이전 날의 학습을 먼저 완료해 주세요.', 'Finish the previous day first.')) + '</span>'
         + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로 이동', 'Today')) + ' →</button>' : '') + '</div>'
@@ -735,7 +762,7 @@
       : '<div class="bc-sel-ft"><button class="bc-sel-again" onclick="PXBootcamp.open(\'' + esc(cur) + '\',' + d + ')">' + esc(L('다시 보기', 'Open again')) + '</button>'
         + (nd <= last ? '<button class="bc-sel-today" onclick="PXBootcamp.sel(' + nd + ')">' + esc(L('오늘로 이동', 'Today')) + ' →</button>' : '') + '</div>';
     // boss 2026-12-04 «중복이 되더라도 Day1에도 … 동일하게»: every day, today included, shows the same content
-    var body = '<div class="bc-sel-body"><div class="bc-sel-tt" title="' + esc(titles.join(' · ')) + '">📖 ' + esc(titles.join(' · ') + ' · ' + meta) + '</div>' + foot + '</div>';
+    var body = '<div class="bc-sel-body' + (flow ? ' v' : '') + '"><div class="bc-sel-tt" title="' + esc(titles.join(' · ')) + '">' + (flow ? esc(titles.join(' · ')) : '📖 ' + esc(titles.join(' · ') + ' · ' + meta)) + '</div>' + flow + foot + '</div>';
     return '<div class="bc-sel ' + st + '">'
       + '<button class="bc-sel-nav" aria-label="prev"' + (d <= 1 ? ' disabled' : '') + ' onclick="PXBootcamp.sel(' + (d - 1) + ')">‹</button>'
       + '<div class="bc-sel-main"><div class="bc-sel-hd"><b>Day ' + d + '</b><span class="bc-chip ' + st + '">' + esc(chip) + '</span></div>' + body + '</div>'
@@ -1405,7 +1432,7 @@
     if (IS_RE || !course) return;
     loadLecture(course, 0).then(function(lec){
       var box = document.getElementById('bc-day0'); if (!box || !lec) return;
-      box.innerHTML = '<div class="bc-card bc-day0"><div><b>▶ ' + esc(L('Day 0 · 시작하기 전에 보는 비디오', 'Day 0 · Watch this before you start')) + '</b><span>' + esc(L('시험과 90일 코스를 한눈에 소개합니다 · ' + vmin(lec) + '분', 'The exam and the 90-day course at a glance · ' + vmin(lec) + ' min')) + (lec.done ? ' · ✓' : '') + '</span></div>'
+      box.innerHTML = '<div class="bc-card bc-day0' + (lec.done ? '' : ' big') + '">' + (lec.done ? '' : '<div class="pt" aria-hidden="true"></div>') + '<div class="tx">' + (lec.done ? '' : '<strong>' + esc(L('무료 90일 부트캠프 비디오\u00a0강의', 'Free 90-Day Crash Course Video\u00a0Lectures')) + '</strong><img src="/img/brand/tax-law-demystified.png" width="900" height="260" alt="Tax Law, Demystified">') + '<b>▶ ' + esc(L('Day 0 · 시작하기 전에 보는 비디오', 'Day 0 · Watch this before you start')) + '</b><span>' + esc(L('시험과 90일 코스를 한눈에 소개합니다 · ' + vmin(lec) + '분', 'The exam and the 90-day course at a glance · ' + vmin(lec) + ' min')) + (lec.done ? ' · ✓' : '') + '</span></div>'
         + '<button class="' + (lec.done ? 'bc-o' : 'bc-b') + '" onclick="PXBootcamp.open(\'' + esc(course) + '\',0)">' + esc(lec.done ? L('다시 보기', 'Watch again') : L('비디오 보기', 'Watch')) + '</button></div>';
     });
   }

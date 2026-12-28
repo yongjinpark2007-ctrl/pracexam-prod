@@ -28,3 +28,5 @@
 .lec-pitch b{font-size:18px;}
 .dv-bcl .lec-pitch{padding-left:12px;margin:6px 0 8px;font-size:14px;color:var(--text-main);}
 .dv-bcl .lec-pitch b{font-size:15px;}
+.lec-logo{display:block;width:150px;height:auto;margin:8px 0 10px -3px;}
+.lec-pitch.lp{border-left:0;padding-left:0;margin:0 0 10px;}
