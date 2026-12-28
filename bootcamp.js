@@ -433,7 +433,7 @@
         var at = document.getElementById(m[0]); if (!at || !at.parentNode) return;
         var bt = document.createElement('button'); bt.type = 'button'; bt.className = m[1]; bt.id = m[2];
         bt.onclick = function(){ LXV = null; showScreen('lectures'); try { closeDrawer(); } catch(e){} };
-        bt.innerHTML = ICON_LEC.replace('class="nav-ico"', 'class="' + m[3] + '"') + '<span>' + esc(LECN()) + '</span>';
+        bt.innerHTML = ICON_LEC.replace('class="nav-ico"', 'class="' + m[3] + '"') + '<span>' + esc(LECM()) + '</span>';
         at.parentNode.insertBefore(bt, at.nextSibling);
       });
     }
@@ -445,7 +445,7 @@
         try {
           var sp = document.querySelector('#nav-bootcamp span'); if (sp) sp.textContent = L('부트캠프', 'Crash Course');
           var sm = document.querySelector('#mob-bootcamp span'); if (sm) sm.textContent = L('부트캠프', 'Crash Course');
-          ['#nav-lectures span', '#mob-lectures span'].forEach(function(q){ var e = document.querySelector(q); if (e) e.textContent = LECN(); });
+          ['#nav-lectures span', '#mob-lectures span'].forEach(function(q){ var e = document.querySelector(q); if (e) e.textContent = LECM(); });
           if (typeof window.updateResumeBadge === 'function' && document.getElementById('resume-badge')) window.updateResumeBadge();
           try { [].forEach.call(document.querySelectorAll('.bc-ov'), function(o){ if (o._relang && o._pl !== (en() ? 'en' : 'ko')) o._relang(); }); } catch(e){}
           try { sessionLabel(); } catch(e){}
@@ -1155,7 +1155,8 @@
   // The course itself stays day by day: notes and questions open as before, and watching here does not finish a day (it only ticks its video step).
   var LX = null, LXV = null, LXU = null, LXGO = 0;      // the list from the server · the lecture on screen {course, day}
   var ICON_LEC = '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M10 8l5 2.5-5 2.5z"/><path d="M8 21h8"/></svg>';
-  function LECN(){ return L('비디오 강의', 'Video Lectures'); }
+  function LECM(){ return L('비디오 강의', 'Video Lectures'); }      // short name, only for the menu
+  function LECN(){ return L('90일 부트캠프 비디오 강의', '90-Day Crash Course Video Lectures'); }      // boss 2026-12-28: customer copy always names the course with it
   // boss 2026-12-26 «묶음으로 펼쳐 보이게»: 90 lectures in one list are too long, so they stand in the 12 units of the course (same units as /ea/podcast/). [first day, last day, KO, EN]
   var LX_UNITS = {
     'EA-P1': [[0, 5, "첫걸음: 납세자 정보·신고 의무·신고 지위", "First Steps: Who Files, When and How"],
@@ -1278,7 +1279,7 @@
       + (tabs ? lxTabs(full, cur, adm) + (adm && cur === 'EA-P3' ? '<div id="lx-pc">' + lxPlays() + '</div>' : '') + '<div class="lx-h">' + esc(lxName(cur)) + '</div>' : '')
       + (!all.length ? '<div class="bc-card lx-soon"><b>' + esc(L(lxPart(cur) + ' 비디오가 아직 앱에 없습니다', 'No ' + lxPart(cur) + ' lectures in the app yet')) + '</b><span>' + esc(L('비디오를 클라우드플레어에 올리면 여기에 나타납니다. 고객에게는 3월 이후에 엽니다.', 'They appear here after the files are uploaded. Members get them after March.')) + '</span></div>' : '<div class="lx-sub">' + esc(L('다니엘과 에밀리의 대화로 편하게 배우는 세법. 어려운 규정을 생활 속 이야기로 쉽게 풀어 드립니다. 실제 IRS 서식도 화면에 펴 놓고 쉬운 말로 설명해 드립니다. 한 편 10~15분, 영어 강의와 영어 자막입니다. 보고 싶은 강의부터 보세요.',
           'Tax Law, Demystified. Daniel and Emily talk through the hard rules with everyday stories, light and easy to follow. They open the real IRS forms on screen and demystify them in plain words. 10 to 15 minutes each, with English captions. Start with any lecture you like.')) + '</div>');
-    if (ended) h += '<div class="bc-card lx-day" style="margin:0 0 22px;"><div><b>' + esc(free.length ? L('비디오 강의는 모두 무료입니다', 'Every video lecture is free') : L('비디오 강의는 회원 전용입니다', 'Video lectures are for members')) + '</b><span>' + esc(free.length ? L('Pro로 업그레이드하시고 같은 주제의 이론과 문제까지 공부하세요.', 'Upgrade to Pro and study the same topics with notes and practice questions.') : L('Pro로 업그레이드하면 모든 강의를 다시 볼 수 있습니다.', 'Upgrade to Pro to watch every lecture again.')) + '</span></div><button class="bc-b" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div>';
+    if (ended) h += '<div class="bc-card lx-day" style="margin:0 0 22px;"><div><b>' + esc(free.length ? L('90일 부트캠프 비디오 강의는 모두 무료입니다', 'Every 90-Day Crash Course video lecture is free') : L('90일 부트캠프 비디오 강의는 회원 전용입니다', '90-Day Crash Course video lectures are for members')) + '</b><span>' + esc(free.length ? L('Pro로 업그레이드하시고 같은 주제의 이론과 문제까지 공부하세요.', 'Upgrade to Pro and study the same topics with notes and practice questions.') : L('Pro로 업그레이드하면 모든 강의를 다시 볼 수 있습니다.', 'Upgrade to Pro to watch every lecture again.')) + '</span></div><button class="bc-b" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div>';
     if (free.length){
       // the lecture to go on with: the one after the last watched or started, else the first
       var last = -1; free.forEach(function(x, i){ if (x.done || lxPos(x) > 5) last = i; });
