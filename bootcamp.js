@@ -565,7 +565,7 @@
     if (SINGLE){
       return '<div class="bc-card"><h3>' + esc(L('이렇게 진행합니다', 'How it works')) + '</h3>'
         + '<div id="bc-plan90"><div class="bc-stat"><span>' + esc(L('① 이론 30~45분', '① Study notes · 30–45 min')) + '</span><b>' + esc(L('그날 주제의 이론을 읽습니다', 'Read the day\'s topic')) + '</b></div>'
-        + '<div class="bc-stat"><span>' + esc(L('② 문제 45~60분', '② Questions · 45–60 min')) + '</span><b>' + esc(L('같은 주제의 문제' + (IS_RE ? ' · 하루 약 20문제' : ''), 'Same topic' + (IS_RE ? ' · about 20 a day' : ''))) + '</b></div>'
+        + '<div class="bc-stat"><span>' + esc(L('② 문제 45~60분', '② Questions · 45–60 min')) + '</span><b>' + esc(L('같은 주제의 문제' + (IS_RE ? ' · 하루 약 15문제' : ''), 'Same topic' + (IS_RE ? ' · about 15 a day' : ''))) + '</b></div>'
         + '<div class="bc-stat"><span>' + esc(L('③ Day 1 → 90', '③ Day 1 → 90')) + '</span><b>' + esc(L('다 풀고 다음 날로 넘어가세요', 'Finish a day to open the next')) + '</b></div></div></div>';
     }
     return '<div class="bc-card" style="margin-bottom:14px;"><b>' + esc(L('먼저 Part 순서를 선택해 주세요.', 'First, choose your Part order.')) + '</b>'
