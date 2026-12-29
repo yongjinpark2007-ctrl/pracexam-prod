@@ -1098,9 +1098,9 @@
     var wake = function(){ var c = box.closest ? box.closest('.content') : null; if (!c || !v.webkitEnterFullscreen || play.requestFullscreen) return; var y = c.scrollTop; c.style.overflow = 'hidden'; void c.offsetHeight; requestAnimationFrame(function(){ c.style.overflow = ''; c.scrollTop = y; }); };
     v.addEventListener('ended', function(){ play.classList.add('fresh'); play.classList.remove('on'); try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch(e){} setTimeout(wake, 100); setTimeout(wake, 900); });
     v.addEventListener('webkitendfullscreen', function(){ setTimeout(wake, 100); setTimeout(wake, 900); });
-    // Part 3 Day 0-8: the closing logo (last 3.6 s) was joined in another picture size, 1280x720 after 1920x1080, and players break there (Chrome: decode error, every file, 2026-12-23).
-    // So these lectures end just before the logo. New files must have ONE picture size from start to end; then they need no line here.
-    var logo = course === 'EA-P3' && day <= 8 ? 3.9 : 0, over = false;
+    // Every lecture now plays to its last second, the closing logo too. From 2026-12-23 to 12-29 Part 3 Day 0-8 ended 3.9 s early, because their logo had another picture size (1280x720) and
+    // players broke there. The files on the server have ONE size (1920x1080) from start to end; all nine played to the end in Chrome on 2026-12-29. logo = seconds to leave out at the end.
+    var logo = 0, over = false;
     var finish = function(){
       if (over || PLAYER !== P) return; over = true; play.classList.add('fresh'); try { v.pause(); } catch(e){}
       try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); else if (document.fullscreenElement) document.exitFullscreen().catch(function(){}); } catch(e){}
