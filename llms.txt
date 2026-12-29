@@ -46,10 +46,10 @@
 
 <!-- LECTURES:BEGIN (make_lecture_pages.py) -->
 - Day 0: Start Here: Your 90-Day Route (12 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-0-what-is-an-enrolled-agent/
-- Day 1: What Counts as Practice Before the IRS? (13 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-1-practice-before-the-irs/
-- Day 2: Who May Practice Before the IRS? (14 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-2-who-may-practice-before-the-irs/
-- Day 3: You Found a Mistake. Now What? (14 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-3-client-errors-and-omissions/
-- Day 4: Hiring and Advertising Rules (15 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-4-hiring-and-advertising-rules/
+- Day 1: What Counts as Practice Before the IRS? (21 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-1-practice-before-the-irs/
+- Day 2: Who May Practice Before the IRS? (19 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-2-who-may-practice-before-the-irs/
+- Day 3: You Found a Mistake. Now What? (19 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-3-client-errors-and-omissions/
+- Day 4: Hiring and Advertising Rules (18 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-4-hiring-and-advertising-rules/
 - Day 5: Fee Rules (15 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-5-contingent-fee-rules/
 - Day 6: Preparer Due Diligence (14 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-6-preparer-due-diligence-form-8867/
 - Day 7: Conflicts of Interest (15 min video, transcript): https://pracexam.com/ea/lectures/part-3-day-7-conflicts-of-interest-circular-230/

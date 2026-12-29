@@ -1,5 +1,5 @@
 // Crash Course video lecture card (boss 2026-12-22). The video id is set in ONE place: PX_LECTURE.yt. The player loads only after a click.
-var PX_LECTURE = { yt: 'rf647aX7Qc0', title: '90-Day EA Exam Crash Course, Day 0' };
+var PX_LECTURE = { yt: 'gYzF30rlajU', title: '90-Day EA Exam Crash Course, Day 0' };
 function pxPlayLecture(btn){
   var box = btn.parentNode, f;
   if (!PX_LECTURE.yt && !PX_LECTURE.src) return false;
