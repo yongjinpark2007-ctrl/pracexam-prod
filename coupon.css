@@ -84,3 +84,6 @@
 @media(max-width:760px){.stk-at.solo .stk{bottom:14px}}
 /* EN 7-day ticket: «CRASH COURSE» a little smaller so that it stays clear of the frame (boss 2026-12-30) */
 :root[lang=en] :is(.bcl-tk,.stk-at.one,.stk-at.solo) .stk .stk-x i.l2{font-size:19.8px}
+/* EN Real Estate 30-day ticket: «REAL ESTATE EXAM» on three lines with room to the frame (boss 2026-12-30) */
+:root[lang=en] .stk .stk-x i.l3.x{font-size:19.5px;line-height:1.12;padding:0 0 4px}
+:root:not([lang=en]) .stk .stk-x i.l3.x{font-size:21.5px;line-height:1.12;padding:0 0 3px}
