@@ -74,8 +74,8 @@
 @media(max-width:900px){.bcl-tk.re,.bcl-tk.rb{right:auto;top:-150px}}
 @media(min-width:901px) and (max-width:1099px){.bcl-tk.re{right:176px;top:0}.bcl-tk.rb{right:214px;top:-22px}}
 /* the shared home page: same ticket size as the exam pages */
-.stk-at.hub .stk{scale:.72}.stk-at.hub .stk-b{font-size:18.5px;padding:5px 16px;bottom:-10px}
-@media(max-width:1180px){.stk-at.hub .stk{scale:.8}}
+.stk-at.hub .stk{scale:.72;bottom:-1px;left:424px}.stk-at.hub .stk-b{font-size:18.5px;padding:5px 16px;bottom:-10px}
+@media(max-width:1180px){.stk-at.hub .stk{scale:.8;top:-26px;bottom:auto;left:50%}}
 @media(max-width:760px){.stk-at.hub .stk{scale:.6}}
 /* Real Estate hero: one ticket only, the 7-day ticket stands at its mountain (boss 2026-12-30: not twice on a page) */
 .stk-at.solo .stk{width:272px;height:140px;bottom:-22px}.stk-at.solo .stk .stk-b{left:66px;bottom:2px}
