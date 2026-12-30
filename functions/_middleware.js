@@ -12,15 +12,15 @@
 //    낱말은 하나도 버리지 않고 붙여쓰기로만 줄였다 —
 //      "한글 해설"→"한글해설"(제목 41→40) · "대비 "를 덜고 "모든 문항에"→"전 문항"(설명 83→78).
 //    ⚠️ 여기를 고칠 때는 반드시 «글자 수를 세고» 넣을 것. 넘치면 검색 결과에서 잘린다.
-const KO_TITLE = "미국 세무사 · EA 시험 준비의 새로운 기준 | PracExam";
-const KO_DESC  = "차세대 시험 준비 플랫폼. 미국 세무사, Enrolled Agent · EA 시험 실전 문제 5,000+. Part 1·2·3 전 영역, 전 문항 한국어·영어 해설. 무료 비디오 강의, 90일 부트캠프 첫 7일 무료.";  // 78자
+const KO_TITLE = "미국 세무사 · EA 시험 무료 비디오 강의 · 이론 · 문제 학습 코스 | PracExam";
+const KO_DESC  = "미국 세무사, Enrolled Agent · EA 시험 학습 코스. 무료 비디오 강의, 이론, 실전 문제 5,000+, 모의고사와 90일 커리큘럼 부트캠프. 전 문항 한국어·영어 해설.";
 
 // 🆕 2026-10-24 — 루트가 «중립 허브»가 되고 EA 는 /ea/ 로 옮겼다. 위 EA 제목·설명은 /ea/ 가 그대로 이어받고(순위 신호 유지),
 //    허브(/)와 부동산(/re/)은 아래 자기 제목을 쓴다. 글자 수 기준(제목 40자 · 설명 80자)은 같다.
-const KO_HUB_TITLE = "PracExam | 미국 세무사 · EA, 부동산 시험 준비의 새로운 기준";
-const KO_HUB_DESC  = "차세대 시험 준비 플랫폼. 미국 세무사, Enrolled Agent · EA 시험과 미국 부동산 중개인, 라이센스, 에이전트, Real Estate License 시험 실전 문제은행. 시험을 고르고 바로 연습하세요.";
-const KO_RE_TITLE  = "미국 부동산 중개인, 라이센스, 에이전트 시험 준비의 새로운 기준 | PracExam";
-const KO_RE_DESC   = "차세대 시험 준비 플랫폼. 미국 부동산 중개인, 라이센스, 에이전트, Real Estate License 시험 실전 문제. National과 주별 문제, 캘리포니아·워싱턴주·텍사스·일리노이·조지아·플로리다·버지니아·뉴저지·뉴욕. California, Washington, Texas, Illinois, Georgia, Florida, Virginia, New Jersey, New York. 문항별 해설과 시험 팁. 30일 무료 체험, 90일 부트캠프 첫 7일 무료.";
+const KO_HUB_TITLE = "PracExam | 미국 세무사 · EA, 부동산 시험 준비 학습 코스 · 이론 · 문제";
+const KO_HUB_DESC  = "미국 자격시험 준비 올인원 플랫폼. 미국 세무사, Enrolled Agent · EA 시험과 미국 부동산 중개인, 라이센스, 에이전트, Real Estate License 시험 학습 코스. EA 무료 비디오 강의, 이론, 실전 문제, 모의고사, 90일 커리큘럼.";
+const KO_RE_TITLE  = "미국 부동산 중개인, 라이센스, 에이전트 시험 학습 코스 · 이론 · 문제 | PracExam";
+const KO_RE_DESC   = "미국 부동산 중개인, 라이센스, 에이전트, Real Estate License 시험 학습 코스. 이론, 실전 문제, 모의고사와 90일 커리큘럼 부트캠프. National과 캘리포니아·워싱턴주·텍사스·일리노이·조지아·플로리다·버지니아·뉴저지·뉴욕 주별 시험. 문항별 한글 해설, 30일 무료 체험.";
 
 // 경로 → 한글 제목·설명
 function koCopy(url) {
@@ -207,10 +207,10 @@ const KO_REVIEWS_EA_TITLE = "미국 세무사, EA 시험 준비 고객 후기 | 
 const KO_REVIEWS_EA_DESC  = "PracExam으로 미국 세무사, Enrolled Agent · EA 시험을 준비하신 분들의 후기입니다. 학습에 도움이 된 점과 새로 시작하는 분들을 위한 조언을 담았습니다.";
 const KO_LD_RE_FAQ = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\", \"inLanguage\": \"ko\", \"mainEntity\": [{\"@type\": \"Question\", \"name\": \"미국 부동산 라이센스, Real Estate License 시험이란 무엇인가요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"미국에서 부동산 거래를 중개하려면 주 정부가 발급하는 라이센스가 필요합니다. 라이센스를 받으려면 시험에 합격해야 하고, 시험은 모든 주에 공통인 National 부분과 각 주의 법을 다루는 State 부분으로 나뉘는 경우가 많습니다.\"}}, {\"@type\": \"Question\", \"name\": \"주마다 시험이 다른가요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"네. 라이센스 요건과 시험 형식은 주마다 다릅니다. PracExam이 지원하는 주와 주별 요건은 시험 안내 페이지에서 확인하실 수 있습니다.\"}}, {\"@type\": \"Question\", \"name\": \"부동산 에이전트, Real Estate Agent와 브로커, Broker는 어떻게 다른가요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"일반적으로 에이전트는 브로커 밑에서 일하고, 브로커 라이센스는 독립적으로 중개업을 운영할 수 있는 상위 라이센스입니다. 세부 요건은 주마다 다릅니다.\"}}, {\"@type\": \"Question\", \"name\": \"한국어 해설로 공부할 수 있나요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"네. PracExam의 모든 문제에 한국어와 영어 해설이 함께 있고, War Room의 이론 공부도 한글과 영어로 할 수 있어서 이해에 큰 도움이 됩니다. 한국어 해설로 쉽게 이해하고 영어 용어도 함께 익히실 수 있습니다.\"}}]}";
 const KO_LD_RE_COURSE = JSON.stringify({ "@context": "https://schema.org", "@type": "Course", "inLanguage": "ko",
-  name: "미국 부동산 라이센스, Real Estate License 시험 문제", description: KO_RE_DESC, url: "https://pracexam.com/re/ko/",
+  name: "미국 부동산 라이센스, Real Estate License 시험 학습 코스", description: KO_RE_DESC, url: "https://pracexam.com/re/ko/",
   provider: { "@type": "Organization", name: "PracExam", url: "https://pracexam.com/" },
   about: ["미국 부동산 라이센스 시험", "Real Estate License Exam"] });
-const KO_LD_HUB_FAQ = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\", \"inLanguage\": \"ko\", \"mainEntity\": [{\"@type\": \"Question\", \"name\": \"PracExam은 무엇인가요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"PracExam은 두 가지 미국 자격시험을 위한 온라인 문제 은행입니다. 미국 세무사 · EA 시험과 미국 부동산 라이센스, Real Estate License 시험을 다룹니다. 모든 문제에 자세한 해설과 시험 팁이 있습니다.\"}}, {\"@type\": \"Question\", \"name\": \"어떤 시험을 다루나요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"미국 세무사 · EA 시험 Part 1, 2, 3은 https://pracexam.com/ea/ko/ 에서, 미국 부동산 라이센스 시험의 National 부분과 State 부분은 https://pracexam.com/re/ko/ 에서 공부할 수 있습니다.\"}}, {\"@type\": \"Question\", \"name\": \"PracExam 요금은 얼마인가요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"30일 무료 체험(하루 10문제)으로 시작할 수 있습니다. Pro는 월 $29 또는 3개월 $70이고, 14일 환불과 언제든 해지가 가능합니다. 시험별로 따로 구독합니다.\"}}, {\"@type\": \"Question\", \"name\": \"모의고사가 포함되어 있나요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"네. Pro에는 실전 형식의 전체 모의고사와 토픽별 학습, Smart Study 모드, 토픽별 War Room 페이지가 포함됩니다.\"}}]}";
+const KO_LD_HUB_FAQ = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\", \"inLanguage\": \"ko\", \"mainEntity\": [{\"@type\": \"Question\", \"name\": \"PracExam은 무엇인가요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"PracExam은 미국 자격시험 준비 올인원 플랫폼입니다. 미국 세무사 · EA 시험과 미국 부동산 라이센스, Real Estate License 시험을 다룹니다. 이론, 자세한 해설이 있는 실전 문제, 모의고사, 90일 커리큘럼을 함께 제공하고, EA 시험에는 무료 비디오 강의가 있습니다.\"}}, {\"@type\": \"Question\", \"name\": \"강의와 이론, 커리큘럼도 있나요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"네. 두 시험 모두 주제별 War Room 이론과, 매일 이론을 학습하고 문제로 확인하는 90일 부트캠프 커리큘럼이 있습니다. EA 시험에는 Part 3부터 시작하는 무료 비디오 강의도 있습니다.\"}}, {\"@type\": \"Question\", \"name\": \"어떤 시험을 다루나요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"미국 세무사 · EA 시험 Part 1, 2, 3은 https://pracexam.com/ea/ko/ 에서, 미국 부동산 라이센스 시험의 National 부분과 State 부분은 https://pracexam.com/re/ko/ 에서 공부할 수 있습니다.\"}}, {\"@type\": \"Question\", \"name\": \"PracExam 요금은 얼마인가요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"30일 무료 체험(하루 10문제)으로 시작할 수 있습니다. Pro는 월 $29 또는 3개월 $70이고, 14일 환불과 언제든 해지가 가능합니다. 시험별로 따로 구독합니다.\"}}, {\"@type\": \"Question\", \"name\": \"모의고사가 포함되어 있나요?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"네. Pro에는 실전 형식의 전체 모의고사와 토픽별 학습, Smart Study 모드, 토픽별 War Room 페이지가 포함됩니다.\"}}]}";
 const KO_ROUTES = {
   "/ko/":              { base: "/",              title: KO_HUB_TITLE,     desc: KO_HUB_DESC, ld: { "hub-faq": KO_LD_HUB_FAQ } },
   "/ea/ko/":           { base: "/ea/",           title: KO_TITLE,         desc: KO_DESC },

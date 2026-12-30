@@ -1,7 +1,8 @@
 # PracExam
 
-> PracExam is an online question bank for two U.S. licensing exams: the IRS Enrolled Agent (EA)
-> exam and the real estate license exam. Pick an exam at the hub page, https://pracexam.com/ ,
+> PracExam is an all-in-one exam prep platform for two U.S. licensing exams: the IRS Enrolled Agent (EA)
+> exam and the real estate license exam. It brings study notes, practice questions with explanations, mock exams and a
+> 90-day study curriculum together, plus free video lectures for the EA exam. Pick an exam at the hub page, https://pracexam.com/ ,
 > and you land on a course built for that exam only.
 
 ## PracExam overview
@@ -10,6 +11,8 @@
 - Enrolled Agent (EA) course: https://pracexam.com/ea/
 - Real Estate License course: https://pracexam.com/re/
 - Each exam lives under its own folder: /<exam>/ for the landing page and /<exam>/app for the practice app.
+- How you study: watch (EA video lectures), study (War Room study notes by topic), practice (questions with explanations), then take mock exams. The 90-Day Exam Crash Course puts the steps into a day-by-day curriculum.
+- Real estate: PracExam prepares you for the license exam. It does not replace the pre-license course hours a state requires.
 - Web app for desktop and mobile; installable as a PWA.
 - Questions are written for the real exam format, each with an answer explanation and an exam tip.
 - Operator: PracExam is a trade name (DBA) of dxd investment group LLC. PracExam's only website is https://pracexam.com/ ; all courses, accounts and support are there.
@@ -112,7 +115,8 @@
 
 ## Enrolled Agent (EA)
 
-> PracExam is an online question bank for the IRS Enrolled Agent (EA) exam. It offers
+> PracExam is an exam prep course for the IRS Enrolled Agent (EA) exam: video lectures, study notes, practice questions,
+> mock exams and a 90-day curriculum. It offers
 > 5,000+ practice questions with detailed bilingual (English/Korean) explanations and
 > exam tips, covering Parts 1, 2, and 3 based on 2025 tax law for the 2026 exam, together with
 > study notes for every topic and free 90-Day Crash Course video lectures (starting with Part 3).
@@ -177,7 +181,7 @@ Each article is published in English and Korean at the two URLs shown.
 
 ## Real Estate License
 
-> Practice questions for the U.S. real estate license exam: the national portion every state shares
+> Exam prep course with study notes, practice questions, mock exams and a 90-day curriculum for the U.S. real estate license exam: the national portion every state shares
 > plus the state portion on each state's own law. Covers California, Washington, Texas, Illinois, Georgia, Florida, Virginia,
 > New Jersey and New York.
 
