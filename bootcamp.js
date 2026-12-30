@@ -121,6 +121,12 @@
     + '.bc-hero .go{white-space:nowrap;font-size:15.5px;padding:11px 18px;}'
     + '.bc-hero .tr{font-size:13.5px;color:var(--text-muted);margin-top:4px;}'
     + '.bc-hero.dash{cursor:pointer;}'
+    // boss 2026-12-30 (concept «7칸», colour 1 «진한 주황»): trial members see on the dashboard box that the first 7 days are free; before the start a big title and a button take the place of the 0% ring
+    + '.bc-f7{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}.bc-f7 b{font-size:12.5px;font-weight:800;line-height:1.35;color:#fff;background:var(--bc-main);border-radius:99px;padding:3px 11px;margin-right:5px;white-space:nowrap;}.bc-f7 span{display:inline-flex;gap:5px;}'
+    + '.bc-f7 i{width:22px;height:22px;box-sizing:border-box;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11.5px;font-weight:800;border:1.5px solid #E9B796;color:#A5562B;background:#fff;}'
+    + '.bc-f7 i.k{background:var(--bc-main);border-color:var(--bc-main);color:#fff;}.bc-f7 i.n{border:2px solid var(--bc-main);color:var(--bc-main);box-shadow:0 0 0 3px #F6CDB2;}'
+    + '.bc-pc.f7 .bd{padding-right:190px;}.bc-pc.f7 .tt{font-size:17px;}.bc-pc.f7 .ln{white-space:normal;}.bc-pc.f7 .ln span{flex:0 1 auto;}.bc-pc .f7go{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:14.5px;padding:12px 18px;border-radius:11px;white-space:nowrap;}'
+    + '@media(max-width:640px){.bc-pc.f7 .bd{padding-right:0;}.bc-pc .f7go{position:static;transform:none;width:100%;}.bc-f7{flex-direction:column;align-items:flex-start;gap:7px;}.bc-f7 b{margin:0;font-size:12px;}.bc-f7 span{gap:4px;}}'
     + '@media(max-width:640px){.bc-hero{grid-template-columns:auto 1fr;}.bc-hero .go{grid-column:1 / -1;width:100%;}}'
     + '.bc-orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}'
     + '@media(max-width:760px){.bc-orders{grid-template-columns:1fr;}}'
@@ -472,6 +478,13 @@
     }, true);
     refreshDash();
   }
+  // the first free days of a trial member: 0 = no such days (paid member, or a course without them)
+  function free7(){ return trialUser() ? (FREE_LAST[curCourse() || (IS_RE ? 'RE-' + TRACK.slice(3).toUpperCase() : EA_ONLY[0])] || 0) : 0; }
+  function free7Row(code, f){
+    var nd = nextDay(code), d = '';
+    for (var i = 1; i <= f; i++) d += '<i class="' + (i < nd ? 'k' : i === nd ? 'n' : '') + '">' + (i < nd ? '✓' : i) + '</i>';
+    return '<div class="bc-f7" role="img" aria-label="' + esc(L('첫 ' + f + '일 무료 · 문제 수 제한 없음 · 오늘은 Day ' + nd, 'First ' + f + ' days free · no question limit · today is Day ' + nd)) + '"><b>' + esc(L('첫 ' + f + '일 무료 · 문제 수 제한 없음', 'First ' + f + ' days free · no limit')) + '</b><span>' + d + '</span></div>';
+  }
   // dashboard box: click = open the bootcamp page; the day starts there (boss 2026-12-03 «부트 버튼을 누르면 부트 페이지로 들어가서 거기서 시작»)
   // boss 2026-12-23: a day with a video lecture says video → study notes → questions (lec = that day's lecture, null = the old two steps)
   function dashCardHtml(lec){
@@ -480,9 +493,14 @@
     // the box leads with «theory → practice questions»; Day N of 90 is a small detail line, no «days left»
     var ln = function(x, m){ return '<span' + (m ? ' class="m" title="' + esc(x) + '"' : '') + '>' + esc(x) + '</span>'; };
     var pct = 0, sub, head = L('이론을 공부하고 실전 문제를 풉니다', 'Use study notes, then solve practice questions');
+    var f7 = free7(), f7new = f7 && (!e || !c), f7on = f7 && !f7new && nextDay(code) <= f7;
     if (!e || !c){
       if (lec) head = L('비디오 강의를 보고, 이론을 읽고, 문제를 풉니다', 'Watch the lecture, read the study notes, answer questions');
       sub = (lec ? ln(L('🎬 비디오 강의', '🎬 Video lecture')) : '') + ln(L('📖 이론', '📖 Study notes')) + ln(L('✍️ 실전 문제', '✍️ Practice questions')) + ln(L('⏱ 하루 90분', '⏱ 90 min a day'));
+      if (f7new){
+        head = L('첫 ' + f7 + '일을 무료로 공부하세요', 'Study the first ' + f7 + ' days free');
+        sub = ln(lec ? L('🎬 비디오 강의, 📖 이론, ✍️ 문제까지 모두 제한 없이', '🎬 Video lectures, 📖 study notes and ✍️ questions with no limit') : L('📖 이론과 ✍️ 문제 모두 제한 없이', '📖 Study notes and ✍️ questions with no limit'));
+      }
     } else {
       var nd = nextDay(code), done = c.done, qn = dayQ(code, nd);
       pct = Math.round(100 * done / c.days);
@@ -499,10 +517,11 @@
     var ring = '<div class="bc-ring' + (v >= 100 ? ' pr-full' : '') + '" role="img" aria-label="' + v + '%" style="background:conic-gradient(var(--bc-main) 0 ' + v + '%,#F6D6B8 ' + v + '% 100%);">'
       + (v > 0 ? '<span class="pr-cap"></span><span class="pr-cap" style="transform:rotate(' + (v * 3.6) + 'deg);"></span>' : '')
       + '<span class="pr-n"><b>' + v + '<i>%</i></b></span></div>';
+    if (f7new) ring = '<button type="button" class="bc-b f7go" onclick="event.stopPropagation();showScreen(\'bootcamp\')">' + esc(L('Day 1 시작하기', 'Start Day 1')) + ' →</button>';
     return '<div class="sts-section-title">' + esc(NAME()) + (courseLabel() ? ' · ' + esc(courseLabel()) : '') + '</div>'
-      + '<div class="bc-pc" role="button" tabindex="0" onclick="showScreen(\'bootcamp\')" onkeydown="if(event.key===\'Enter\')showScreen(\'bootcamp\')">'
+      + '<div class="bc-pc' + (f7new ? ' f7' : '') + '" role="button" tabindex="0" onclick="showScreen(\'bootcamp\')" onkeydown="if(event.key===\'Enter\')showScreen(\'bootcamp\')">'
       + '<div class="tp"><div class="ico">' + ICON_LINE.replace('class="nav-ico"', '') + '</div>'
-      + (trialUser() ? '<div class="sub">🎁 ' + esc(trialText('무료 체험 중에도 이용 가능 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
+      + (f7new ? '' : f7on ? free7Row(code, f7) : trialUser() ? '<div class="sub">🎁 ' + esc(trialText('무료 체험 중에도 이용 가능 · 하루 최대 10문제', 'Included in your free trial · up to 10 questions a day')) + '</div>' : '') + '</div>'
       + '<div class="bd"><div class="tt">' + esc(head) + '</div><div class="sub ln">' + sub + '</div></div>'
       + ring + '</div>';
   }
