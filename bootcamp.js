@@ -43,10 +43,11 @@
   function NAME(){ return L('90일 단기 완성 부트캠프', '90-Day Exam Crash Course'); }
   function trialUser(){ try { return typeof isTrialLimited === 'function' && isTrialLimited(); } catch(e){ return false; } }
   // boss 2026-12-25 «네, 초안대로 앱과 홈페이지에 올려 주세요»: trial members answer the first 7 days of EA Part 3 with no question limit (check_answer does not count those questions)
-  var FREE_LAST = { 'EA-P3': 7 };
+  // boss 2026-12-29 «부동산도 첫 7일 부트캠프 될 수 있도록 해주세요»: the same for every Real Estate state course
+  var FREE_LAST = { 'EA-P3': 7, 'RE-CA': 7, 'RE-NY': 7, 'RE-TX': 7, 'RE-FL': 7, 'RE-GA': 7, 'RE-NJ': 7, 'RE-IL': 7, 'RE-VA': 7, 'RE-WA': 7 };
   function freeDay(course, day){ return Number(day) >= 1 && Number(day) <= (FREE_LAST[course] || 0); }
   function trialLeft(course, day){ if (freeDay(course, day)) return Infinity; try { return Math.max(0, 10 - (S.dailyUsed || 0)); } catch(e){ return 10; } }
-  function trialText(ko, e){ var f = IS_RE ? 0 : FREE_LAST[curCourse() || EA_ONLY[0]] || 0;
+  function trialText(ko, e){ var f = FREE_LAST[curCourse() || (IS_RE ? 'RE-CA' : EA_ONLY[0])] || 0;
     return f ? L('무료 체험 · Day 1~' + f + '은 문제 수 제한 없이, Day ' + (f + 1) + '부터 하루 10문제', 'Free trial · no question limit on Days 1–' + f + ', then 10 questions a day') : L(ko, e); }
   function stateName(){
     if (!IS_RE) return '';
