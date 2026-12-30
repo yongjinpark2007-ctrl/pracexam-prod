@@ -56,3 +56,9 @@
 .bcl-tk .stk-x b u{font-size:27px;margin:0 4px}.bcl-tk .stk-b{left:62px;bottom:2px;font-size:18.5px;padding:5px 16px}
 @media(max-width:900px){.bcl-tk{position:relative;right:auto;height:0;top:-150px}.bcl-tk .stk{right:auto;left:0;scale:.56;transform-origin:0 0}.bcl-tk .stk-b{font-size:21px}}
 @media(min-width:901px) and (max-width:1099px){.bcl-tk{right:200px;top:0}.bcl-tk .stk{scale:.5}}
+/* Crash Course page: only the 7-day ticket (boss 2026-12-30) */
+.stk-at.bc.one .stk{width:272px;height:140px;scale:.95;bottom:4px}
+.stk-at.one .stk-c.y{top:0;transform:rotate(-4deg)}.stk-at.one .stk:hover .stk-c.y{transform:rotate(-1deg) scale(1.03)}
+.stk-at.one .stk-x b u{font-size:27px;margin:0 4px}.stk-at.one .stk-b{left:66px;bottom:2px;font-size:17px;padding:5px 16px}
+@media(max-width:1000px){.stk-at.bc.one{height:130px;margin-top:20px}.stk-at.bc.one .stk{scale:.86;bottom:auto}}
+@media(max-width:760px){.stk-at.bc.one{height:112px}.stk-at.bc.one .stk{scale:.74}}
