@@ -383,3 +383,9 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .hub-free img{width:22px;height:auto;flex:none}
 .door-free{margin:12px 0 0;font-size:14px;font-weight:600;color:var(--ink-mid);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .door-free img{width:20px;height:auto;flex:none}
+/* ---- 2026-12-30 boss: one orange on the home page — salmon and the Crash Course orange stood side by side.
+   Buttons and the small line above the title take the Crash Course orange (#C2561A, hover #A84712). The logo and its check marks stay. */
+:root .hub-hero a.hero-cta.btn,:root .door .go a.btn-cta.btn{background:#C2561A;color:#fff}
+:root .hub-hero a.hero-cta.btn:hover,:root .door .go a.btn-cta.btn:hover{background:#A84712;color:#fff}
+:root .hub-hero .eyebrow{color:#F3A262}
+.hub-hero .btn:focus-visible,.door .btn:focus-visible,.door:focus-visible{outline-color:#EE8A2C}
