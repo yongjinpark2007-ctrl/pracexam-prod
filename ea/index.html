@@ -301,7 +301,7 @@
   function txt(h){ var d = document.createElement('div'); d.innerHTML = h; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
   function titles(html){
     // same rule as the site's issue pages (functions/_middleware.js nwTitles): each tip = «IRS TAX TIP …» label + its <h2>
-    var out = [], re = /IRS TAX TIP[^<]*<\/p>\s*<h2[^>]*>([\s\S]*?)<\/h2>/gi, m;
+    var out = [], re = /(?:IRS TAX TIP|NEW LAW|새 법 소식)[^<]*<\/p>\s*<h2[^>]*>([\s\S]*?)<\/h2>/gi, m;
     while((m = re.exec(html || ''))) out.push(txt(m[1]));
     return out;
   }

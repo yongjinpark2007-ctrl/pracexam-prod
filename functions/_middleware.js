@@ -389,8 +389,11 @@ function nwText(h) { return String(h || "").replace(/<[^>]+>/g, " ").replace(/&m
 // Our own HTML from the weekly routine; still drop anything that could run.
 function nwClean(h) { return String(h || "").replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<(iframe|object|embed|form)[\s\S]*?<\/\1>/gi, "").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "").replace(/javascript:/gi, ""); }
 // Article titles = each <h2> that follows an «IRS TAX TIP ...» label line (skips the digest heading).
+// 2026-12-30 (boss): a special piece (new law) lives in the same table. Its html starts with <!--px-special og=/path.jpg-->:
+// label «NEW LAW» / «새 법 소식», own share picture, no Tax Tip note, and it stays OUT of the RSS feeds (Zapier would post it to Facebook).
+function nwSpecial(r) { const m = /^\s*<!--px-special og=(\/[\w\-\/.]+)-->/.exec((r && r.html) || ""); return m ? { og: "https://pracexam.com" + m[1] } : null; }
 function nwTitles(h) {
-  const out = [], re = /IRS TAX TIP[^<]*<\/p>\s*<h2[^>]*>([\s\S]*?)<\/h2>/gi;
+  const out = [], re = /(?:IRS TAX TIP|NEW LAW|새 법 소식)[^<]*<\/p>\s*<h2[^>]*>([\s\S]*?)<\/h2>/gi;
   let m; while ((m = re.exec(h || ""))) out.push(nwText(m[1]));
   return out;
 }
@@ -417,6 +420,7 @@ async function nwRows() {
 }
 // Share image for one issue: 8 designs rotate by week, so FB does not show the same picture every week.
 function nwOgImage(lang, row) {
+  const sp = nwSpecial(row); if (sp) return sp.og;
   const wk = Math.floor(Date.parse((row && row.issue_date ? row.issue_date : "1970-01-01") + "T00:00:00Z") / 604800000);
   const n = (((wk + (lang === "en" ? 4 : 0)) % 8) + 8) % 8 + 1;  // EN of the same week gets a different design
   return "https://pracexam.com/og-taxtip-" + lang + "-" + n + ".jpg?v=20261124";
@@ -492,7 +496,7 @@ function rssEnclosure(url) { return '<enclosure url="' + nwEsc(url) + '" type="i
 function nwRss(rows, lang) {
   const L = NW_TXT[lang];
   const delayMs = lang === "ko" ? 2 * 3600000 : 0, now = Date.now();   // boss 2026-12-10 «항상 영어 버전을 먼저 포스트하고, 그다음에 한글 버전»: EN at 7 AM PT, KO 2 h later
-  const items = rows.filter(r => r.lang === lang && Date.parse(r.issue_date + "T15:00:00Z") + delayMs <= now).slice(0, 30).map(function (r) {
+  const items = rows.filter(r => r.lang === lang && !nwSpecial(r) && Date.parse(r.issue_date + "T15:00:00Z") + delayMs <= now).slice(0, 30).map(function (r) {
     const link = nwUrl(lang, r.slug);
     const d = new Date(Date.parse(r.issue_date + "T15:00:00Z") + delayMs).toUTCString();
     const titles = nwTitles(r.html);
@@ -555,7 +559,7 @@ async function irsNews(context, p) {
   // newest first, links to our own issue pages. Only the two EA Study Hub sites may read it from a browser.
   if (rest === "latest.json") {
     const rows = (await nwRows()) || [];
-    const items = rows.filter(r => r.lang === lang).map(r => ({
+    const items = rows.filter(r => r.lang === lang && !nwSpecial(r)).map(r => ({
       date: r.issue_date || r.slug, slug: r.slug, url: nwUrl(lang, r.slug),
       titles: nwTitles(r.html).slice(0, 4), headline: nwHeadline(r, L), summary: nwSnippet(r.html, 160)
     }));
@@ -597,13 +601,16 @@ async function irsNews(context, p) {
     const titles = nwTitles(row.html);
     title = (lang === "ko" ? "IRS Tax Tip 한국어판 " : "IRS Tax Tips ") + row.slug + ": " + head;
     if (title.length > 110) title = title.slice(0, 107) + "...";
+    const sp = nwSpecial(row);
+    if (sp) title = head;
     title += " | PracExam";
     desc = (lang === "ko" ? "IRS Tax Tip 한국어 정리 (" + row.slug + "): " : "Plain-English summary of IRS Tax Tips (" + row.slug + "): ") + (titles.length ? titles.join(" · ") : head);
     if (desc.length > 300) desc = desc.slice(0, 297) + "...";
+    if (sp) desc = nwSnippet(row.html, 280);
     back = { href: nwPath(lang, ""), label: lang === "ko" ? "IRS 주간 뉴스 더 보기 &rarr;" : "More IRS Weekly &rarr;" };
     main = '<div class="nw-page">'
       + '<article class="nw-article" lang="' + lang + '">' + nwClean(row.html) + "</article>"
-      + '<p class="nw-note">' + nwEsc(L.note) + "</p>"
+      + (sp ? "" : '<p class="nw-note">' + nwEsc(L.note) + "</p>")
       + '<div class="nw-cta"><h2>' + nwEsc(L.ctaH) + "</h2><p>" + nwEsc(L.ctaP) + '</p><a class="btn btn-primary btn-lg" href="' + L.ctaHref + '">' + nwEsc(L.ctaB) + "</a></div>"
       + '<p class="nw-more"><a href="' + nwPath(lang, "") + '">' + nwEsc(L.more) + " &rarr;</a></p></div>";
     ld = { "@context": "https://schema.org", "@type": "Article", headline: head.slice(0, 110), description: desc, inLanguage: lang,
@@ -611,7 +618,7 @@ async function irsNews(context, p) {
       url: selfUrl, mainEntityOfPage: selfUrl, image: nwOgImage(lang, row),
       author: { "@type": "Organization", name: "PracExam", url: "https://pracexam.com/" },
       publisher: { "@type": "Organization", name: "PracExam", url: "https://pracexam.com/", logo: { "@type": "ImageObject", url: "https://pracexam.com/apple-touch-icon.png" } },
-      isBasedOn: nwSources(row.html), about: ["IRS Tax Tips", "Enrolled Agent exam"] };
+      isBasedOn: nwSources(row.html), about: sp ? ["TAS Act", "IRS"] : ["IRS Tax Tips", "Enrolled Agent exam"] };
   } else {
     title = L.listTitle; desc = L.listDesc;
     // 2026-11-16 (boss): menu «IRS 뉴스 · Study Tips» lands here. One column: the latest 3 weekly issues as cards,
@@ -620,7 +627,7 @@ async function irsNews(context, p) {
     const K = lang === "ko";
     const card = r => {
       const ts = nwTitles(r.html);
-      return '<a class="nw-card" href="' + nwPath(lang, r.slug) + '"><span class="nw-date">' + nwEsc(r.slug) + (K ? " 주간 정리" : " weekly summary") + "</span>"
+      return '<a class="nw-card" href="' + nwPath(lang, r.slug) + '"><span class="nw-date">' + nwEsc(r.slug) + (nwSpecial(r) ? (K ? " 새 법 소식" : " new law") : K ? " 주간 정리" : " weekly summary") + "</span>"
         + (ts.length ? '<ul class="nw-card-titles">' + ts.map(x => "<li>" + nwEsc(x) + "</li>").join("") + "</ul>" : '<span class="nw-title">' + nwEsc(nwHeadline(r, L)) + "</span>")
         + '<p class="nw-card-dek">' + nwEsc(nwSnippet(r.html, 180)) + '</p><span class="nw-card-go">' + (K ? "읽기" : "Read") + " &rarr;</span></a>";
     };
@@ -679,7 +686,7 @@ async function irsNews(context, p) {
 // both languages (the landing switches KO/EN in place). Written on the server so crawlers read it. No issues or a read
 // error: #nw-land stays hidden and the video takes the band as before.
 function nwSnippet(h, max) {
-  const m = /IRS TAX TIP[^<]*<\/p>\s*<h2[^>]*>[\s\S]*?<\/h2>\s*<p[^>]*>([\s\S]*?)<\/p>/i.exec(h || "");
+  const m = /(?:IRS TAX TIP|NEW LAW|새 법 소식)[^<]*<\/p>\s*<h2[^>]*>[\s\S]*?<\/h2>\s*<p[^>]*>([\s\S]*?)<\/p>/i.exec(h || "");
   let t = m ? nwText(m[1]) : "";
   if (t.length > max) t = t.slice(0, max).replace(/\s+\S*$/, "") + "…";
   return t;

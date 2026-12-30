@@ -6909,7 +6909,7 @@ function renderDashIrsNews(){
   var l = (LANG === 'ko') ? 'ko' : 'en';
   function draw(row){
     if(!row){ el.innerHTML = ''; return; }
-    var h = row.html || '', ts = [], re = /IRS TAX TIP[^<]*<\/p>\s*<h2[^>]*>([\s\S]*?)<\/h2>/gi, m;
+    var h = row.html || '', ts = [], re = /(?:IRS TAX TIP|NEW LAW|새 법 소식)[^<]*<\/p>\s*<h2[^>]*>([\s\S]*?)<\/h2>/gi, m;
     while((m = re.exec(h))) ts.push(m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim());
     var href = '/ea/irs-news/' + (l === 'ko' ? 'ko/' : '') + row.slug + '/';
     var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
