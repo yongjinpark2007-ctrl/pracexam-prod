@@ -1,6 +1,6 @@
 /* Free coupon as two round stickers that float over the page, no section of its own (boss 2026-12-29) */
 /* Korean letters on the tickets (boss 2026-12-30, No. 5): Yeogi Eottae Jalnan by Yeogi Eottae Company Corp., free to use and to embed. Only the letters on the tickets are in the file: a new Korean word needs a new file. English and digits stay Poppins */
-@font-face{font-family:"Px Ticket KO";src:url(/coupon-ko.woff2?v=2) format("woff2");font-weight:400 900;font-display:swap;size-adjust:92%;unicode-range:U+AC00-D7A3}
+@font-face{font-family:"Px Ticket KO";src:url(/coupon-ko.woff2?v=3) format("woff2");font-weight:400 900;font-display:swap;size-adjust:92%;unicode-range:U+AC00-D7A3}
 .stk-at{position:relative;height:0;z-index:6;max-width:1560px;margin:0 auto;pointer-events:none}
 /* two tickets, orange and yellow, the same on EA and Real Estate (boss 2026-12-30: brand colours did not stand out) */
 .stk{--d:#F56300;--c1:#FFD61F;--n1:#fff;--p1:#FFD61F;--q1:#14213D;--c2:#fff;--b2:#FFD61F;--n2:#14213D;--p2:#F56300;--st:#FFD61F;--go:#fff;--gt:#14213D;pointer-events:auto;position:absolute;right:20px;bottom:-104px;width:338px;height:232px;display:block;text-decoration:none;font-family:Poppins,"Px Ticket KO","Pretendard Variable",Pretendard,"IBM Plex Sans KR",sans-serif}
@@ -82,3 +82,5 @@
 /* Real Estate hero: one ticket only, the 7-day ticket stands at its mountain (boss 2026-12-30: not twice on a page) */
 .stk-at.solo .stk{width:272px;height:140px;bottom:-22px}.stk-at.solo .stk .stk-b{left:66px;bottom:2px}
 @media(max-width:760px){.stk-at.solo .stk{bottom:14px}}
+/* EN 7-day ticket: «CRASH COURSE» a little smaller so that it stays clear of the frame (boss 2026-12-30) */
+:root[lang=en] :is(.bcl-tk,.stk-at.one,.stk-at.solo) .stk .stk-x i.l2{font-size:19.8px}
