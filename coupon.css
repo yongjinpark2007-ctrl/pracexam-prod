@@ -70,6 +70,8 @@
 :root[lang=en] .stk .stk-x b.v{font-size:23.8px;line-height:1.08}:root[lang=en] .stk .stk-x em.v{font-size:17.4px}
 /* Real Estate (boss 2026-12-30): its mountain stands 24px farther right than the EA one */
 .bcl-tk.re{right:254px}
+/* boss 2026-12-30: on Real Estate pages the two tickets lean different ways, like the EA pair */
+.bcl-tk.re .stk-c.y{transform:rotate(4deg)}.bcl-tk.re .stk:hover .stk-c.y{transform:rotate(1deg) scale(1.03)}.bcl-tk.re .stk-b{left:76px;bottom:0}
 .bcl-tk.rb{right:266px;top:-18px}
 @media(max-width:900px){.bcl-tk.re,.bcl-tk.rb{right:auto;top:-150px}}
 @media(min-width:901px) and (max-width:1099px){.bcl-tk.re{right:176px;top:0}.bcl-tk.rb{right:214px;top:-22px}}
