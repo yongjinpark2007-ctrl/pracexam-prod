@@ -291,9 +291,22 @@
 
   function root(){ return document.getElementById('bc-root'); }
   function rpc(name, args){ return sb.rpc(name, args || {}).then(function(r){ if (r.error) throw r.error; return r.data; }); }
+  // boss 2026-12-30 «90일 단기 완성 부트캠프 박스가 제일 늦게 떠요 … 계속 반복이 되고»: one request at a time (two ran side by side at every start)
+  var OVP = null, OV_U = '';   // the request on its way, and the user the last answer belongs to ('' = asked before the app knew the user)
+  function uid(){ try { return SB_USER ? SB_USER.id : ''; } catch(e){ return ''; } }
   function loadOV(force){
-    if (!force && OV && Date.now() - OV_AT < 60000) return Promise.resolve(OV);
-    return rpc('bootcamp_overview', { p_track: TRACK }).then(function(o){ OV = eaOnly(o); OV_AT = Date.now(); return OV; });
+    var u = uid();
+    if (!force && OV && Date.now() - OV_AT < 60000 && (OV_U === u || (!OV_U && OV.access !== 'none'))) return Promise.resolve(OV);
+    if (OVP && OVP.u === u) return OVP.p;
+    if (OVP && !OVP.u) return OVP.p.then(function(o){ return o && o.access === 'none' ? loadOV(true) : o; });   // asked before the sign-in was known: only a «none» is asked again
+    var me = { u: u }, t0 = Date.now();
+    me.p = rpc('bootcamp_overview', { p_track: TRACK }).then(function(o){
+      if (OVP === me) OVP = null;
+      if (OV && OV_AT > t0 && OV_U === u) return OV;   // a day was saved meanwhile: that answer is newer
+      OV = eaOnly(o); OV_AT = Date.now(); OV_U = u; return OV;
+    }, function(e){ if (OVP === me) OVP = null; throw e; });
+    OVP = me;
+    return me.p;
   }
   function loadTitles(){
     return Promise.resolve(typeof _wrTitlesLoad === 'function' ? _wrTitlesLoad() : null).then(function(tm){
@@ -532,16 +545,34 @@
     pc.style.minHeight = t && window.innerWidth > 640 ? t + 'px' : '';   // phones: the two tiles are narrow and tall there, so the box keeps its own low height (2026-12-27)
   }
   window.addEventListener('resize', function(){ syncDashHeight(); });
+  // the box: 1) the box of the last visit stands there at once, 2) it is drawn new ONE time when everything it says is known
+  var DASH_KEY = 'px_bc_dash_' + TRACK, DASH_V = 1, DASH_H = null, DASH_N = 0;   // DASH_V: +1 when the look of the box changes
+  function appReady(){ try { return !!(SB_USER && S && S.questions && S.questions.length); } catch(e){ return false; } }
+  function dashPut(box, h){ if (DASH_H === h && box.firstChild) return; DASH_H = h; box.innerHTML = h; syncDashHeight(); setTimeout(syncDashHeight, 900); }
+  function dashOld(box){
+    if (box.firstChild || !uid()) return;
+    try { var c = JSON.parse(localStorage.getItem(DASH_KEY) || 'null'); if (c && c.v === DASH_V && c.u === uid() && c.en === en() && c.h) dashPut(box, c.h); } catch(e){}
+  }
   function refreshDash(){
     var box = document.getElementById('bc-dash-card'); if (!box) return;
+    dashOld(box);
+    if (!appReady()){ loadOV(false).then(function(){}, function(){}); return; }   // trial or paid is not known yet: ask early, draw when the app is ready
+    var me = ++DASH_N;
     loadOV(false).then(function(){
-      if (!OV || !(OV.courses || []).length || OV.access === 'none'){ box.innerHTML = ''; return; }
+      if (me !== DASH_N) return;
+      if (!OV || !(OV.courses || []).length || OV.access === 'none'){ DASH_H = null; box.innerHTML = ''; try { localStorage.removeItem(DASH_KEY); } catch(e){} return; }
+      var code = OV.enrollment ? curCourse() : (OV.courses[0] || {}).code, day = OV.enrollment ? nextDay(code) : 0, k = dk(code, day);
+      var draw = function(lec){
+        if (me !== DASH_N) return;
+        var h = dashCardHtml(lec); dashPut(box, h);
+        try { localStorage.setItem(DASH_KEY, JSON.stringify({ v: DASH_V, u: uid(), en: en(), h: h })); } catch(e){}
+      };
+      var lecP = !code ? Promise.resolve(null) : (k in LEC) ? Promise.resolve(LEC[k]) : loadLecture(code, day);
       return loadTitles().then(function(){
-        box.innerHTML = dashCardHtml(); syncDashHeight(); setTimeout(syncDashHeight, 900);
-        var code = OV.enrollment ? curCourse() : (OV.courses[0] || {}).code; if (!code) return;
-        loadLecture(code, OV.enrollment ? nextDay(code) : 0).then(function(lec){ if (lec){ box.innerHTML = dashCardHtml(lec); syncDashHeight(); } });
+        var late = false, t = setTimeout(function(){ late = true; draw(null); }, 1500);   // a very slow line: do not wait longer for the video line
+        return lecP.then(function(lec){ clearTimeout(t); if (!late || lec) draw(lec || undefined); });
       });
-    }, function(){ box.innerHTML = ''; });
+    }).then(function(){}, function(){});   // no connection: what stands there stays
   }
 
   // ── course map ──
@@ -1969,14 +2000,15 @@
   try { if (new URLSearchParams(location.search).get('bootcamp') === '1') localStorage.setItem('px_open_bootcamp', JSON.stringify({ t: Date.now() })); } catch(e){}
   // /app?lectures=1, or the same flag with to: 'lectures' (set by the buttons on /ea/lectures/), opens the video lectures instead
   try { if (!IS_RE && new URLSearchParams(location.search).get('lectures') === '1') localStorage.setItem('px_open_bootcamp', JSON.stringify({ t: Date.now(), to: 'lectures' })); } catch(e){}
+  var WAIT_OLD = false;   // the box of the last visit is shown as soon as the user is known
   (function waitOpen(k){
     var f = null; try { f = JSON.parse(localStorage.getItem('px_open_bootcamp') || 'null'); } catch(e){}
     var lec = !!(f && f.to === 'lectures'); if (lec && IS_RE) f = null;
-    var ready = false; try { ready = !!(SB_USER && S && S.questions && S.questions.length); } catch(e){}
-    if (ready) refreshDash();
+    var ready = appReady();
+    if (ready || (uid() && !WAIT_OLD)){ WAIT_OLD = WAIT_OLD || !!uid(); refreshDash(); }
     if (f && f.t && Date.now() - f.t <= 86400000){
       if (ready){ try { localStorage.removeItem('px_open_bootcamp'); } catch(e){} if (lec) LXV = null; showScreen(lec ? 'lectures' : 'bootcamp'); return; }
     } else if (f){ try { localStorage.removeItem('px_open_bootcamp'); } catch(e){} }
-    if (!ready && k < 120) setTimeout(function(){ waitOpen(k + 1); }, 500);   // about 60 s; the dashboard card appears once the app is ready
+    if (!ready && k < 400) setTimeout(function(){ waitOpen(k + 1); }, 150);   // about 60 s; the dashboard card appears once the app is ready
   })(0);
 })();
