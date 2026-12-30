@@ -30,14 +30,15 @@
 @media(max-width:1000px){.stk-at.bc.low{margin:26px 0 0}}
 @media(prefers-reduced-motion:no-preference){.stk{animation:stkf 4.5s ease-in-out infinite}@keyframes stkf{50%{translate:0 -9px}}}
 .bcl-strip .go{margin-right:130px}
-@media(min-width:761px) and (max-width:1600px){.bcl-strip .go{margin-right:290px}}
-@media(min-width:1001px) and (max-width:1240px){.bcl-strip .go{margin-right:335px}}
-@media(min-width:1001px){.stk-at:not(.hub):not(.bc) .stk{scale:.94;transform-origin:100% 60%}}
+@media(min-width:761px) and (max-width:1600px){.bcl-strip .go{margin-right:220px}}
+@media(min-width:1001px) and (max-width:1240px){.bcl-strip .go{margin-right:262px}}
+@media(min-width:1001px){.stk-at:not(.hub):not(.bc) .stk{scale:.72;transform-origin:100% 60%}}
+@media(min-width:761px){.stk-at:not(.hub):not(.bc) .stk-b{font-size:18.5px;padding:5px 16px;bottom:-10px}}
 @media(max-width:760px){.bcl-strip .go{margin-right:0}}
 @media(max-width:1600px){.stk{bottom:-72px}}
 @media(max-width:1180px){.stk-at.hub{height:176px}.stk-at.hub .stk{left:50%;top:-14px;bottom:auto;margin-left:-144px;scale:.85;transform-origin:0 0}}
-@media(max-width:1000px){.stk{bottom:-46px;scale:.76;transform-origin:100% 100%}.stk-at.bc{height:200px;margin:0 0 14px}.stk-at.bc .stk{left:0;right:auto;top:0;bottom:auto;scale:.86;transform-origin:0 0}}
-@media(max-width:760px){.stk{right:14px;bottom:4px;scale:.54}.stk-b{font-size:21px;padding:6px 16px}:root:not([lang=en]) .stk-x i{font-size:18.5px;padding:0 9px}.stk-at.hub{height:138px}.stk-at.hub .stk{scale:.64;margin-left:-108px}.stk-at.bc{height:152px;margin-top:10px}.stk-at.bc .stk{scale:.64}.stk-at.hub .stk-b,.stk-at.bc .stk-b{font-size:19px}}
+@media(max-width:1000px){.stk{bottom:-46px;scale:.72;transform-origin:100% 100%}.stk-at.bc{height:200px;margin:0 0 14px}.stk-at.bc .stk{left:0;right:auto;top:0;bottom:auto;scale:.86;transform-origin:0 0}}
+@media(max-width:760px){.stk{right:14px;bottom:4px;scale:.56}.stk-b{font-size:21px;padding:6px 16px}:root:not([lang=en]) .stk-x i{font-size:18.5px;padding:0 9px}.stk-at.hub{height:138px}.stk-at.hub .stk{scale:.64;margin-left:-108px}.stk-at.bc{height:152px;margin-top:10px}.stk-at.bc .stk{scale:.64}.stk-at.hub .stk-b,.stk-at.bc .stk-b{font-size:19px}}
 .cpn-mk{background:#DB4F00;color:#fff;font-weight:800;border-radius:6px;padding:2px 7px;margin-right:6px;white-space:nowrap}
 @media(max-width:760px){.cpn-it,.cpn-it:nth-child(3){flex:1 1 0}.cpn-n b{font-size:62px}.cpn-n i u{font-size:14px}.cpn-n i em{font-size:18px}.cpn-plus{width:24px;height:24px;margin:16px 0 0}}
 /* EA tickets (boss 2026-12-30: No. 2, video lectures free; «EA / 문제 / 은행» on three lines, as big as the tab holds) */
