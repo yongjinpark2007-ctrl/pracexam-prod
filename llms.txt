@@ -100,6 +100,7 @@
 - Day 52: Treaty Rates and Tax Clocks (11 min video, in the course)
 - Day 53: CP2000 and Math Error Notices (11 min video, in the course)
 - Day 54: Tax Court Dates and Third Parties (19 min video, in the course)
+- Day 55: Freedom of Information (10 min video, in the course)
 - Day 80: Checking the Software (22 min video, in the course)
 <!-- LECTURES:END -->
 
