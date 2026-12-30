@@ -556,8 +556,8 @@
     loadLecture(course, 0).then(function(lec){
       if (!lec) return;
       var a = document.getElementById('bc-sub90'), b = document.getElementById('bc-plan90'), row = function(k, t){ return '<div class="bc-stat"><span>' + esc(k) + '</span><b>' + esc(t) + '</b></div>'; };
-      if (a) a.textContent = L('하루 90분: 비디오 강의로 먼저 이해하고(10~15분), 이론을 읽고(30~45분), 같은 주제의 문제를 풉니다(30~45분).', '90 minutes a day: watch the lecture (10–15 min), read the study notes (30–45 min), then answer questions on the same topic (30–45 min).');
-      if (b) b.innerHTML = row(L('① 비디오 강의 10~15분', '① Video lecture · 10–15 min'), L('쉬운 설명으로 먼저 이해합니다', 'Understand the topic first')) + row(L('② 이론 30~45분', '② Study notes · 30–45 min'), L('같은 주제를 글로 정리합니다', 'Read the same topic'))
+      if (a) a.textContent = L('하루 90분: 비디오 강의로 먼저 이해하고(10~20분), 이론을 읽고(30~45분), 같은 주제의 문제를 풉니다(30~45분).', '90 minutes a day: watch the lecture (10–20 min), read the study notes (30–45 min), then answer questions on the same topic (30–45 min).');
+      if (b) b.innerHTML = row(L('① 비디오 강의 10~20분', '① Video lecture · 10–20 min'), L('쉬운 설명으로 먼저 이해합니다', 'Understand the topic first')) + row(L('② 이론 30~45분', '② Study notes · 30–45 min'), L('같은 주제를 글로 정리합니다', 'Read the same topic'))
         + row(L('③ 문제 30~45분', '③ Questions · 30–45 min'), L('배운 내용을 확인합니다', 'Check what you learned')) + row('Day 1 → 90', L('다 풀고 다음 날로 넘어가세요', 'Finish a day to open the next'));
     });
   }
@@ -914,7 +914,7 @@
     m = Math.max(30, Math.min(45, m || 30));
     return { notes: m, questions: 90 - m };
   }
-  // ── lecture days (boss 2026-12-22): ① video 10–15 min → ② study notes → ③ questions ──
+  // ── lecture days (boss 2026-12-22): ① video 10–20 min → ② study notes → ③ questions ──
   // The server says whether a day has a lecture (bootcamp_lecture; null = none, or the function is not there yet): then the day looks as before.
   // The video comes from our own private storage through /api/lecture (functions/api/lecture), never from YouTube.
   var LEC = {}, STEP = {}, DAYSEC = {}, PLAYER = null;
@@ -1278,8 +1278,8 @@
     LXV = null;
     var full = LX.lectures, cur = tabs ? lxTab(full) : '', all = tabs ? full.filter(function(x){ return x.course === cur; }) : full, free = all.filter(lxCan), ended = LX.access === 'none', nx = null, h = title
       + (tabs ? lxTabs(full, cur, adm) + (adm && cur === 'EA-P3' ? '<div id="lx-pc">' + lxPlays() + '</div>' : '') + '<div class="lx-h">' + esc(lxName(cur)) + '</div>' : '')
-      + (!all.length ? '<div class="bc-card lx-soon"><b>' + esc(L(lxPart(cur) + ' 비디오가 아직 앱에 없습니다', 'No ' + lxPart(cur) + ' lectures in the app yet')) + '</b><span>' + esc(L('비디오를 클라우드플레어에 올리면 여기에 나타납니다. 고객에게는 3월 이후에 엽니다.', 'They appear here after the files are uploaded. Members get them after March.')) + '</span></div>' : '<div class="lx-sub">' + esc(L('다니엘과 에밀리의 대화로 편하게 배우는 세법. 어려운 규정을 생활 속 이야기로 쉽게 풀어 드립니다. 실제 IRS 서식도 화면에 펴 놓고 쉬운 말로 설명해 드립니다. 한 편 10~15분, 영어 강의와 영어 자막입니다. 보고 싶은 강의부터 보세요.',
-          'Tax Law, Demystified. Daniel and Emily talk through the hard rules with everyday stories, light and easy to follow. They open the real IRS forms on screen and demystify them in plain words. 10 to 15 minutes each, with English captions. Start with any lecture you like.')) + '</div>');
+      + (!all.length ? '<div class="bc-card lx-soon"><b>' + esc(L(lxPart(cur) + ' 비디오가 아직 앱에 없습니다', 'No ' + lxPart(cur) + ' lectures in the app yet')) + '</b><span>' + esc(L('비디오를 클라우드플레어에 올리면 여기에 나타납니다. 고객에게는 3월 이후에 엽니다.', 'They appear here after the files are uploaded. Members get them after March.')) + '</span></div>' : '<div class="lx-sub">' + esc(L('다니엘과 에밀리의 대화로 편하게 배우는 세법. 어려운 규정을 생활 속 이야기로 쉽게 풀어 드립니다. 실제 IRS 서식도 화면에 펴 놓고 쉬운 말로 설명해 드립니다. 한 편 10~20분, 영어 강의와 영어 자막입니다. 보고 싶은 강의부터 보세요.',
+          'Tax Law, Demystified. Daniel and Emily talk through the hard rules with everyday stories, light and easy to follow. They open the real IRS forms on screen and demystify them in plain words. 10 to 20 minutes each, with English captions. Start with any lecture you like.')) + '</div>');
     if (ended) h += '<div class="bc-card lx-day" style="margin:0 0 22px;"><div><b>' + esc(free.length ? L('90일 부트캠프 비디오 강의는 모두 무료입니다', 'Every 90-Day Crash Course video lecture is free') : L('90일 부트캠프 비디오 강의는 회원 전용입니다', '90-Day Crash Course video lectures are for members')) + '</b><span>' + esc(free.length ? L('Pro로 업그레이드하시고 같은 주제의 이론과 문제까지 공부하세요.', 'Upgrade to Pro and study the same topics with notes and practice questions.') : L('Pro로 업그레이드하면 모든 강의를 다시 볼 수 있습니다.', 'Upgrade to Pro to watch every lecture again.')) + '</span></div><button class="bc-b" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div>';
     if (free.length){
       // the lecture to go on with: the one after the last watched or started, else the first

@@ -30,7 +30,7 @@
 ## Enrolled Agent (EA): 90-Day Exam Crash Course · Part 3
 
 > A day-by-day study course for Part 3 of the IRS Special Enrollment Examination (Representation, Practices and Procedures), opened December 2026.
-> 90 minutes a day for 90 days, in three steps on the same topics: watch a free video lecture (10-15 minutes), read the study notes (30-45 minutes), then answer practice questions (30-45 minutes).
+> 90 minutes a day for 90 days, in three steps on the same topics: watch a free video lecture (10-20 minutes), read the study notes (30-45 minutes), then answer practice questions (30-45 minutes).
 > PracExam has checked that the Part 3 rules and procedures stay the same on the 2027 exam, and the few dollar amounts that change every year are updated in the 2027 edition, so it opened first: what you study in Part 3 now carries over. Part 1 and Part 2 courses open in March 2027, with the questions for the 2027 exam.
 
 - Course page (English): https://pracexam.com/ea/bootcamp/
@@ -63,12 +63,44 @@
 - Day 15: Disreputable Conduct (13 min video, in the course)
 - Day 16: OPR Sanctions (12 min video, in the course)
 - Day 17: Frivolous Submissions (11 min video, in the course)
-- Day 18: Badges of Fraud (12 min video, in the course)
-- Day 19: Types of Penalties (11 min video, in the course)
-- Day 20: Copy of the Return (11 min video, in the course)
-- Day 21: Signing the Return (11 min video, in the course)
-- Day 22: Copies, Lists, and Records (11 min video, in the course)
-- Day 23: Due Diligence Penalties (11 min video, in the course)
+- Day 18: Badges of Fraud (20 min video, in the course)
+- Day 19: Types of Penalties (17 min video, in the course)
+- Day 20: Copy of the Return (16 min video, in the course)
+- Day 21: Signing the Return (17 min video, in the course)
+- Day 22: Copies, Lists, and Records (17 min video, in the course)
+- Day 23: Due Diligence Penalties (17 min video, in the course)
+- Day 24: The Power of Attorney (18 min video, in the course)
+- Day 25: Signing for the Client (12 min video, in the course)
+- Day 26: What the Form Allows (12 min video, in the course)
+- Day 27: Limits on Signing Returns (11 min video, in the course)
+- Day 28: Completing Form 2848 (11 min video, in the course)
+- Day 29: Agents and Signatures (19 min video, in the course)
+- Day 30: Client Privacy (17 min video, in the course)
+- Day 31: Form 2848 vs. Form 8821 (11 min video, in the course)
+- Day 32: Consent, Done Right (10 min video, in the course)
+- Day 33: Revoking or Withdrawing (10 min video, in the course)
+- Day 34: The CAF Number (10 min video, in the course)
+- Day 35: Extending the Time to Assess (10 min video, in the course)
+- Day 36: Writing a Protest (11 min video, in the course)
+- Day 37: What Willful Means (12 min video, in the course)
+- Day 38: Becoming Competent (10 min video, in the course)
+- Day 39: Conflicts of Interest (11 min video, in the course)
+- Day 40: IRS Transcripts (11 min video, in the course)
+- Day 41: Payment Plans and Relief (17 min video, in the course)
+- Day 42: Proving a Value (10 min video, in the course)
+- Day 43: Bankruptcy and Allowable Expenses (11 min video, in the course)
+- Day 44: Records and Legal Documents (15 min video, in the course)
+- Day 45: Reviewing Last Year’s Return (10 min video, in the course)
+- Day 46: Records Written on Time (10 min video, in the course)
+- Day 47: The Code and the Regulations (10 min video, in the course)
+- Day 48: Rulings, Procedures, and Cases (10 min video, in the course)
+- Day 49: Publications and the IRM (10 min video, in the course)
+- Day 50: Private Letters and IRS Promises (16 min video, in the course)
+- Day 51: Which Authority Wins (10 min video, in the course)
+- Day 52: Treaty Rates and Tax Clocks (11 min video, in the course)
+- Day 53: CP2000 and Math Error Notices (11 min video, in the course)
+- Day 54: Tax Court Dates and Third Parties (19 min video, in the course)
+- Day 80: Checking the Software (22 min video, in the course)
 <!-- LECTURES:END -->
 
 ### Course details
