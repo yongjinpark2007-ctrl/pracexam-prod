@@ -91,3 +91,26 @@
 .stk-at.bc.one .stk{scale:.72;bottom:26px}.stk-at.one .stk-b{left:62px;font-size:18.5px}
 @media(max-width:1000px){.stk-at.bc.one{height:104px}.stk-at.bc.one .stk{scale:.72;bottom:auto}}
 @media(max-width:760px){.stk-at.bc.one{height:86px}.stk-at.bc.one .stk{scale:.56}.stk-at.one .stk-b{font-size:21px}}
+/* Tickets with a barcode, orange and yellow (boss 2026-12-30, from the picture he chose). Orange = question bank, yellow = Crash Course. The whole ticket is the button */
+.tkb-at{position:relative;height:0;z-index:6;max-width:1560px;margin:0 auto;pointer-events:none}
+.tkb{pointer-events:auto;position:absolute;right:20px;bottom:12px;width:300px;height:216px;display:block;text-decoration:none;transform-origin:100% 100%}
+.tkb .tk{position:absolute;display:block;width:264px;height:111px;filter:drop-shadow(0 5px 8px rgba(20,40,45,.24));transition:transform .2s}
+.tkb .tk svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tkb .o{left:0;top:2px;transform:rotate(-5deg)}.tkb .y{right:0;bottom:2px;transform:rotate(3deg)}
+.tkb:hover .o{transform:rotate(-3deg) scale(1.03)}.tkb:hover .y{transform:rotate(1deg) scale(1.03)}
+.tkb:focus-visible{outline:4px solid #0F2F44;outline-offset:4px;border-radius:14px}
+.tkb .o .p{fill:#FFA23A}.tkb .y .p{fill:#FBD254}.tkb .f{fill:none;stroke:#A8560A;stroke-width:1.2}.tkb .y .f{stroke:#9A7412}.tkb .b{fill:#5A3A12}
+.tkb .x{position:absolute;left:25px;top:11px;width:164px;height:89px;display:flex;flex-direction:column;justify-content:center;line-height:1;color:#1B1410}
+.tkb .x b{font-family:"Px Ticket KO",Poppins,sans-serif;font-weight:800;font-size:34px;letter-spacing:-.03em;white-space:nowrap}
+.tkb .two b{font-size:25px;line-height:1.05}
+.tkb .x i{font-style:normal;font-weight:600;font-size:14px;letter-spacing:-.02em;margin-top:9px;color:#3A2410;white-space:nowrap}.tkb .two i{margin-top:6px}
+:root[lang=en] .tkb .x b{font-family:Inter,Arial,sans-serif;font-size:22.5px}:root[lang=en] .tkb .two b{font-size:22.5px;line-height:1.1}
+:root[lang=en] .tkb .x i{font-size:13px;letter-spacing:-.02em;margin-top:7px}
+.tkb.one{right:0;bottom:auto;top:0;width:264px;height:111px;transform-origin:100% 0}.tkb.one .y{inset:0;transform:rotate(-4deg)}.tkb.one:hover .y{transform:rotate(-1deg) scale(1.03)}
+.bcl-tk .tkb.one{scale:.86}
+.tkb .o .x{top:5px}
+@media(max-width:1600px){.tkb-at .tkb{right:8px;bottom:8px;scale:.86}}
+@media(min-width:901px) and (max-width:1099px){.bcl-tk .tkb.one{scale:.6}}
+@media(max-width:900px){.bcl-tk .tkb.one{right:auto;left:0;scale:.7;transform-origin:0 0}}
+@media(max-width:760px){.tkb-at .tkb{right:10px;bottom:4px;scale:.6}.bcl-tk .tkb.one{scale:.62}.tkb .x i{font-size:17px}:root[lang=en] .tkb .x i{font-size:15px}.tkb .two i{margin-top:5px}:root[lang=en] .tkb.one .x i{font-size:14px;letter-spacing:-.045em}}
+.tkb-at~.bcl-strip .go{margin-right:0!important}
