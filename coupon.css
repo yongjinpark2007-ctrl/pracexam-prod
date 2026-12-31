@@ -130,3 +130,5 @@
 .tkb-at.bc .tkb.one{right:0;bottom:26px;scale:.86}
 @media(max-width:1000px){.tkb-at.bc{height:104px;margin:20px 0 14px}.tkb-at.bc .tkb.one{left:0;right:auto;top:0;bottom:auto;transform-origin:0 0}}
 @media(max-width:760px){.tkb-at.bc{height:86px;margin-top:10px}.tkb-at.bc .tkb.one{scale:.68}}
+/* first screen: three check marks, one line each (boss 2026-12-30) */
+@media(min-width:1001px){.hero-note>span,.hero-free>span{white-space:nowrap}}
