@@ -94,7 +94,7 @@
 /* Tickets with a barcode, orange and yellow (boss 2026-12-30, from the picture he chose). Orange = question bank, yellow = Crash Course. The whole ticket is the button */
 .tkb-at{position:relative;height:0;z-index:6;max-width:1560px;margin:0 auto;pointer-events:none}
 .tkb{pointer-events:auto;position:absolute;right:20px;bottom:12px;width:300px;height:216px;display:block;text-decoration:none;transform-origin:100% 100%}
-.tkb .tk{position:absolute;display:block;width:264px;height:111px;filter:drop-shadow(0 5px 8px rgba(20,40,45,.24));transition:transform .2s}
+.tkb .tk{position:absolute;display:block;width:264px;height:111px;filter:drop-shadow(0 11px 11px rgba(16,34,40,.32));transition:transform .2s}
 .tkb .tk svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .tkb .o{left:0;top:2px;transform:rotate(-5deg)}.tkb .y{right:0;bottom:2px;transform:rotate(3deg)}
 .tkb:hover .o{transform:rotate(-3deg) scale(1.03)}.tkb:hover .y{transform:rotate(1deg) scale(1.03)}
@@ -114,3 +114,19 @@
 @media(max-width:900px){.bcl-tk .tkb.one{right:auto;left:0;scale:.7;transform-origin:0 0}}
 @media(max-width:760px){.tkb-at .tkb{right:10px;bottom:4px;scale:.6}.bcl-tk .tkb.one{scale:.62}.tkb .x i{font-size:17px}:root[lang=en] .tkb .x i{font-size:15px}.tkb .two i{margin-top:5px}:root[lang=en] .tkb.one .x i{font-size:14px;letter-spacing:-.045em}}
 .tkb-at~.bcl-strip .go{margin-right:0!important}
+.tkb.one .o{left:0;top:0;transform:rotate(-4deg)}.tkb.one .o .x{top:11px}.tkb.one:hover .o{transform:rotate(-1deg) scale(1.03)}
+.tkb-at .tkb.one{bottom:14px;top:auto;right:20px;transform-origin:100% 100%}
+/* Real Estate: the two tickets of a page lean different ways */
+.bcl-tk.re .y,.bcl-tk.rb .y{transform:rotate(4deg)}.bcl-tk:is(.re,.rb) .tkb:hover .y{transform:rotate(1deg) scale(1.03)}
+@media(min-width:1100px){.bcl-tk.rb .tkb.one{scale:.72}}
+@media(max-width:760px){:root[lang=en] .tkb-at.hub .x i{font-size:14px;letter-spacing:-.045em}}
+/* they float, as before; the two of a pair not in step */
+@media(prefers-reduced-motion:no-preference){.tkb .tk{animation:tkbf 4.5s ease-in-out infinite}.tkb .o+.y{animation-delay:-1.4s}@keyframes tkbf{50%{translate:0 -11px}}}
+/* shared home page */
+.tkb-at.hub{max-width:1080px}.tkb-at.hub .tkb{left:424px;right:auto;bottom:2px;scale:.8;transform-origin:0 100%}
+@media(max-width:1180px){.tkb-at.hub{height:176px}.tkb-at.hub .tkb{left:50%;bottom:auto;top:-22px;margin-left:-126px;scale:.84;transform-origin:0 0}}
+@media(max-width:760px){.tkb-at.hub{height:138px}.tkb-at.hub .tkb{margin-left:-102px;scale:.68}}
+/* Crash Course page */
+.tkb-at.bc .tkb.one{right:0;bottom:26px;scale:.86}
+@media(max-width:1000px){.tkb-at.bc{height:104px;margin:20px 0 14px}.tkb-at.bc .tkb.one{left:0;right:auto;top:0;bottom:auto;transform-origin:0 0}}
+@media(max-width:760px){.tkb-at.bc{height:86px;margin-top:10px}.tkb-at.bc .tkb.one{scale:.68}}
