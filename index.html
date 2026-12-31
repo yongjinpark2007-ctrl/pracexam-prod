@@ -236,6 +236,8 @@
 .bcb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:5px solid #E07B2C;border-radius:16px;padding:20px 26px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(16,48,76,.06)}
 .bcb-top{display:grid;gap:7px;min-width:0}
 .bcb-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+/* KO first screen: sub-heading and text as firm as the rest, thin letters looked like another font (boss 2026-12-30) */
+html[lang=ko] .hub-hero h1 em{font-weight:600;letter-spacing:-.03em}html[lang=ko] .hub-hero .lede{font-weight:500;color:rgba(255,255,255,.88)}
 .bcb h2{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em;font-size:clamp(20px,2vw,25px);margin:0}
 .bcb-exs{display:inline-flex;gap:6px;flex-wrap:nowrap}.bcb-ex{font-size:13px;font-weight:700;border-radius:99px;padding:4px 11px;border:1px solid currentColor;white-space:nowrap}.bcb-ex.ea{color:#3E716C}.bcb-ex.re{color:#10304C}
 .bcb-em{margin:0;font-weight:700;color:#C2561A;font-size:16px}
