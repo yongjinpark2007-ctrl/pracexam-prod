@@ -48,7 +48,7 @@
   function freeDay(course, day){ return Number(day) >= 1 && Number(day) <= (FREE_LAST[course] || 0); }
   function trialLeft(course, day){ if (freeDay(course, day)) return Infinity; try { return Math.max(0, 10 - (S.dailyUsed || 0)); } catch(e){ return 10; } }
   function trialText(ko, e){ var f = FREE_LAST[curCourse() || (IS_RE ? 'RE-CA' : EA_ONLY[0])] || 0;
-    return f ? L('무료 체험 · Day 1~' + f + '은 문제 수 제한 없이, Day ' + (f + 1) + '부터 하루 10문제', 'Free trial · no question limit on Days 1–' + f + ', then 10 questions a day') : L(ko, e); }
+    return f ? L('무료 체험 · Day 1~' + f + '은 전부, Day ' + (f + 1) + '부터 하루 10문제', 'Free trial · all of Days 1–' + f + ', then 10 questions a day') : L(ko, e); }
   function stateName(){
     if (!IS_RE) return '';
     var m = { ca:['캘리포니아','California'], ny:['뉴욕','New York'], tx:['텍사스','Texas'], fl:['플로리다','Florida'], il:['일리노이','Illinois'],
@@ -496,7 +496,7 @@
   function free7Row(code, f){
     var nd = nextDay(code), d = '';
     for (var i = 1; i <= f; i++) d += '<i class="' + (i < nd ? 'k' : i === nd ? 'n' : '') + '">' + (i < nd ? '✓' : i) + '</i>';
-    return '<div class="bc-f7" role="img" aria-label="' + esc(L('첫 ' + f + '일 무료 · 문제 수 제한 없음 · 오늘은 Day ' + nd, 'First ' + f + ' days free · no question limit · today is Day ' + nd)) + '"><b>' + esc(L('첫 ' + f + '일 무료 · 문제 수 제한 없음', 'First ' + f + ' days free · no limit')) + '</b><span>' + d + '</span></div>';
+    return '<div class="bc-f7" role="img" aria-label="' + esc(L('첫 ' + f + '일 무료 · 오늘은 Day ' + nd, 'First ' + f + ' days free · today is Day ' + nd)) + '"><b>' + esc(L('첫 ' + f + '일 무료', 'First ' + f + ' days free')) + '</b><span>' + d + '</span></div>';
   }
   // dashboard box: click = open the bootcamp page; the day starts there (boss 2026-12-03 «부트 버튼을 누르면 부트 페이지로 들어가서 거기서 시작»)
   // boss 2026-12-23: a day with a video lecture says video → study notes → questions (lec = that day's lecture, null = the old two steps)
@@ -512,7 +512,7 @@
       sub = (lec ? ln(L('🎬 비디오 강의', '🎬 Video lecture')) : '') + ln(L('📖 이론', '📖 Study notes')) + ln(L('✍️ 실전 문제', '✍️ Practice questions')) + ln(L('⏱ 하루 90분', '⏱ 90 min a day'));
       if (f7new){
         head = L('첫 ' + f7 + '일을 무료로 공부하세요', 'Study the first ' + f7 + ' days free');
-        sub = ln(lec ? L('🎬 비디오 강의, 📖 이론, ✍️ 문제까지 모두 제한 없이', '🎬 Video lectures, 📖 study notes and ✍️ questions with no limit') : L('📖 이론과 ✍️ 문제 모두 제한 없이', '📖 Study notes and ✍️ questions with no limit'));
+        sub = ln(lec ? L('🎬 비디오 강의, 📖 이론, ✍️ 문제 전부', '🎬 Video lectures, 📖 study notes and ✍️ questions') : L('📖 이론과 ✍️ 문제 전부', '📖 Study notes and ✍️ questions'));
       }
     } else {
       var nd = nextDay(code), done = c.done, qn = dayQ(code, nd);
