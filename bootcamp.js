@@ -1072,6 +1072,7 @@
     var rate = 1; try { rate = Number(localStorage.getItem('px_bc_rate')) || 1; } catch(e){}
     var paint = function(){ box.querySelectorAll('[data-r]').forEach(function(b){ var on = Number(b.getAttribute('data-r')) === rate; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
     v.poster = '/img/lecture/' + course.toLowerCase() + '-day' + ('0' + day).slice(-2) + '.jpg';
+    var pt = new Image(); pt.onerror = function(){ v.poster = '/img/lecture/hosts-talking.webp'; }; pt.src = v.poster;      // no cover yet: Daniel and Emily, never a black box (boss 2026-12-31)
     box.querySelectorAll('[data-r]').forEach(function(b){ b.onclick = function(){ rate = Number(b.getAttribute('data-r')); v.playbackRate = v.defaultPlaybackRate = rate; try { localStorage.setItem('px_bc_rate', String(rate)); } catch(e){} paint(); }; });
     box.querySelector('[data-full]').onclick = box.querySelector('.bc-play .fs').onclick = fullScreen;
     // while the player's own buttons are on screen, the captions stand above them
@@ -1301,7 +1302,7 @@
   function lxCan(x){ return !!x && (LX.access !== 'none' || !!x.free); }
   function lxThumb(x){
     var pc = Math.min(100, Math.round(100 * lxPos(x) / x.seconds));
-    return '<img src="' + esc(lxCover(x)) + '" width="1280" height="720" alt="" loading="lazy"><span class="mn">' + esc(L(vmin(x) + '분', vmin(x) + ' min')) + '</span>' + (pc > 1 ? '<span class="bar"><i style="width:' + pc + '%"></i></span>' : '');
+    return '<img src="' + esc(lxCover(x)) + '" width="1280" height="720" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'/img/lecture/hosts-talking.webp\'"><span class="mn">' + esc(L(vmin(x) + '분', vmin(x) + ' min')) + '</span>' + (pc > 1 ? '<span class="bar"><i style="width:' + pc + '%"></i></span>' : '');
   }
   function lxState(x){ return x.done ? L('봤어요', 'Watched') : lxPos(x) > 5 ? L(mmss(lxPos(x)) + '까지 봄', 'Stopped at ' + mmss(lxPos(x))) : ''; }
   // boss 2026-12-25 «the list comes only after a long delay»: the list was fetched again on every press, together with the slow
