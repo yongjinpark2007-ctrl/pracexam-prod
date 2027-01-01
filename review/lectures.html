@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>PracExam 비디오 검토</title>
+<link rel="icon" href="/favicon.ico?v=20270101">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20270101">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* Video review for two people (2027-01-01). Server: lecture_review_* (SQL lecture_review_2027-01-01.sql), films: /api/lecture/review/<course>/<day> */
+:root{--bg:#E8EDEE;--card:#fff;--line:rgba(53,70,73,.16);--ink:#232e30;--mid:#4b5759;--soft:#66757a;--navy:#354649;--ok:#15803d;--okbg:#dcfce7;--fix:#a8431f;--fixbg:#FBEBE3;--apr:#E0987E;--sel:#d9ebe9;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #6FA39E;outline-offset:2px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header img{height:28px;display:block}header b{font-size:17px}header .r{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--soft);font-size:14px}
+.b{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 15px;font-weight:700;min-height:44px}.b:hover{border-color:var(--navy)}.b.p{background:var(--navy);border-color:var(--navy);color:#fff}.b.fix{background:var(--fix);border-color:var(--fix);color:#fff}.b.ok{background:var(--ok);border-color:var(--ok);color:#fff}.b:disabled{opacity:.45;cursor:default}.b.s{min-height:38px;padding:6px 12px;font-size:14.5px}.b.on{background:var(--sel);border-color:#6FA39E}
+main{max-width:1080px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.login{max-width:420px;margin:40px auto}.login h1{font-size:21px;margin-bottom:6px}.login p{color:var(--soft);font-size:14.5px;margin-bottom:14px}.login label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}.login input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px}.login .b{width:100%;margin-top:16px}.err{color:#b91c1c;font-weight:600;margin-top:10px;font-size:14.5px}
+.tabs,.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tabs .b{padding:8px 16px;text-align:left}.tabs small{display:block;font-weight:500;color:var(--soft);font-size:13px}
+ul{list-style:none}.list{padding:4px 0}.list li+li{border-top:1px solid var(--line)}
+.row{width:100%;background:none;border:0;text-align:left;padding:12px 18px;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}.row:hover{background:#f3f7f7}.row .d{font-weight:800;min-width:64px}.row .t{flex:1 1 260px;font-weight:600}.row .m{color:var(--soft);font-size:14px;min-width:42px;text-align:right}
+.g{font-size:13.5px;font-weight:700;border-radius:999px;padding:3px 11px;background:#EEF1F2;color:#55636a;white-space:nowrap}.g.ok{background:var(--okbg);color:#166534}.g.fix{background:var(--fixbg);color:var(--fix)}
+.top{display:flex;gap:8px;margin-bottom:12px}.top .sp{margin-left:auto}
+h2{font-size:22px;line-height:1.35}.sub{color:var(--soft);margin-bottom:12px;font-size:15px}
+.v{background:#10191b;border-radius:14px;overflow:hidden}.v video{width:100%;display:block;aspect-ratio:16/9}.cap{min-height:52px;padding:8px 16px;color:#fff;text-align:center;font-size:17px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}.bar .fix{margin-left:auto;padding:11px 24px;font-size:17px}
+.add{border:2px solid var(--fix)}.add .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-weight:700}.add .h output{font-size:22px;font-weight:800;color:var(--fix);font-variant-numeric:tabular-nums;min-width:62px;text-align:center}
+textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;resize:vertical}.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+h3{font-size:17px;margin-bottom:8px}.notes li{display:flex;gap:12px;padding:11px 0;align-items:flex-start;flex-wrap:wrap}.notes li+li{border-top:1px solid var(--line)}.notes .at{font-variant-numeric:tabular-nums;min-width:74px}.notes .x{flex:1 1 220px}.notes .x small{display:block;color:var(--soft)}.notes .an{background:#f3f7f7;border-radius:8px;padding:6px 10px;margin-top:6px;font-size:15px}.notes .dn{color:var(--soft)}
+.pass{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap}.pass .b{margin-left:auto}
+.empty{color:var(--soft)}
+@media(max-width:640px){main{padding:12px}.bar .fix{order:-1;width:100%;margin:0}.row{padding:12px 14px}.row .t{flex-basis:calc(100% - 80px)}header{padding:10px 12px}.pass .b{width:100%;margin:0}.cap{font-size:16px}}
+</style>
+</head>
+<body>
+<header><img src="/img/logo-ea-nav.png?v=11de24a6ad" alt="PracExam" width="132" height="28"><b id="ht"></b><div class="r"><span id="who"></span><button class="b s" id="lang"></button><button class="b s" id="out" hidden></button></div></header>
+<main id="app"></main>
+<script>
+(function(){
+'use strict';
+var sb = window.supabase.createClient('https://ufrhvodruulpgnmudzwh.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmcmh2b2RydXVscGdubXVkendoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5OTgyOTYsImV4cCI6MjA5NzU3NDI5Nn0.evW9GggJ2saXHgZah1SRQvSdle7AC5esAnrmpbm5jb8');
+var LANG = 'ko', D = null, TAB = 'RE', FL = 'all', CUR = null, V = null, NOTES = [], DRAFT = null, TICK = 0, TRY = 0;
+try { LANG = localStorage.getItem('px_rev_lang') || ((navigator.language || 'ko').slice(0, 2) === 'ko' ? 'ko' : 'en'); TAB = localStorage.getItem('px_rev_tab') || 'RE'; } catch(e){}
+var $ = function(i){ return document.getElementById(i); }, app = $('app');
+function L(k, e){ return LANG === 'ko' ? k : e; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function mm(x){ x = Math.max(0, Math.floor(x || 0)); return Math.floor(x / 60) + ':' + ('0' + x % 60).slice(-2); }
+function say(x){ x = Math.max(0, Math.floor(x || 0)); return L(Math.floor(x / 60) + '분 ' + x % 60 + '초', mm(x)); }
+var TABS = [['RE', '부동산', 'Real Estate'], ['EA-P1', 'EA Part 1', 'EA Part 1'], ['EA-P2', 'EA Part 2', 'EA Part 2'], ['EA-P3', 'EA Part 3', 'EA Part 3']];
+function cname(c){ var t = TABS.filter(function(x){ return x[0] === c; })[0]; return L(t[1], t[2]); }
+function name(w){ return w === 'owner' ? L('사장님', 'Owner') : D && D.reviewer ? L(D.reviewer.ko, D.reviewer.en) : L('검토자', 'Reviewer'); }
+function mine(f){ return f[D.role]; }
+function rpc(n, a){ return sb.rpc(n, a).then(function(r){ if (r.error) throw r.error; return r.data; }); }
+function badge(f, w){ return '<span class="g' + (f[w] ? ' ok' : '') + '">' + esc(name(w) + ' ' + (f[w] ? L('합격', 'passed') : L('검토 전', 'to review'))) + '</span>'; }
+
+function head(){
+  $('ht').textContent = L('비디오 검토', 'Video review'); document.title = 'PracExam ' + $('ht').textContent; document.documentElement.lang = LANG;
+  $('lang').textContent = L('English', '한국어'); $('out').textContent = L('로그아웃', 'Sign out'); $('out').hidden = !D; $('who').textContent = D ? name(D.role) : '';
+}
+function login(msg){
+  D = null; CUR = null; head();
+  app.innerHTML = '<form class="card login"><h1>' + esc(L('비디오 검토 로그인', 'Sign in to review videos')) + '</h1><p>' + esc(L('PracExam 앱과 같은 이메일과 비밀번호를 쓰세요.', 'Use the same e-mail and password as in the PracExam app.')) + '</p>'
+    + '<label for="em">' + esc(L('이메일', 'E-mail')) + '</label><input id="em" type="email" autocomplete="username" required><label for="pw">' + esc(L('비밀번호', 'Password')) + '</label><input id="pw" type="password" autocomplete="current-password" required>'
+    + '<button class="b p">' + esc(L('로그인', 'Sign in')) + '</button><div class="err" role="alert">' + esc(msg || '') + '</div><p style="margin:14px 0 0">' + esc(L('계정이 아직 없으면 앱에서 먼저 가입하고, 받은 이메일의 확인 버튼을 누르세요.', 'No account yet? Sign up in the app first and confirm your e-mail address.')) + ' <a href="/app">pracexam.com/app</a></p></form>';
+  app.querySelector('form').onsubmit = function(e){
+    e.preventDefault(); var b = app.querySelector('button'); b.disabled = true;
+    sb.auth.signInWithPassword({ email: $('em').value.trim(), password: $('pw').value }).then(function(r){ if (r.error){ b.disabled = false; app.querySelector('.err').textContent = L('로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.', 'Sign-in failed. Please check your e-mail and password.'); } else load(); });
+  };
+}
+function load(){
+  app.innerHTML = '<p class="empty">' + esc(L('불러오는 중…', 'Loading…')) + '</p>';
+  sb.auth.getSession().then(function(r){
+    if (!r.data || !r.data.session) return login();
+    return rpc('lecture_review_list').then(function(d){
+      if (!d){ head(); $('out').hidden = false; app.innerHTML = '<div class="card">' + esc(L('이 계정은 비디오 검토에 등록되어 있지 않습니다. 다른 계정이면 로그아웃하고 다시 로그인해 주세요.', 'This account is not registered for the video review. Please sign out and use the other account.')) + '</div>'; return; }
+      D = d; head(); var h = /^#([A-Z0-9-]+)\/(\d+)$/.exec(location.hash); if (h && at(h[1], +h[2])) watch(h[1], +h[2]); else list();
+    });
+  }).catch(function(){ app.innerHTML = '<div class="card">' + esc(L('불러오지 못했습니다.', 'Could not load.')) + ' <button class="b s">' + esc(L('다시 시도하기', 'Try again')) + '</button></div>'; app.querySelector('button').onclick = load; });
+}
+function at(c, d){ return D.films.filter(function(f){ return f.course === c && f.day === d; })[0]; }
+function stop(){ if (V){ place(true); try { V.pause(); V.removeAttribute('src'); V.load(); } catch(e){} V = null; } clearInterval(TICK); DRAFT = null; }
+
+function list(){
+  stop(); CUR = null; if (location.hash) history.replaceState(null, '', location.pathname);
+  var F = { all: [L('모두', 'All'), function(){ return true; }], todo: [L('내가 볼 것', 'For me to review'), function(f){ return !mine(f); }], fix: [L('고칠 곳 있음', 'Has open notes'), function(f){ return f.open > 0; }] };
+  var inTab = D.films.filter(function(f){ return f.course === TAB; }), xs = inTab.filter(F[FL][1]);
+  app.innerHTML = '<div class="tabs" role="tablist">' + TABS.map(function(t){ var a = D.films.filter(function(f){ return f.course === t[0]; }), n = a.filter(function(f){ return !mine(f); }).length;
+      return '<button class="b' + (t[0] === TAB ? ' on' : '') + '" role="tab" aria-selected="' + (t[0] === TAB) + '" data-t="' + t[0] + '">' + esc(L(t[1], t[2])) + '<small>' + esc(!a.length ? L('아직 없음', 'none yet') : L(a.length + '편 · 내가 볼 것 ' + n + '편', a.length + ' films · ' + n + ' for me')) + '</small></button>'; }).join('') + '</div>'
+    + '<div class="flt">' + Object.keys(F).map(function(k){ return '<button class="b s' + (k === FL ? ' on' : '') + '" aria-pressed="' + (k === FL) + '" data-f="' + k + '">' + esc(F[k][0]) + ' ' + inTab.filter(F[k][1]).length + '</button>'; }).join('') + '</div>'
+    + (xs.length ? '<ul class="card list">' + xs.map(function(f){ return '<li><button class="row" data-d="' + f.day + '"><span class="d">Day ' + f.day + '</span><span class="t">' + esc(L(f.ko, f.en)) + '</span>' + (f.open ? '<span class="g fix">' + esc(L('고칠 곳 ' + f.open, f.open + ' to fix')) + '</span>' : '') + badge(f, 'owner') + badge(f, 'reviewer') + '<span class="m">' + esc(L(Math.round(f.seconds / 60) + '분', Math.round(f.seconds / 60) + ' min')) + '</span></button></li>'; }).join('') + '</ul>'
+      : '<div class="card empty">' + esc(inTab.length ? L('여기에 해당하는 비디오가 없습니다.', 'No films here.') : L('비디오를 서버에 올리면 여기에 나타납니다.', 'Films appear here after they are uploaded.')) + '</div>');
+  app.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ TAB = b.dataset.t; try { localStorage.setItem('px_rev_tab', TAB); } catch(e){} list(); }; });
+  app.querySelectorAll('[data-f]').forEach(function(b){ b.onclick = function(){ FL = b.dataset.f; list(); }; });
+  app.querySelectorAll('[data-d]').forEach(function(b){ b.onclick = function(){ watch(TAB, +b.dataset.d); }; });
+}
+
+function watch(c, d){
+  stop(); CUR = at(c, d); TAB = c; NOTES = []; history.replaceState(null, '', '#' + c + '/' + d);
+  var all = D.films.filter(function(f){ return f.course === c; }), i = all.indexOf(CUR), pv = all[i - 1], nx = all[i + 1], F = CUR;
+  app.innerHTML = '<div class="top"><button class="b s" id="bk">← ' + esc(L('목록', 'All films')) + '</button><button class="b s sp" id="pv"' + (pv ? '' : ' disabled') + '>← ' + esc(L('이전', 'Previous')) + '</button><button class="b s" id="nx"' + (nx ? '' : ' disabled') + '>' + esc(L('다음', 'Next')) + ' →</button></div>'
+    + '<h2>' + esc(L(F.ko, F.en)) + '</h2><div class="sub">' + esc(cname(c) + ' · Day ' + d + ' · ' + say(F.seconds)) + '</div>'
+    + '<div class="v"><video controls playsinline preload="metadata" controlslist="nodownload"></video><div class="cap" id="cap" hidden></div></div>'
+    + '<div class="bar"><button class="b s" data-j="-10">« ' + esc(L('10초', '10 s')) + '</button><button class="b s" data-j="10">' + esc(L('10초', '10 s')) + ' »</button>' + [1, 1.25, 1.5].map(function(r){ return '<button class="b s" data-r="' + r + '">' + r + 'x</button>'; }).join('') + '<button class="b fix" id="fx">' + esc(L('고칠 곳 적기', 'Note a problem')) + '</button></div>'
+    + '<div id="ad"></div><div class="card" id="nt"></div><div class="card pass" id="ps"></div>';
+  $('bk').onclick = function(){ load(); history.replaceState(null, '', location.pathname); }; if (pv) $('pv').onclick = function(){ watch(c, pv.day); }; if (nx) $('nx').onclick = function(){ watch(c, nx.day); };
+  V = app.querySelector('video'); var v = V, pos = F.pos > 5 && F.pos < F.seconds - 15 ? F.pos : 0, cues = [], rate = 1, url = '/api/lecture/review/' + c + '/' + d; TRY = 0;
+  var rs = function(){ app.querySelectorAll('[data-r]').forEach(function(b){ b.classList.toggle('on', +b.dataset.r === rate); b.setAttribute('aria-pressed', +b.dataset.r === rate); }); };
+  app.querySelectorAll('[data-r]').forEach(function(b){ b.onclick = function(){ v.playbackRate = v.defaultPlaybackRate = rate = +b.dataset.r; rs(); }; }); rs();
+  app.querySelectorAll('[data-j]').forEach(function(b){ b.onclick = function(){ v.currentTime = Math.max(0, Math.min(v.duration || F.seconds, v.currentTime + +b.dataset.j)); }; });
+  $('fx').onclick = function(){ v.pause(); try { if (document.fullscreenElement) document.exitFullscreen(); if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch(e){} DRAFT = { at: Math.floor(v.currentTime || 0), text: DRAFT ? DRAFT.text : '' }; draft(); };
+  var open = function(play){ return permit().then(function(){ if (V !== v) return; v.src = url; v.load(); if (play) v.play().catch(function(){}); }).catch(broken); };
+  var broken = function(){ if (V !== v) return; var e = $('ve') || document.createElement('div'); e.id = 've'; e.className = 'cap'; e.innerHTML = esc(L('비디오를 불러오지 못했습니다. 아직 서버에 올리지 않은 파일일 수 있습니다.', 'The video could not be loaded. The file may not be on the server yet.')) + ' <button class="b s" style="color:#232e30">' + esc(L('다시 시도하기', 'Try again')) + '</button>'; v.parentNode.appendChild(e); e.querySelector('button').onclick = function(){ e.remove(); TRY = 0; open(true); }; };
+  v.addEventListener('loadedmetadata', function(){ if (pos) v.currentTime = pos; v.playbackRate = rate; });
+  v.addEventListener('timeupdate', function(){ if (V !== v) return; if (v.currentTime > 0) pos = v.currentTime; if (!v.paused) TRY = 0; if (cues.length){ var t = v.currentTime, q = cues.filter(function(x){ return x[0] <= t && t < x[1]; })[0]; $('cap').textContent = q ? q[2] : ''; } place(false); });
+  v.addEventListener('pause', function(){ if (V === v) place(true); });
+  v.addEventListener('error', function(){ if (V !== v || !v.getAttribute('src')) return; if (TRY++ < 2) open(true); else broken(); });      // the permission lasts an hour: ask again and go on from the same second
+  open(false).then(function(){ if (V === v) return fetch(url + '.en.vtt', { credentials: 'same-origin' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ if (V !== v) return; cues = vtt(t); $('cap').hidden = !cues.length || c === 'RE'; if (c === 'RE') cues = []; }); }).catch(function(){});   // the real estate films have the subtitles in the picture
+  TICK = setInterval(function(){ permit().catch(function(){}); }, 50 * 60 * 1000);
+  rpc('lecture_review_notes_get', { p_course: c, p_day: d }).then(function(n){ if (CUR === F){ NOTES = n || []; notes(); } }).catch(function(){});
+  notes(); pass(); window.scrollTo(0, 0);
+}
+function permit(){ return sb.auth.getSession().then(function(r){ var s = r.data && r.data.session; if (!s) throw new Error('signed out'); return fetch('/api/lecture/session', { method: 'POST', headers: { authorization: 'Bearer ' + s.access_token }, credentials: 'same-origin' }); }).then(function(r){ if (!r.ok) throw new Error('session'); }); }
+var sent = 0;
+function place(force){ var v = V, f = CUR; if (!v || !f || !(v.currentTime > 0)) return; if (!force && Date.now() - sent < 15000) return; var t = Math.floor(v.currentTime); if (t === f.pos) return; sent = Date.now(); f.pos = t; rpc('lecture_review_place', { p_course: f.course, p_day: f.day, p_pos: t }).catch(function(){}); }
+function vtt(t){ var s = function(x){ return x.split(':').reduce(function(a, b){ return a * 60 + parseFloat(b); }, 0); }; return String(t || '').replace(/\r\n?/g, '\n').split(/\n{2,}/).map(function(b){ var m = /((?:\d+:)?\d\d:\d\d\.\d{3}) +--> +((?:\d+:)?\d\d:\d\d\.\d{3})[^\n]*\n([\s\S]+)$/.exec(b.trim()); return m && [s(m[1]), s(m[2]), m[3].replace(/<[^>]*>/g, '').replace(/&amp;/g, '&')]; }).filter(Boolean); }
+
+function draft(){
+  var a = $('ad'); if (!DRAFT){ a.innerHTML = ''; return; }
+  a.innerHTML = '<div class="card add"><div class="h"><span>' + esc(L('고칠 곳', 'Problem at')) + '</span><button class="b s" data-s="-1" aria-label="' + esc(L('1초 앞으로', 'One second earlier')) + '">− 1' + esc(L('초', ' s')) + '</button><output>' + mm(DRAFT.at) + '</output><button class="b s" data-s="1" aria-label="' + esc(L('1초 뒤로', 'One second later')) + '">+ 1' + esc(L('초', ' s')) + '</button></div>'
+    + '<textarea maxlength="1000" aria-label="' + esc(L('무엇이 이상한지', 'What is wrong')) + '" placeholder="' + esc(L('무엇이 이상한지 짧게 적어 주세요. 예: 라이언 말이 끊깁니다', 'What is wrong? For example: Ryan\'s word is cut off')) + '">' + esc(DRAFT.text) + '</textarea><div class="acts"><button class="b fix" id="sv">' + esc(L('저장하고 이어 보기', 'Save and go on')) + '</button><button class="b" id="cn">' + esc(L('취소', 'Cancel')) + '</button></div><div class="err" role="alert"></div></div>';
+  var x = a.querySelector('textarea'); x.oninput = function(){ DRAFT.text = x.value; }; x.focus();
+  a.querySelectorAll('[data-s]').forEach(function(b){ b.onclick = function(){ DRAFT.at = Math.max(0, DRAFT.at + +b.dataset.s); a.querySelector('output').textContent = mm(DRAFT.at); }; });
+  $('cn').onclick = function(){ DRAFT = null; draft(); };
+  $('sv').onclick = function(){
+    var f = CUR, b = this, t = DRAFT.text.trim(); if (!t){ a.querySelector('.err').textContent = L('한 줄이라도 적어 주세요.', 'Please write a few words.'); x.focus(); return; } b.disabled = true;
+    rpc('lecture_review_note_add', { p_course: f.course, p_day: f.day, p_at: DRAFT.at, p_note: t }).then(function(n){ if (CUR !== f) return; NOTES = n; DRAFT = null; draft(); notes(); V.play().catch(function(){}); }).catch(function(){ b.disabled = false; a.querySelector('.err').textContent = L('저장하지 못했습니다. 다시 눌러 주세요.', 'It was not saved. Please press again.'); });
+  };
+}
+function notes(){
+  CUR.open = NOTES.filter(function(n){ return !n.done; }).length || (NOTES.length ? 0 : CUR.open);
+  $('nt').innerHTML = '<h3>' + esc(L('고칠 곳', 'Notes')) + (NOTES.length ? ' ' + NOTES.length : '') + '</h3>' + (NOTES.length ? '<ul class="notes">' + NOTES.map(function(n){
+      return '<li><button class="b s at" data-g="' + n.at + '" aria-label="' + esc(L(say(n.at) + '부터 듣기', 'Play from ' + mm(n.at))) + '">▶ ' + mm(n.at) + '</button><div class="x' + (n.done ? ' dn' : '') + '">' + esc(n.note) + '<small>' + esc(name(n.who)) + '</small>' + (n.answer ? '<div class="an">' + esc(n.answer) + '</div>' : '') + '</div>'
+        + (n.done ? '<span class="g ok">' + esc(L('고쳤습니다', 'Fixed')) + '</span>' : n.mine ? '<button class="b s" data-x="' + n.id + '">' + esc(L('지우기', 'Delete')) + '</button>' : '') + '</li>'; }).join('') + '</ul>'
+    : '<p class="empty">' + esc(L('아직 없습니다. 이상한 곳이 들리면 «고칠 곳 적기»를 누르세요. 시각은 저절로 적힙니다.', 'None yet. Press «Note a problem» when something sounds or looks wrong. The time is filled in for you.')) + '</p>');
+  $('nt').querySelectorAll('[data-g]').forEach(function(b){ b.onclick = function(){ V.currentTime = Math.max(0, +b.dataset.g - 4); V.play().catch(function(){}); V.scrollIntoView({ block: 'center', behavior: 'smooth' }); }; });
+  $('nt').querySelectorAll('[data-x]').forEach(function(b){ b.onclick = function(){ b.disabled = true; rpc('lecture_review_note_delete', { p_id: +b.dataset.x }).then(function(n){ if (n){ NOTES = n; CUR.open = 0; notes(); } }).catch(function(){ b.disabled = false; }); }; });
+}
+function pass(msg){
+  var f = CUR, me = mine(f), own = D.role === 'owner', op = own && f.course === 'EA-P3';
+  $('ps').innerHTML = badge(f, 'owner') + badge(f, 'reviewer') + '<span class="empty">' + esc(msg || (f.members ? L('고객에게 열림', 'Open to members') : L('고객에게는 아직 보이지 않습니다', 'Members cannot see it yet'))) + '</span><button class="b ' + (me ? '' : 'ok') + '">' + esc(me ? L('내 합격 취소', 'Undo my pass') : op ? L('합격 · 고객에게 열기', 'Pass and open to members') : L('합격', 'Pass')) + '</button>';
+  $('ps').querySelector('button').onclick = function(){ this.disabled = true; rpc('lecture_review_pass', { p_course: f.course, p_day: f.day, p_pass: !me }).then(function(r){ f.owner = r.owner; f.reviewer = r.reviewer; f.members = r.members; if (CUR === f) pass(); }).catch(function(){ if (CUR === f) pass(L('저장하지 못했습니다. 다시 눌러 주세요.', 'It was not saved. Please press again.')); }); };
+}
+$('lang').onclick = function(){ LANG = LANG === 'ko' ? 'en' : 'ko'; try { localStorage.setItem('px_rev_lang', LANG); } catch(e){} head(); if (!D) load(); else if (CUR) watch(CUR.course, CUR.day); else list(); };
+$('out').onclick = function(){ stop(); sb.auth.signOut({ scope: 'local' }).then(function(){ login(); }); };
+window.addEventListener('pagehide', function(){ place(true); });
+head(); load();
+})();
+</script>
+</body>
+</html>

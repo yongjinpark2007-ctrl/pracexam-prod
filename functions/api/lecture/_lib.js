@@ -19,12 +19,13 @@ export function readCookie(request) {
   return m && looksLikeJwt(m[1]) ? m[1] : "";
 }
 // returns { status: 200, file } or { status: 401 | 403 | 404 | 502 }
-export async function mayWatch(token, course, day) {
-  const key = (await digest(token)) + "|" + course + "|" + day, hit = seen.get(key);
+// rpc: bootcamp_lecture for members, lecture_review_film for the two people who review the lectures (boss 2027-01-01)
+export async function mayWatch(token, course, day, rpc = "bootcamp_lecture") {
+  const key = (await digest(token)) + "|" + rpc + "|" + course + "|" + day, hit = seen.get(key);
   if (hit && hit.until > Date.now()) return { status: 200, file: hit.file };
   let r;
   try {
-    r = await fetch(SUPABASE_URL + "/rest/v1/rpc/bootcamp_lecture", {
+    r = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + rpc, {
       method: "POST",
       headers: { "content-type": "application/json", apikey: SUPABASE_ANON, authorization: "Bearer " + token },
       body: JSON.stringify({ p_course: course, p_day: day }),
