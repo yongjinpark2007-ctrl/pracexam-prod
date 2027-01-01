@@ -672,7 +672,7 @@ body[data-exam="re"] .price-badge{animation-name:pxBadgePulseRe;}
 /* 2026-10-31 boss: pricing list ticks = the PracExam logo's brush checkmark (transparent PNG cut from the logo) */
 .price-list svg{display:none;}
 .price-list li::before{content:""; flex:0 0 auto; width:17px; height:15px; margin-top:2px;
-  background:url(/check-mark.png?v=2) center/contain no-repeat;}
+  background:url(/check-mark.png?v=20270101) center/contain no-repeat;}
 
 /* ── CTA ───────────────────────────────────────────────── */
 /* 위쪽 요금제 섹션과 배경이 같아 88+88=176px 이 통째로 빈 공간처럼 보였다.

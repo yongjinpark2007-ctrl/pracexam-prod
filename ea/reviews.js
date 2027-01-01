@@ -22,7 +22,7 @@
   function passBadge(r){
     var p = (r.passed || []).filter(function(n){ return n >= 1 && n <= 3; }).sort();
     if (!p.length) return '';
-    return '<span class="rv-pass" title="Passed · self-reported / 합격 · 본인 응답"><img src="/check-mark.png" alt="" width="14" height="14">Part ' + p.join('·') + '</span>';
+    return '<span class="rv-pass" title="Passed · self-reported / 합격 · 본인 응답"><img src="/check-mark.png?v=20270101" alt="" width="14" height="14">Part ' + p.join('·') + '</span>';
   }
   function dateText(d){
     var m = /^(\d{4})-(\d{2})/.exec(d || '');
@@ -212,7 +212,7 @@
       +   (pair === 'row' ? '</div><div class="rvi-l2">' : '')
       +   '<p class="rvi-ver">' + CHECK + (r.subscriber ? bi('인증된 구독 회원', 'Verified Subscriber') : bi('인증된 회원', 'Verified User')) + '</p>'
       +   (pair && pair !== 'row' ? '</div><div class="rvi-l2">' : '')
-      +   (p.length ? '<p class="rvi-pass"><img src="/check-mark.png" alt="" width="14" height="14">' + bi('Part ' + p.join('·') + ' 합격', 'Passed Part ' + p.join(' & ')) + '</p>' : '')
+      +   (p.length ? '<p class="rvi-pass"><img src="/check-mark.png?v=20270101" alt="" width="14" height="14">' + bi('Part ' + p.join('·') + ' 합격', 'Passed Part ' + p.join(' & ')) + '</p>' : '')
       +   '<p class="rvi-date">' + dateText(r.date) + '</p>'
       + (pair ? '</div>' : '') + '</div>'
       + '<div class="rvi-main">'

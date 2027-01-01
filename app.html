@@ -27,14 +27,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PracExam">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20270101">
 
 <!-- 탭 아이콘 = index.html · popquiz.html 과 «같은» 투명 배경 파일 (2026-08-29 통일).
      예전에는 icon-192.png 를 썼는데 그것은 PWA 설치용이라 흰 배경이 박혀 있고(RGB · 투명도 없음)
      탭에서만 흰 네모가 보였다. PWA 아이콘은 manifest.json 이 따로 지정하므로 영향 없다. -->
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="icon" href="favicon.ico?v=20270101" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=20270101">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=20270101">
 <!-- ========================== -->
 
 <title>EA Exam Practice · 2026 EA Exam</title>
@@ -4973,7 +4973,7 @@ function pePaintPriceQ(){
   var aq = document.getElementById('pricing-amt-q');
   if(aq && _peQStr) aq.textContent = _peQStr;
 }
-var _PM_C = { border:'#DD8F75', tint:'#FBF1EC', price:'#b85f3f', ink:'#354649', shadow:'rgba(221,143,117,.28)', pulse:'rgba(221,143,117,.6)', check:'/check-mark.png?v=2' };
+var _PM_C = { border:'#DD8F75', tint:'#FBF1EC', price:'#b85f3f', ink:'#354649', shadow:'rgba(221,143,117,.28)', pulse:'rgba(221,143,117,.6)', check:'/check-mark.png?v=20270101' };
 // Pop-up = the landing's plan cards (boss 2026-12-13 «랜딩 페이지에 있는 가격표 같은 모양으로»): wider box, each card has
 // name · big price · button · one line · checklist · fine print with links. Texts are the landing's own.
 var _PM_TXT = { desc: ['합격에 필요한 모든 기능을 담은 프리미엄 학습 플랜', 'For serious EA candidates preparing for exam day.'], m: [['모든 학습 모드 및 War Room 무제한 이용', 'Unlimited access to all study modes &amp; War Room'], ['실전 문제 5,000+ · 파트별 모의고사 2회', '5,000+ questions · 2 mock exams per part'], ['상세한 학습 성과 분석', 'Adaptive practice &amp; performance stats'], ['취약 영역 분석 및 집중 복습', 'Weak-area analysis &amp; targeted review']], q: [['월간과 같은 기능 · 3개월마다 결제', 'Same features as Monthly · billed every 3 months'], ['모든 학습 모드 및 War Room 무제한 이용', 'Unlimited access to all study modes &amp; War Room'], ['실전 문제 5,000+ · 파트별 모의고사 2회', '5,000+ questions · 2 mock exams per part'], ['상세한 학습 성과 분석', 'Adaptive practice &amp; performance stats'], ['취약 영역 분석 및 집중 복습', 'Weak-area analysis &amp; targeted review']] };

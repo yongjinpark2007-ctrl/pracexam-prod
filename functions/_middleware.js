@@ -303,7 +303,7 @@ function rvCard(r, en) {
     + (a ? '<p class="rv-advice"><b>To Future EAs:</b> ' + rvEsc(a) + "</p>" : "")
     + (tr ? '<p class="rv-tr">Translated from Korean</p>' : "")
     + '<div class="rv-foot"><span class="rv-name">' + rvEsc(r.name) + "</span>"
-    + (p.length ? '<span class="rv-pass"><img src="/check-mark.png" alt="" width="14" height="14">Part ' + p.join("·") + "</span>" : "")
+    + (p.length ? '<span class="rv-pass"><img src="/check-mark.png?v=20270101" alt="" width="14" height="14">Part ' + p.join("·") + "</span>" : "")
     + '<span class="rv-meta">' + meta + "</span></div></article>";
 }
 async function rvRows() {
