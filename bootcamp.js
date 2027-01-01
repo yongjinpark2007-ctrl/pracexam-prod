@@ -988,13 +988,14 @@
   }
   // the place where the member stopped: in the browser at once, on the server every 15 seconds and at every stop
   function lecKey(course, day){ return 'px_bc_lec_' + course + '_' + day; }
+  function lxLastKey(course){ return 'px_lx_last_' + ((SB_USER && SB_USER.id) || '') + '_' + course; }      // the lecture watched last in this browser: day, place, time
   function savePlace(force){
     var P = PLAYER; if (!P || !P.v || !P.ready) return;
     var t = Math.floor(P.v.currentTime || 0), d = P.v.duration || P.lec.seconds, now = Date.now();
     if (d && t / d >= 0.92 && !P.lec.done){ P.lec.done = true; force = true; if (P.onDone) P.onDone(); }
     if (t === P.sent && !force) return;
     P.lec.pos = t;
-    try { localStorage.setItem(lecKey(P.course, P.day), String(t)); } catch(e){}
+    try { localStorage.setItem(lecKey(P.course, P.day), String(t)); if (t > 5) localStorage.setItem(lxLastKey(P.course), JSON.stringify({ d: P.day, p: t, t: now })); } catch(e){}
     if (!force && now - P.at < 15000) return;
     P.at = now; P.sent = t;
     rpc('bootcamp_lecture_save', { p_course: P.course, p_day: P.day, p_pos: t, p_done: !!P.lec.done }).then(function(){}, function(){});
@@ -1062,12 +1063,12 @@
       return m && [sec(m[1]), sec(m[2]), m[3]];
     }).filter(function(c){ return c && c[1] > c[0]; });
   }
-  function mountPlayer(box, course, day, lec, onDone, play0){   // play0: the member tapped a lecture in the list, so it starts at once
+  function mountPlayer(box, course, day, lec, onDone, play0, from){   // play0: the member tapped a lecture in the list, so it starts at once
     lxRec(); lxSay('MOUNT ' + course + ' ' + day);
     closePlayer();
     var v = box.querySelector('video'), P = PLAYER = { v: v, course: course, day: day, lec: lec, onDone: onDone, at: 0, sent: lec.pos || 0, ready: false, tries: 0 };
     var loc = 0; try { loc = Number(localStorage.getItem(lecKey(course, day))) || 0; } catch(e){}
-    var at = lec.done ? 0 : Math.max(lec.pos || 0, loc);
+    var at = from > 5 ? from : lec.done ? 0 : Math.max(lec.pos || 0, loc);      // from: «Continue watching» on a lecture that was finished before and is being watched again
     var url = '/api/lecture/' + encodeURIComponent(course) + '/' + day;
     var rate = 1; try { rate = Number(localStorage.getItem('px_bc_rate')) || 1; } catch(e){}
     var paint = function(){ box.querySelectorAll('[data-r]').forEach(function(b){ var on = Number(b.getAttribute('data-r')) === rate; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
@@ -1254,6 +1255,13 @@
   // boss 2026-12-23: the title says WHICH lectures (Part 3 Crash Course), because the Part 1 Tax Credits lectures stand on the same screen
   function lxName(course){ return course ? L(lxPart(course) + ' 부트캠프 비디오 강의', lxPart(course) + ' Crash Course Video Lectures') : L('부트캠프 비디오 강의', 'Crash Course Video Lectures'); }
   function lxPos(x){ var loc = 0; try { loc = Number(localStorage.getItem(lecKey(x.course, x.day))) || 0; } catch(e){} return x.done ? 0 : Math.max(x.pos || 0, loc); }
+  // when and where a lecture was watched last (boss 2026-12-31: the box «Continue watching» follows the LAST lecture watched, not the highest day).
+  // t = time in ms, 0 = not known or only opened for a moment after it was finished · again = the place inside a finished lecture that is being watched again
+  function lxLast(x){
+    var t = Date.parse(x.at || '') || 0, p = x.pos || 0, m = null; try { m = JSON.parse(localStorage.getItem(lxLastKey(x.course)) || 'null'); } catch(e){}
+    if (m && m.d === x.day && m.t > t){ t = m.t; p = m.p; }
+    return { t: x.done && p <= 5 ? 0 : t, again: x.done && p > 5 && p < 0.92 * x.seconds ? p : 0 };
+  }
   // administrator only: one tab for each exam part, to play and check every lecture before it opens for the members
   function lxAdmin(){ try { return !!(SB_USER && SB_USER.id === ADMIN_UID); } catch(e){ return false; } }
   var LX_PARTS = [['EA-P1', '개인세', 'Individuals'], ['EA-P2', '사업세', 'Businesses'], ['EA-P3', '대리·절차', 'Representation']], LXT = '';
@@ -1300,8 +1308,8 @@
   // boss 2026-12-26 «파트 3만 공개입니다» (Parts 1 and 2 open in March 2027): every EA member watches Part 3, all days (boss 2026-12-27 «전체 비디오를 프리로»; it was Day 0-15), also after the trial
   // or the membership has ended. The rule itself sits in the database (bootcamp_lecture_free); x.free and free_last come with the list. A lecture shows after he has passed it.
   function lxCan(x){ return !!x && (LX.access !== 'none' || !!x.free); }
-  function lxThumb(x){
-    var pc = Math.min(100, Math.round(100 * lxPos(x) / x.seconds));
+  function lxThumb(x, p){
+    var pc = Math.min(100, Math.round(100 * (p || lxPos(x)) / x.seconds));
     return '<img src="' + esc(lxCover(x)) + '" width="1280" height="720" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'/img/lecture/hosts-talking.webp\'"><span class="mn">' + esc(L(vmin(x) + '분', vmin(x) + ' min')) + '</span>' + (pc > 1 ? '<span class="bar"><i style="width:' + pc + '%"></i></span>' : '');
   }
   function lxState(x){ return x.done ? L('봤어요', 'Watched') : lxPos(x) > 5 ? L(mmss(lxPos(x)) + '까지 봄', 'Stopped at ' + mmss(lxPos(x))) : ''; }
@@ -1333,12 +1341,12 @@
           'Tax Law, Demystified. Daniel and Emily talk through the hard rules with everyday stories, light and easy to follow. They open the real IRS forms on screen and demystify them in plain words. 10 to 20 minutes each, with English captions. Start with any lecture you like.')) + '</div>');
     if (ended) h += '<div class="bc-card lx-day" style="margin:0 0 22px;"><div><b>' + esc(free.length ? L('Part 3 비디오 강의는 모두 무료입니다', 'Every Part 3 video lecture is free') : L('90일 부트캠프 비디오 강의는 회원 전용입니다', '90-Day Crash Course video lectures are for members')) + '</b><span>' + esc(free.length ? L('Pro로 업그레이드하시고 같은 주제의 이론과 문제까지 공부하세요.', 'Upgrade to Pro and study the same topics with notes and practice questions.') : L('Pro로 업그레이드하면 모든 강의를 다시 볼 수 있습니다.', 'Upgrade to Pro to watch every lecture again.')) + '</span></div><button class="bc-b" onclick="showPricingModal()">' + esc(L('Pro 시작하기', 'Upgrade to Pro')) + '</button></div>';
     if (free.length){
-      // the lecture to go on with: the one after the last watched or started, else the first
-      var last = -1; free.forEach(function(x, i){ if (x.done || lxPos(x) > 5) last = i; });
-      nx = last < 0 ? free[0] : !free[last].done ? free[last] : free.slice(last + 1).concat(free).filter(function(x){ return !x.done; })[0];
+      // the lecture to go on with: the one watched last, at the place where it was stopped; when it is finished, the next one not watched yet; else the first
+      var last = -1, lt = -1; free.forEach(function(x, i){ if (x.done || lxPos(x) > 5){ var w = lxLast(x).t; if (w >= lt){ last = i; lt = w; } } });
+      nx = last < 0 ? free[0] : !free[last].done || lxLast(free[last]).again ? free[last] : free.slice(last + 1).concat(free).filter(function(x){ return !x.done; })[0];
       if (nx){
-        var at = lxPos(nx), go = 'PXBootcamp.lecture(\'' + esc(nx.course) + '\',' + nx.day + ')';
-        h += '<div class="lx-next"><button type="button" class="lx-th" onclick="' + go + '" aria-label="' + esc(lxTitle(nx)) + '">' + lxThumb(nx) + '</button><div><div class="lb">' + esc(last < 0 ? L('여기서 시작하세요', 'Start here') : at > 5 ? L('이어서 보기', 'Continue watching') : L('다음 강의', 'Next lecture')) + '</div>'
+        var again = nx.done ? lxLast(nx).again : 0, at = again || lxPos(nx), go = 'PXBootcamp.lecture(\'' + esc(nx.course) + '\',' + nx.day + (again ? ',' + again : '') + ')';
+        h += '<div class="lx-next"><button type="button" class="lx-th" onclick="' + go + '" aria-label="' + esc(lxTitle(nx)) + '">' + lxThumb(nx, at) + '</button><div><div class="lb">' + esc(last < 0 ? L('여기서 시작하세요', 'Start here') : at > 5 ? L('이어서 보기', 'Continue watching') : L('다음 강의', 'Next lecture')) + '</div>'
           + '<h3>' + esc('Day ' + nx.day + ' · ' + lxTitle(nx)) + '</h3><p>' + esc(at > 5 ? L(mmss(at) + '까지 봤습니다 · 전체 ' + vmin(nx) + '분', 'You stopped at ' + mmss(at) + ' · ' + vmin(nx) + ' min in all') : L(vmin(nx) + '분', vmin(nx) + ' min')) + '</p>'
           + '<button class="bc-b" onclick="' + go + '">▶ ' + esc(at > 5 ? L('이어서 보기', 'Continue') : L('강의 보기', 'Watch')) + '</button></div></div>';
       }
@@ -1378,7 +1386,7 @@
     if (x.day === 0 && on && !(LX && LX.access === 'none') && (lxAdmin() || EA_ONLY.indexOf(x.course) >= 0)) card[1] = L('안내 비디오를 봤으면 Day 1부터 시작하세요.', 'After the welcome video, start with Day 1.');
     return '<div class="bc-card lx-day"><div><b>' + esc(card[0]) + '</b><span>' + esc(card[1]) + '</span></div><button class="bc-b" onclick="' + card[3] + '">' + esc(card[2]) + '</button></div>';
   }
-  function lxWatch(x, play){
+  function lxWatch(x, play, from){
     LXT = x.course;
     (LX_UNITS[x.course] || []).forEach(function(u, i){ if (x.day >= u[0] && x.day <= u[1]) LXO[x.course + '_' + i] = true; });      // back in the list, the unit of this lecture stands open
     var el = document.getElementById('lx-root'), all = LX.lectures.filter(function(y){ return y.course === x.course; }), i = all.indexOf(x), pv = all[i - 1], nx = all[i + 1], k = dk(x.course, x.day);
@@ -1392,7 +1400,7 @@
       var hd = document.createElement('div'); hd.innerHTML = playerHtml(); st.querySelector('.v').appendChild(hd.querySelector('.bc-play')); st.querySelector('.s').appendChild(hd.querySelector('.bc-vbar'));
       var ct = document.querySelector('.content'); ct.parentNode.insertBefore(st, ct); el.innerHTML = title + lxPassBar(x) + more;
     } else el.innerHTML = top + title + playerHtml() + lxPassBar(x) + more;
-    mountPlayer(box, x.course, x.day, x, null, play); if (st) PLAYER.stage = st;
+    mountPlayer(box, x.course, x.day, x, null, play, from); if (st) PLAYER.stage = st;
     lxTop();
     var P = PLAYER; loadOV(false).then(function(){ var b = document.getElementById('lx-dc'), n = lxCard(x); if (b && PLAYER === P && b.innerHTML !== n) b.innerHTML = n; }, function(){});
   }
@@ -1986,7 +1994,7 @@
     lectureTab: function(c){ LXT = c; try { localStorage.setItem('px_lx_tab', c); } catch(e){} LXV = null; renderLectures(); },
     lectureUnit: function(b, k){ var on = b.getAttribute('aria-expanded') !== 'true'; LXO[k] = on; b.setAttribute('aria-expanded', on); b.parentNode.classList.toggle('on', on); },
     lectures: function(){ LXV = null; showScreen('lectures'); },
-    lecture: function(course, day){ LXV = { course: course, day: day, play: true }; if (LX && document.getElementById('screen-lectures').classList.contains('active')){ var x = lxAt(course, day); if (x && !lxCan(x)){ LXV = null; return showPricingModal(); } if (x){ LXV.play = false; closePlayer(); return lxWatch(x, true); } } showScreen('lectures'); },
+    lecture: function(course, day, from){ LXV = { course: course, day: day, play: true }; if (LX && document.getElementById('screen-lectures').classList.contains('active')){ var x = lxAt(course, day); if (x && !lxCan(x)){ LXV = null; return showPricingModal(); } if (x){ LXV.play = false; closePlayer(); return lxWatch(x, true, from); } } showScreen('lectures'); },
     lectureDay: function(course, day){ STEP[dk(course, day)] = part(course, day).ids.length ? 3 : 2; PXBootcamp.open(course, day); },   // from the lecture straight to the notes of its day
     step: function(i){ if (PXBootcamp._step) PXBootcamp._step(i); },
     _sections: applySections,   // used by the check that every part of a split sheet stands on exactly one day
