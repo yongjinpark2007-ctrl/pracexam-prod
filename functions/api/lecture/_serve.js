@@ -1,5 +1,6 @@
-// Streams one lecture (or its captions) from the private bucket. Used by [course]/[day].js (members) and review/[course]/[day].js (the two reviewers).
-import { mayWatch, plain, readCookie } from "./_lib.js";
+// Streams one lecture (or its captions) from the private bucket. Used by [course]/[day].js (members), review/[course]/[day].js (the two reviewers)
+// and ../re-lecture/[day].js (open: everybody, without signing in, but only films that the database calls public).
+import { mayWatch, plain, readCookie, SUPABASE_ANON } from "./_lib.js";
 
 function parseRange(h) {
   const m = /^bytes=(\d*)-(\d*)$/.exec((h || "").trim());
@@ -11,13 +12,13 @@ function parseRange(h) {
   return end < offset ? null : { offset, length: end - offset + 1 };
 }
 
-export async function serve({ request, env, params }, rpc) {
+export async function serve({ request, env, params }, rpc, open = false) {
   const course = String(params.course || ""), dayText = String(params.day || "");
   const m = /^(\d{1,2})(?:\.(en|ko)\.vtt)?$/.exec(dayText);
   if (!/^[A-Za-z0-9-]{2,12}$/.test(course) || !m) return plain(404);
   if (/^(document|iframe)$/.test(request.headers.get("sec-fetch-dest") || "")) return plain(403);   // plays inside the app, not as a page of its own
   if (!env.LECTURES) return plain(503);
-  const token = readCookie(request);
+  const token = open ? SUPABASE_ANON : readCookie(request);
   if (!token) return plain(401);
   const ok = await mayWatch(token, course, Number(m[1]), rpc);
   if (ok.status !== 200) return plain(ok.status);
