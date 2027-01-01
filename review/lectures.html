@@ -27,7 +27,7 @@ ul{list-style:none}.list{padding:4px 0}.list li+li{border-top:1px solid var(--li
 .g{font-size:13.5px;font-weight:700;border-radius:999px;padding:3px 11px;background:#EEF1F2;color:#55636a;white-space:nowrap}.g.ok{background:var(--okbg);color:#166534}.g.fix{background:var(--fixbg);color:var(--fix)}
 .top{display:flex;gap:8px;margin-bottom:12px}.top .sp{margin-left:auto}
 h2{font-size:22px;line-height:1.35}.sub{color:var(--soft);margin-bottom:12px;font-size:15px}
-.v{background:#10191b;border-radius:14px;overflow:hidden}.v video{width:100%;display:block;aspect-ratio:16/9}.cap{min-height:52px;padding:8px 16px;color:#fff;text-align:center;font-size:17px}
+.v{background:#10191b;border-radius:14px;overflow:hidden}.v video{width:100%;display:block;aspect-ratio:16/9}.vw{position:relative}.pp{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border:0;border-radius:50%;background:rgba(16,25,27,.72);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}.pp.on{opacity:1;pointer-events:auto}.pp:hover{background:rgba(16,25,27,.9)}.pp svg{width:40px;height:40px;fill:currentColor}@media(hover:none){.pp{display:none}}.cap{min-height:52px;padding:8px 16px;color:#fff;text-align:center;font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}.bar .fix{margin-left:auto;padding:11px 24px;font-size:17px}
 .add{border:2px solid var(--fix)}.add .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-weight:700}.add .h output{font-size:22px;font-weight:800;color:var(--fix);font-variant-numeric:tabular-nums;min-width:62px;text-align:center}
 textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;resize:vertical}.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -104,7 +104,7 @@ function watch(c, d){
   var all = D.films.filter(function(f){ return f.course === c; }), i = all.indexOf(CUR), pv = all[i - 1], nx = all[i + 1], F = CUR;
   app.innerHTML = '<div class="top"><button class="b s" id="bk">← ' + esc(L('목록', 'All films')) + '</button><button class="b s sp" id="pv"' + (pv ? '' : ' disabled') + '>← ' + esc(L('이전', 'Previous')) + '</button><button class="b s" id="nx"' + (nx ? '' : ' disabled') + '>' + esc(L('다음', 'Next')) + ' →</button></div>'
     + '<h2>' + esc(L(F.ko, F.en)) + '</h2><div class="sub">' + esc(cname(c) + ' · Day ' + d + ' · ' + say(F.seconds)) + '</div>'
-    + '<div class="v"><video controls playsinline preload="metadata" controlslist="nodownload"></video><div class="cap" id="cap" hidden></div></div>'
+    + '<div class="v"><div class="vw"><video controls playsinline preload="metadata" controlslist="nodownload"></video><button class="pp on" id="pp"></button></div><div class="cap" id="cap" hidden></div></div>'
     + '<div class="bar"><button class="b s" data-j="-10">« ' + esc(L('10초', '10 s')) + '</button><button class="b s" data-j="10">' + esc(L('10초', '10 s')) + ' »</button>' + [1, 1.25, 1.5].map(function(r){ return '<button class="b s" data-r="' + r + '">' + r + 'x</button>'; }).join('') + '<button class="b fix" id="fx">' + esc(L('고칠 곳 적기', 'Note a problem')) + '</button></div>'
     + '<div id="ad"></div><div class="card" id="nt"></div><div class="card pass" id="ps"></div>';
   $('bk').onclick = function(){ load(); history.replaceState(null, '', location.pathname); }; if (pv) $('pv').onclick = function(){ watch(c, pv.day); }; if (nx) $('nx').onclick = function(){ watch(c, nx.day); };
@@ -115,6 +115,12 @@ function watch(c, d){
   $('fx').onclick = function(){ v.pause(); try { if (document.fullscreenElement) document.exitFullscreen(); if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch(e){} DRAFT = { at: Math.floor(v.currentTime || 0), text: DRAFT ? DRAFT.text : '' }; draft(); };
   var open = function(play){ return permit().then(function(){ if (V !== v) return; v.src = url; v.load(); if (play) v.play().catch(function(){}); }).catch(broken); };
   var broken = function(){ if (V !== v) return; var e = $('ve') || document.createElement('div'); e.id = 've'; e.className = 'cap'; e.innerHTML = esc(L('비디오를 불러오지 못했습니다. 아직 서버에 올리지 않은 파일일 수 있습니다.', 'The video could not be loaded. The file may not be on the server yet.')) + ' <button class="b s" style="color:#232e30">' + esc(L('다시 시도하기', 'Try again')) + '</button>'; v.parentNode.appendChild(e); e.querySelector('button').onclick = function(){ e.remove(); TRY = 0; open(true); }; };
+  // play and pause in the middle of the picture: stays while paused, comes with the mouse while playing (boss 2027-01-01)
+  var pp = $('pp'), hide = 0, face = function(){ pp.setAttribute('aria-label', v.paused ? L('재생', 'Play') : L('일시정지', 'Pause')); pp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (v.paused ? 'M7 4.5v15a1 1 0 0 0 1.5.86l12.500-7.500a1 1 0 0 0 0-1.720L8.500 3.640A1 1 0 0 0 7 4.500z' : 'M6 4h4.500v16H6zM13.500 4H18v16h-4.500z') + '"/></svg>'; },
+      show = function(ms){ pp.classList.add('on'); clearTimeout(hide); if (!v.paused) hide = setTimeout(function(){ if (!v.paused) pp.classList.remove('on'); }, ms); };
+  pp.onclick = toggle; face();
+  v.parentNode.addEventListener('mousemove', function(){ show(1800); }); v.parentNode.addEventListener('mouseleave', function(){ show(200); });
+  ['play', 'pause', 'ended'].forEach(function(n){ v.addEventListener(n, function(){ face(); show(700); }); });
   v.addEventListener('loadedmetadata', function(){ if (pos) v.currentTime = pos; v.playbackRate = rate; });
   v.addEventListener('timeupdate', function(){ if (V !== v) return; if (v.currentTime > 0) pos = v.currentTime; if (!v.paused) TRY = 0; if (cues.length){ var t = v.currentTime, q = cues.filter(function(x){ return x[0] <= t && t < x[1]; })[0]; $('cap').textContent = q ? q[2] : ''; } place(false); });
   v.addEventListener('pause', function(){ if (V === v) place(true); });
@@ -124,6 +130,10 @@ function watch(c, d){
   rpc('lecture_review_notes_get', { p_course: c, p_day: d }).then(function(n){ if (CUR === F){ NOTES = n || []; notes(); } }).catch(function(){});
   notes(); pass(); window.scrollTo(0, 0);
 }
+function toggle(){ var v = V; if (!v) return; if (v.paused || v.ended) v.play().catch(function(){}); else v.pause(); }
+// space bar = play / pause wherever the focus is, but not while somebody is writing a note
+function space(e){ if (e.code !== 'Space' || !V || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; e.preventDefault(); e.stopPropagation(); if (e.type === 'keydown' && !e.repeat) toggle(); }
+document.addEventListener('keydown', space, true); document.addEventListener('keyup', space, true);
 function permit(){ return sb.auth.getSession().then(function(r){ var s = r.data && r.data.session; if (!s) throw new Error('signed out'); return fetch('/api/lecture/session', { method: 'POST', headers: { authorization: 'Bearer ' + s.access_token }, credentials: 'same-origin' }); }).then(function(r){ if (!r.ok) throw new Error('session'); }); }
 var sent = 0;
 function place(force){ var v = V, f = CUR; if (!v || !f || !(v.currentTime > 0)) return; if (!force && Date.now() - sent < 15000) return; var t = Math.floor(v.currentTime); if (t === f.pos) return; sent = Date.now(); f.pos = t; rpc('lecture_review_place', { p_course: f.course, p_day: f.day, p_pos: t }).catch(function(){}); }
