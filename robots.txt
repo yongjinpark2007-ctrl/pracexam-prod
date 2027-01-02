@@ -11,6 +11,7 @@ Disallow: /review
 
 Sitemap: https://pracexam.com/sitemap.xml
 Sitemap: https://pracexam.com/ea/lectures/sitemap.xml
+Sitemap: https://pracexam.com/re/lectures/sitemap.xml
 Sitemap: https://pracexam.com/ea/irs-news/sitemap.xml
 Sitemap: https://pracexam.com/re/news/sitemap.xml
 

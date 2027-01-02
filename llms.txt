@@ -2,7 +2,7 @@
 
 > PracExam is an all-in-one exam prep platform for two U.S. licensing exams: the IRS Enrolled Agent (EA)
 > exam and the real estate license exam. It brings study notes, practice questions with explanations, mock exams and a
-> 90-day study curriculum together, plus free video lectures for the EA exam. Pick an exam at the hub page, https://pracexam.com/ ,
+> 90-day study curriculum together, plus free video lectures for both exams. Pick an exam at the hub page, https://pracexam.com/ ,
 > and you land on a course built for that exam only.
 
 ## PracExam overview
@@ -27,6 +27,9 @@
 - Course page (Korean / 한국어): https://pracexam.com/re/ko/bootcamp/
 - States: California, New York, Texas, Florida, Illinois, Georgia, Virginia, Washington, New Jersey. Each state has its own 90-day topic list on the course page (for example https://pracexam.com/re/bootcamp/#plan-ca).
 - Included in the Pro membership; free-trial members can use it too (30-day trial, no question limit on Days 1–7, then up to 10 questions a day).
+- Free 90-Day Real Estate Crash Course video lectures (90일 부동산 부트캠프 비디오 강의, opened January 2027): Victoria and her colleague Ryan talk through the rules with everyday stories. Days 0-7 play without signing up; a free account opens the lectures up to Day 30, also after the 30-day trial. In English, with English captions. New videos are added all the time.
+- All real estate video lectures, with chapters, short answers and full transcripts: https://pracexam.com/re/lectures/
+- The same list in Korean / 90일 부동산 부트캠프 비디오 강의 목록: https://pracexam.com/re/lectures/ko/
 - After day 90: keep practicing the rest of the question bank, redo missed questions, and take full mock exams.
 - Korean name: 90일 단기 완성 부트캠프.
 
