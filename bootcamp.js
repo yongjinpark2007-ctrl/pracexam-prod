@@ -805,7 +805,7 @@
     var uid = (SB_USER && SB_USER.id) || '';
     if (DLECU === uid) return;
     rpc('bootcamp_lecture_list', { p_track: TRACK }).then(function(d){
-      DLEC = {}; ((d && d.lectures) || []).forEach(function(x){ if (x.seconds && (d.access !== 'none' || x.free)) (DLEC[x.course] = DLEC[x.course] || {})[x.day] = x; });
+      DLEC = {}; ((d && d.lectures) || []).forEach(function(x){ if (x.seconds && (x.free == null ? d.access !== 'none' : x.free)) (DLEC[x.course] = DLEC[x.course] || {})[x.day] = x; });
       DLECU = uid;
       var h = document.querySelector('#bc-root .bc-hero'), b = document.getElementById('bc-selcard'), cur = curCourse();
       if (!b || !cur || !SEL) return;      // another screen was opened meanwhile
@@ -1337,7 +1337,7 @@
   function lxAt(course, day){ return LX.lectures.filter(function(x){ return x.course === course && x.day === day; })[0] || null; }
   // boss 2026-12-26 «파트 3만 공개입니다» (Parts 1 and 2 open in March 2027): every EA member watches Part 3, all days (boss 2026-12-27 «전체 비디오를 프리로»; it was Day 0-15), also after the trial
   // or the membership has ended. The rule itself sits in the database (bootcamp_lecture_free); x.free and free_last come with the list. A lecture shows after he has passed it.
-  function lxCan(x){ return !!x && (LX.access !== 'none' || !!x.free); }
+  function lxCan(x){ return !!x && (x.free == null ? LX.access !== 'none' : !!x.free); }      // real estate: the trial sees Days 0-30, too, from Day 31 Pro (boss 2027-01-01); there the list sends «free» for everybody without Pro
   function lxThumb(x, p){
     var pc = Math.min(100, Math.round(100 * (p || lxPos(x)) / x.seconds));
     return '<img src="' + esc(lxCover(x)) + '" width="1280" height="720" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + HOSTS + '\'"><span class="mn">' + esc(L(vmin(x) + '분', vmin(x) + ' min')) + '</span>' + (pc > 1 ? '<span class="bar"><i style="width:' + pc + '%"></i></span>' : '');
