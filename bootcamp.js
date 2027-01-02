@@ -23,7 +23,7 @@
   var IS_TEST = /^test\.pracexam\.com$/i.test(host) || /\.pages\.dev$/i.test(host) || host === 'localhost' || host === '127.0.0.1';
   var TRACK = (typeof RE_STATE !== 'undefined' && RE_STATE) ? ('re-' + RE_STATE) : 'ea';
   var IS_RE = TRACK !== 'ea';
-  var HOSTS = IS_RE ? '/re/img/lectures/hosts.webp' : '/img/lecture/hosts-talking.webp';      // the two hosts, shown where a lecture has no cover: Daniel and Emily (EA), Victoria and Ryan (RE)
+  var HOSTS = IS_RE ? '/re/img/lectures/hosts.webp?v=2' : '/img/lecture/hosts-talking.webp';      // the two hosts, shown where a lecture has no cover: Daniel and Emily (EA), Victoria and Ryan (RE)
   // OPEN 2026-12-03: Real Estate (all 9 states) and EA Part 3 (boss «오픈»). EA Parts 1·2 come in March 2027 (D).
   // EA Part 3 opened 2026-12-03 (boss «오픈»): the guard is gone; which EA courses show is EA_ONLY below
   var LIVE_KEY = 'px_bootcamp_live_' + TRACK;
@@ -1279,7 +1279,7 @@
       [57, 60, "부동산 계산", "Real Estate Math"]]
   }, LXO = {};
   function lxUnits(c){ return LX_UNITS[IS_RE ? 'RE' : c]; }      // LXO = units the member has opened or closed by hand
-  function lxCover(x){ return IS_RE ? '/re/img/lectures/day' + x.day + '.jpg' : '/img/lecture/' + x.course.toLowerCase() + '-day' + ('0' + x.day).slice(-2) + '.jpg'; }
+  function lxCover(x){ return IS_RE ? '/re/img/lectures/day' + x.day + '.jpg?v=2' : '/img/lecture/' + x.course.toLowerCase() + '-day' + ('0' + x.day).slice(-2) + '.jpg'; }
   function lxTitle(x){ return (en() ? x.title_en : x.title_ko) || x.title_en || ('Day ' + x.day); }
   function lxPart(course){ return IS_RE ? L('부동산', 'Real Estate') : course.replace('EA-P', 'Part '); }
   // boss 2026-12-23: the title says WHICH lectures (Part 3 Crash Course), because the Part 1 Tax Credits lectures stand on the same screen
