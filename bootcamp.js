@@ -566,7 +566,7 @@
     ['nav-lectures', 'mob-lectures'].forEach(function(id){ var b = document.getElementById(id); if (b) b.style.display = RELX.length ? '' : 'none'; });
     var v = document.getElementById('dash-videos'), b = document.getElementById('dash-lectures'), x = RELX[0];
     if (!x){ if (b) b.remove(); return; }
-    if (!b){ if (!v) return; b = document.createElement('div'); b.id = 'dash-lectures'; v.parentNode.insertBefore(b, v); }
+    if (!b){ if (!v) return; b = document.createElement('div'); b.id = 'dash-lectures'; b.style.cssText = 'word-break:keep-all;overflow-wrap:break-word;'; v.parentNode.insertBefore(b, v); }
     b.innerHTML = '<div class="sts-section-title">' + esc(L('부트캠프 비디오 강의', 'Crash Course Video Lectures')) + '</div><div class="lx-next"><button type="button" class="lx-th" onclick="PXBootcamp.lecture(\'' + esc(x.course) + '\',' + x.day + ')" aria-label="' + esc(L('Day ' + x.day + ' 강의 보기', 'Watch the Day ' + x.day + ' lecture')) + '">' + lxThumb(x, 0) + '</button><div><div class="lb">' + esc(L('모든 주에 공통인 내셔널 강의', 'National lectures for every state')) + '</div>'
       + '<h3>' + esc(L('빅토리아와 라이언의 대화로 편하게 배우는 부동산', 'Real Estate in Plain Words')) + '</h3><p>' + esc(L('집과 동네 이야기로 시작해 시험에 나오는 용어까지 쉽게 풀어 드립니다. 영어 강의이며, 새로운 비디오가 계속 업데이트됩니다.', 'Victoria and Ryan start with a house, a street or a family, and then give you the word that the exam uses. New videos are added all the time.')) + '</p>'
       + '<div style="display:flex;flex-wrap:wrap;gap:10px;"><button class="bc-b" onclick="PXBootcamp.lectures()">' + esc(L('강의 모두 보기', 'See all lectures')) + '</button><button class="bc-o" onclick="showScreen(\'bootcamp\')">' + esc(L('90일 부트캠프 열기', 'Open the Crash Course')) + '</button></div></div></div>';
@@ -1266,7 +1266,7 @@
       [67, 70, "가산세·이자 감면", "Penalty and Interest Relief"],
       [71, 79, "세무조사와 불복", "IRS Exams and Appeals"],
       [80, 83, "소프트웨어·기록 보관·데이터 보안", "Software, Record Keeping and Data Security"],
-      [84, 90, "전자신고(e-file)", "E-file"]]
+      [84, 90, "전자신고(e-file)", "E-file"]],
     // real estate: the 60 national lectures are the same for every state (days 61-90 are state law). Units = the rooms of the house on the map of Day 0.
     'RE': [[0, 10, "시작하기, 토지와 그 권리", "Start Here, Then the Land and Its Rights"],
       [11, 18, "소유권과 이전", "Ownership and Transfer"],
