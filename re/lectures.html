@@ -410,7 +410,7 @@ document.addEventListener('keydown', function(e){
     }).catch(function(){ show('rl-fail'); });
   }
   function line(f){ var m = Math.round(f.seconds / 60); return 'Day ' + f.day + ' · ' + (ko() ? m + '분' : m + ' min'); }
-  function img(f){ return '/re/img/lectures/day' + f.day + '.jpg'; }
+  function img(f){ return '/re/img/lectures/day' + f.day + '.jpg?v=2'; }
   function draw(){
     var g = $('rl-grid'); g.textContent = '';
     films.forEach(function(f){
